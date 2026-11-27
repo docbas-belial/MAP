@@ -1,0 +1,306 @@
+(function(){
+  function showGateError(msg){
+    var box = document.getElementById("lg-error");
+    document.getElementById("lg-error-text").textContent = msg;
+    box.classList.add("show");
+  }
+  function hideGateError(){
+    document.getElementById("lg-error").classList.remove("show");
+  }
+  function setGateLoading(loading){
+    var btn = document.getElementById("lg-btn");
+    var text = document.getElementById("lg-btn-text");
+    var spin = document.getElementById("lg-spinner");
+    btn.disabled = loading;
+    text.textContent = loading ? "Verifying..." : "Sign In";
+    spin.classList.toggle("show", loading);
+  }
+  function unlockApp(nama){
+    document.getElementById("login-gate").classList.add("hidden");
+    document.getElementById("app").classList.add("unlocked");
+    var label = nama || "Admin";
+    document.getElementById("user-name-label").textContent = label;
+    document.getElementById("user-avatar").textContent = label.trim().charAt(0).toUpperCase() || "A";
+    if (typeof applyRolePermissions === "function") { try { applyRolePermissions(); } catch(e){} }
+    if (typeof loadSeasonsUI === "function") { try { loadSeasonsUI(); } catch(e){} }
+    if (typeof loadPlayers === "function") { try { loadPlayers(); } catch(e){} }
+  }
+  function applyRolePermissions(){
+    var role = sessionStorage.getItem("mo_role") || "admin";
+    var VIEWS_PER_ROLE = {
+      admin:   ["dashboard","rankings","roster","cards","absensi","assessment"],
+      pelatih: ["dashboard","rankings","roster","absensi"],
+      guru:    ["dashboard","rankings","roster","absensi"],
+      pemain:  ["cards"]
+    };
+    var allowed = VIEWS_PER_ROLE[role] || VIEWS_PER_ROLE.admin;
+    document.querySelectorAll(".nb[data-view]").forEach(function(btn){
+      var v = btn.getAttribute("data-view");
+      btn.style.display = allowed.indexOf(v) === -1 ? "none" : "";
+    });
+    var addPlayerBtn = document.querySelector(".nb[onclick='openModal()']");
+    if(addPlayerBtn) addPlayerBtn.style.display = (role === "admin") ? "" : "none";
+    document.querySelectorAll(".export-btn").forEach(function(btn){
+      btn.style.display = (role === "admin") ? "" : "none";
+    });
+    var cardsControls = document.querySelectorAll("#view-cards .cards-controls");
+    cardsControls.forEach(function(el){
+      el.style.display = (role === "pelatih" || role === "pemain") ? "none" : "";
+    });
+
+    var RTAB_BY_TIM = {"SMA-Putra":"sma-m","SMA-Putri":"sma-f","SMP":"smp-m"};
+    var RADAR_ID_BY_TIM = {"SMA-Putra":"radar-sma-m","SMA-Putri":"radar-sma-f","SMP":"radar-smp-m"};
+    var myTim = sessionStorage.getItem("mo_tim") || "";
+    var isPelatihScoped = (role === "pelatih" && myTim);
+
+    document.querySelectorAll("#radar-grid > .kard").forEach(function(kard){
+      var canvas = kard.querySelector("canvas[id^=radar-]");
+      var cid = canvas ? canvas.id : "";
+      kard.style.display = (!isPelatihScoped || cid === RADAR_ID_BY_TIM[myTim]) ? "" : "none";
+    });
+    document.querySelectorAll("#rank-tabs [data-rtab]").forEach(function(btn){
+      var rtab = btn.getAttribute("data-rtab");
+      btn.style.display = (!isPelatihScoped || rtab === RTAB_BY_TIM[myTim]) ? "" : "none";
+    });
+    document.querySelectorAll(".filter-btn-team").forEach(function(btn){
+      var t = btn.getAttribute("data-team");
+      btn.style.display = (!isPelatihScoped || t === myTim) ? "" : "none";
+    });
+    document.querySelectorAll(".abs-team-btn").forEach(function(btn){
+      var t = btn.getAttribute("data-absteam");
+      btn.style.display = (!isPelatihScoped || t === myTim) ? "" : "none";
+    });
+
+    if(isPelatihScoped){
+      if(typeof switchRankTab === "function" && RTAB_BY_TIM[myTim]){
+        try { switchRankTab(RTAB_BY_TIM[myTim]); } catch(e){}
+      }
+      var teamBtn = document.querySelector('.filter-btn-team[data-team="' + myTim + '"]');
+      if(teamBtn && typeof setTeamFilter === "function"){
+        try { setTeamFilter(myTim, teamBtn); } catch(e){}
+      }
+      var absBtn = document.querySelector('.abs-team-btn[data-absteam="' + myTim + '"]');
+      if(absBtn && typeof setAbsTeam === "function"){
+        try { setAbsTeam(myTim, absBtn); } catch(e){}
+      }
+    }
+
+    // Sembunyikan sub-tab Assessment untuk non-admin
+    var asmTab = document.getElementById('tracking-asmt-tab');
+    if(asmTab) asmTab.style.display = (role === 'admin') ? '' : 'none';
+
+    // Sembunyikan form "Tambah Sesi" untuk guru & pemain; pelatih boleh input absensi
+    var absAddSec = document.querySelector('.abs-add-session');
+    if(absAddSec) absAddSec.style.display = (role === 'guru' || role === 'pemain') ? 'none' : '';
+
+    // Update teks hint legend absensi
+    var absHint = document.querySelector('#view-absensi .abs-legend div[style*="margin-left"]');
+    if(absHint) absHint.textContent = (role === 'guru') ? '👁 View only — guru tidak bisa edit' : 'Select status via dropdown';
+
+    // Sembunyikan tombol + Baru dan Hapus Pemain untuk non-admin
+    var hapusPemainBtn = document.querySelector('#total-strip .btn-del');
+    if(hapusPemainBtn) hapusPemainBtn.style.display = (role === 'admin') ? '' : 'none';
+    var bulkMonthBtn = document.getElementById('bulk-month-btn');
+    if(bulkMonthBtn) bulkMonthBtn.style.display = (role === 'admin') ? '' : 'none';
+
+    if(typeof switchView === "function" && allowed.length){
+      var firstAllowed = allowed[0];
+      try { switchView(firstAllowed); } catch(e){}
+    }
+  }
+
+  window.handleLogoutGate = function(){
+    if(!confirm("Are you sure you want to sign out?")) return;
+    sessionStorage.removeItem("mo_token");
+    sessionStorage.removeItem("mo_name");
+    sessionStorage.removeItem("mo_role");
+    sessionStorage.removeItem("mo_tim");
+    sessionStorage.removeItem("mo_pemain");
+    document.getElementById("app").classList.remove("unlocked");
+    document.getElementById("login-gate").classList.remove("hidden");
+    document.getElementById("lg-username").value = "";
+    document.getElementById("lg-password").value = "";
+    hideGateError();
+  };
+
+  window.handleLoginGate = function(evt){
+    evt.preventDefault();
+    hideGateError();
+    var username = document.getElementById("lg-username").value.trim();
+    var password = document.getElementById("lg-password").value;
+    if(!username || !password){
+      showGateError("Username and password are required.");
+      return false;
+    }
+    setGateLoading(true);
+
+    fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: username, password: password })
+    })
+    .then(function(res){ return res.json(); })
+    .then(function(res){
+      setGateLoading(false);
+      if(res && res.success){
+        sessionStorage.setItem("mo_token", res.token);
+        sessionStorage.setItem("mo_name", res.name || username);
+        sessionStorage.setItem("mo_role", res.role || "admin");
+        sessionStorage.setItem("mo_tim", res.tim || "");
+        sessionStorage.setItem("mo_pemain", res.pemain || "");
+        unlockApp(res.name || username);
+      } else {
+        showGateError((res && res.message) || "Incorrect username or password.");
+      }
+    })
+    .catch(function(err){
+      setGateLoading(false);
+      showGateError("Failed to connect to server: " + err.message);
+    });
+
+    return false;
+  };
+
+  function hideGateSuccess(){
+    document.getElementById("lg-success").classList.remove("show");
+  }
+  function showGateSuccess(msg){
+    document.getElementById("lg-success-text").textContent = msg;
+    document.getElementById("lg-success").classList.add("show");
+  }
+
+  window.switchToRegisterGate = function(){
+    hideGateError();
+    hideGateSuccess();
+    document.getElementById("login-gate").classList.add("mode-register");
+    document.getElementById("lg-switch-to-register").style.display = "none";
+    document.getElementById("lg-switch-to-login").style.display = "block";
+    var adminOpt = document.querySelector("#rg-role option[value=admin]");
+    if(adminOpt) adminOpt.disabled = true;
+
+    fetch('/api/auth/admin-exists')
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        var opt = document.querySelector("#rg-role option[value=admin]");
+        if(opt) opt.style.display = data.exists ? "none" : "";
+        if(opt) opt.disabled = !!data.exists;
+      })
+      .catch(function(){});
+  };
+
+  window.switchToLoginGate = function(){
+    hideGateError();
+    hideGateSuccess();
+    document.getElementById("login-gate").classList.remove("mode-register");
+    document.getElementById("lg-switch-to-register").style.display = "block";
+    document.getElementById("lg-switch-to-login").style.display = "none";
+  };
+
+  window.handleRoleChangeGate = function(){
+    var role = document.getElementById("rg-role").value;
+    var field = document.getElementById("rg-tim-field");
+    var label = field.querySelector(".lg-label");
+    var input = document.getElementById("rg-tim");
+    if(role === "pelatih"){
+      field.style.display = "block";
+      label.textContent = "Coached Team";
+      input.outerHTML = '<select id="rg-tim" class="lg-input"><option value="SMA-Putra">Senior Boys</option><option value="SMA-Putri">Senior Girls</option><option value="SMP">Junior Boys</option></select>';
+    } else if(role === "pemain"){
+      field.style.display = "block";
+      label.textContent = "Player Name (must match exactly with Input Data)";
+      if(input.tagName === "SELECT"){
+        input.outerHTML = '<input type="text" id="rg-tim" class="lg-input" placeholder="Your player name in Input Data"/>';
+      }
+    } else {
+      field.style.display = "none";
+    }
+  };
+
+  window.handleRegisterGate = function(evt){
+    evt.preventDefault();
+    hideGateError();
+    hideGateSuccess();
+    var nama = document.getElementById("rg-nama").value.trim();
+    var username = document.getElementById("rg-username").value.trim();
+    var password = document.getElementById("rg-password").value;
+    var role = document.getElementById("rg-role").value;
+    var timEl = document.getElementById("rg-tim");
+    var timVal = timEl ? timEl.value.trim() : "";
+
+    if(!nama || !username || !password){
+      showGateError("Name, Username, and Password are required.");
+      return false;
+    }
+
+    var payload = { nama: nama, username: username, password: password, role: role, tim: "", pemain: "" };
+    if(role === "pelatih") payload.tim = timVal;
+    if(role === "pemain") payload.pemain = timVal;
+
+    var btn = document.getElementById("rg-btn");
+    var btnText = document.getElementById("rg-btn-text");
+    var spinner = document.getElementById("rg-spinner");
+    btn.disabled = true;
+    btnText.textContent = "Registering...";
+    spinner.classList.add("show");
+
+    fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      btn.disabled = false;
+      btnText.textContent = "Register";
+      spinner.classList.remove("show");
+      if(res && res.success){
+        document.getElementById("lg-form-register").reset();
+        showGateSuccess(res.message || "Account created! Please sign in.");
+        document.getElementById("lg-username").value = username;
+        setTimeout(function(){ switchToLoginGate(); document.getElementById("lg-password").focus(); }, 1200);
+      } else {
+        showGateError((res && res.message) || "Registration failed, please try again.");
+      }
+    })
+    .catch(function(err){
+      btn.disabled = false;
+      btnText.textContent = "Register";
+      spinner.classList.remove("show");
+      showGateError("Failed to connect to server: " + err.message);
+    });
+
+    return false;
+  };
+
+  // ════════════ AUTO-CHECK SESSION SAAT HALAMAN DIBUKA ════════════
+  document.addEventListener('DOMContentLoaded', function(){
+    var token = sessionStorage.getItem('mo_token');
+    if(!token){
+      return;
+    }
+
+    fetch('/api/auth/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: token })
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      var hideStyle = document.getElementById('sess-hide-style');
+      if(res && res.valid){
+        unlockApp(sessionStorage.getItem('mo_name'));
+      } else {
+        sessionStorage.removeItem('mo_token');
+        sessionStorage.removeItem('mo_name');
+        sessionStorage.removeItem('mo_role');
+        sessionStorage.removeItem('mo_tim');
+        sessionStorage.removeItem('mo_pemain');
+        if(hideStyle) hideStyle.remove();
+      }
+    })
+    .catch(function(){
+      var hideStyle = document.getElementById('sess-hide-style');
+      if(hideStyle) hideStyle.remove();
+    });
+  });
+})();

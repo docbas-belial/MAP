@@ -1,0 +1,67 @@
+import { NextResponse } from 'next/server';
+import { supabaseAdmin, hashPassword } from '@/lib/supabase';
+
+export async function POST(request) {
+  try {
+    const data = await request.json();
+    const username = (data.username || '').trim();
+    const password = String(data.password || '');
+    const nama = (data.nama || '').trim();
+    const role = (data.role || '').trim().toLowerCase();
+    const tim = (data.tim || '').trim();
+    const pemain = (data.pemain || '').trim();
+
+    if (!username || !password || !nama) {
+      return NextResponse.json({ success: false, message: 'Username, Nama, dan Password wajib diisi.' }, { status: 400 });
+    }
+
+    const validRoles = ['admin', 'pelatih', 'guru', 'pemain'];
+    if (!validRoles.includes(role)) {
+      return NextResponse.json({ success: false, message: 'Role tidak valid.' }, { status: 400 });
+    }
+
+    if (role === 'pelatih' && !tim) {
+      return NextResponse.json({ success: false, message: 'Pelatih wajib memilih Tim yang dilatih.' }, { status: 400 });
+    }
+
+    if (role === 'pemain' && !pemain) {
+      return NextResponse.json({ success: false, message: 'Pemain wajib mengisi Nama Pemain.' }, { status: 400 });
+    }
+
+    if (role === 'admin') {
+      const { data: existingAdmin } = await supabaseAdmin.from('users').select('id').eq('role', 'admin');
+      if (existingAdmin && existingAdmin.length > 0) {
+        return NextResponse.json({ success: false, message: 'Sudah ada akun Admin. Pilih Role lain.' });
+      }
+    }
+
+    const { data: existingUser } = await supabaseAdmin.from('users').select('id').eq('username', username);
+    if (existingUser && existingUser.length > 0) {
+      return NextResponse.json({ success: false, message: 'Username sudah dipakai, coba username lain.' });
+    }
+
+    let playerId = null;
+    if (role === 'pemain' && pemain) {
+      const { data: matchedPlayer } = await supabaseAdmin.from('players').select('id').ilike('name', pemain).single();
+      if (matchedPlayer) playerId = matchedPlayer.id;
+    }
+
+    const { error: insertErr } = await supabaseAdmin.from('users').insert({
+      username,
+      password: hashPassword(password),
+      name: nama,
+      role,
+      team: tim,
+      player_id: playerId
+    });
+
+    if (insertErr) {
+      return NextResponse.json({ success: false, message: insertErr.message });
+    }
+
+    return NextResponse.json({ success: true, message: 'Akun berhasil dibuat! Silakan login.' });
+  } catch (err) {
+    console.error('Register error:', err);
+    return NextResponse.json({ success: false, message: 'Gagal membuat akun.' }, { status: 500 });
+  }
+}

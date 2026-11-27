@@ -1,0 +1,282 @@
+import { NextResponse } from 'next/server';
+import { supabaseAdmin, verifyToken } from '@/lib/supabase';
+
+// Helper to match team role
+function timCocok(player, timKode) {
+  const kode = (timKode || '').trim().toLowerCase();
+  if (kode === 'smp') return player.team === 'SMP';
+  if (kode === 'sma-putra') return player.team === 'SMA' && player.gender === 'Putra';
+  if (kode === 'sma-putri') return player.team === 'SMA' && player.gender === 'Putri';
+  return false;
+}
+
+export async function GET(request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const seasonParam = searchParams.get('season_id');
+    const authHeader = request.headers.get('authorization') || '';
+    const token = authHeader.replace('Bearer ', '') || searchParams.get('token');
+
+    const session = verifyToken(token);
+    if (!session) {
+      return NextResponse.json({ success: false, message: 'Tidak terotentikasi.' }, { status: 401 });
+    }
+
+    // 1. Determine target season
+    let seasonId = seasonParam;
+    if (!seasonId) {
+      const { data: activeSeason } = await supabaseAdmin
+        .from('seasons')
+        .select('id')
+        .eq('status', 'active')
+        .single();
+      seasonId = activeSeason?.id;
+    }
+
+    if (!seasonId) {
+      return NextResponse.json({ success: false, message: 'Season tidak ditemukan.' }, { status: 404 });
+    }
+
+    // 2. Fetch players, months for this season, sessions, and attendance
+    const [playersRes, monthsRes, sessionsRes, attendanceRes] = await Promise.all([
+      supabaseAdmin.from('players').select('*').order('name'),
+      supabaseAdmin.from('player_months').select('*').eq('season_id', seasonId),
+      supabaseAdmin.from('attendance_sessions').select('*').eq('season_id', seasonId).order('date'),
+      supabaseAdmin.from('attendance').select('*, attendance_sessions!inner(season_id)').eq('attendance_sessions.season_id', seasonId)
+    ]);
+
+    if (playersRes.error) throw playersRes.error;
+
+    // Group months by player_id
+    const monthsByPlayer = new Map();
+    (monthsRes.data || []).forEach(m => {
+      if (!monthsByPlayer.has(m.player_id)) monthsByPlayer.set(m.player_id, []);
+      monthsByPlayer.get(m.player_id).push({
+        id: m.id,
+        label: m.month,
+        att: m.att || '',
+        shoot2Made: m.shoot2_made ? String(m.shoot2_made) : '',
+        shoot2Att: m.shoot2_att ? String(m.shoot2_att) : '',
+        shoot3Made: m.shoot3_made ? String(m.shoot3_made) : '',
+        shoot3Att: m.shoot3_att ? String(m.shoot3_att) : '',
+        ftMade: m.shoot_ft_made ? String(m.shoot_ft_made) : '',
+        ftAtt: m.shoot_ft_att ? String(m.shoot_ft_att) : '',
+        shoot2: m.shoot2_att > 0 ? String(Math.round((m.shoot2_made / m.shoot2_att) * 100)) : '',
+        shoot3: m.shoot3_att > 0 ? String(Math.round((m.shoot3_made / m.shoot3_att) * 100)) : '',
+        shootFT: m.shoot_ft_att > 0 ? String(Math.round((m.shoot_ft_made / m.shoot_ft_att) * 100)) : '',
+        beep: m.beep ? String(m.beep) : '',
+        illinois: m.illinois ? String(m.illinois) : '',
+        vo2: m.vo2 ? String(m.vo2) : '',
+        tTest: m.t_test ? String(m.t_test) : '',
+        shuttle: m.shuttle ? String(m.shuttle) : '',
+        coach: m.coach || 0,
+        hustle: m.hustle || 0,
+        iq: m.iq || 0,
+        leadership: m.leadership || 0
+      });
+    });
+
+    // Group attendance by player_id
+    const attendanceByPlayer = new Map();
+    (attendanceRes.data || []).forEach(a => {
+      if (!attendanceByPlayer.has(a.player_id)) attendanceByPlayer.set(a.player_id, {});
+      attendanceByPlayer.get(a.player_id)[a.session_id] = a.status;
+    });
+
+    // Reconstruct player objects
+    let playerList = (playersRes.data || []).map(p => {
+      const pMonths = monthsByPlayer.get(p.id) || [];
+      const pAtt = attendanceByPlayer.get(p.id) || {};
+      const inRoster = pMonths.length > 0 ? pMonths[0].in_roster : false;
+
+      return {
+        id: p.id,
+        nama: p.name,
+        gender: p.gender,
+        team: p.team,
+        kelas: p.grade,
+        status: p.status,
+        inRoster: inRoster,
+        months: pMonths.length > 0 ? pMonths : [{
+          id: 'm_' + Math.random().toString(36).slice(2, 7),
+          label: 'July', att: '', shoot2: '', shoot3: '', shootFT: '', beep: '', illinois: '', vo2: '', tTest: '', eff: '', coach: 0, hustle: 0, iq: 0, leadership: 0
+        }],
+        attendance: pAtt
+      };
+    });
+
+    // Filter by role
+    if (session.role === 'pelatih' && session.team) {
+      playerList = playerList.filter(p => timCocok(p, session.team));
+    } else if (session.role === 'pemain' && session.playerName) {
+      const nameLower = session.playerName.toLowerCase().trim();
+      playerList = playerList.filter(p => (p.nama || '').toLowerCase().trim() === nameLower);
+    }
+
+    // Attendance sessions array for sentinel
+    const sessionList = (sessionsRes.data || []).map(s => {
+      const d = new Date(s.date);
+      return {
+        id: s.id,
+        date: d.getDate(),
+        month: s.month,
+        year: s.year,
+        day: s.day_name
+      };
+    });
+
+    // Add attendance sessions sentinel at the end
+    playerList.push({ __absSessions: sessionList });
+
+    return NextResponse.json({ success: true, season_id: seasonId, players: playerList });
+  } catch (err) {
+    console.error('Fetch players error:', err);
+    return NextResponse.json({ success: false, message: err.message }, { status: 500 });
+  }
+}
+
+export async function POST(request) {
+  try {
+    const { players: rawPlayers, season_id: paramSeason, token } = await request.json();
+    const session = verifyToken(token);
+
+    if (!session || (session.role !== 'admin' && session.role !== 'pelatih')) {
+      return NextResponse.json({ success: false, message: 'Hanya Admin atau Pelatih yang diizinkan menyimpan data.' }, { status: 403 });
+    }
+
+    // Determine target season
+    let seasonId = paramSeason;
+    if (!seasonId) {
+      const { data: activeSeason } = await supabaseAdmin
+        .from('seasons')
+        .select('id')
+        .eq('status', 'active')
+        .single();
+      seasonId = activeSeason?.id;
+    }
+
+    if (!seasonId || !rawPlayers) {
+      return NextResponse.json({ success: false, message: 'Data atau Season ID tidak valid.' }, { status: 400 });
+    }
+
+    // Extract sessions sentinel
+    const sentinel = rawPlayers.find(x => x.__absSessions);
+    const cleanPlayers = rawPlayers.filter(x => !x.__absSessions && x.nama);
+
+    // Save attendance sessions if provided
+    if (sentinel && sentinel.__absSessions) {
+      for (const s of sentinel.__absSessions) {
+        // check if session exists
+        const { data: existing } = await supabaseAdmin.from('attendance_sessions').select('id').eq('id', s.id).single();
+        if (!existing) {
+          const yr = s.year || 2026;
+          const day = String(s.date || 1).padStart(2, '0');
+          await supabaseAdmin.from('attendance_sessions').insert({
+            id: s.id.length === 36 ? s.id : undefined,
+            season_id: seasonId,
+            date: `${yr}-07-${day}`,
+            day_name: s.day || '',
+            month: s.month || 'July',
+            year: yr
+          });
+        }
+      }
+    }
+
+    // Upsert players and months
+    for (const p of cleanPlayers) {
+      let playerId = p.id;
+      // If player doesn't have a valid UUID, insert new
+      const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(playerId);
+
+      if (!isUUID) {
+        const { data: newP } = await supabaseAdmin
+          .from('players')
+          .insert({
+            name: p.nama,
+            gender: p.gender || 'Putra',
+            team: p.team || 'SMA',
+            grade: p.kelas || '',
+            status: 'active'
+          })
+          .select()
+          .single();
+        if (newP) playerId = newP.id;
+      } else {
+        await supabaseAdmin
+          .from('players')
+          .update({
+            name: p.nama,
+            gender: p.gender,
+            team: p.team,
+            grade: p.kelas
+          })
+          .eq('id', playerId);
+      }
+
+      // Upsert months
+      if (p.months && p.months.length > 0) {
+        for (const m of p.months) {
+          const monthLabel = m.label || 'July';
+          const monthData = {
+            player_id: playerId,
+            season_id: seasonId,
+            month: monthLabel,
+            in_roster: !!p.inRoster,
+            att: String(m.att || ''),
+            shoot2_made: Number(m.shoot2Made) || 0,
+            shoot2_att: Number(m.shoot2Att) || 0,
+            shoot3_made: Number(m.shoot3Made) || 0,
+            shoot3_att: Number(m.shoot3Att) || 0,
+            shoot_ft_made: Number(m.ftMade) || 0,
+            shoot_ft_att: Number(m.ftAtt) || 0,
+            beep: Number(m.beep) || 0,
+            illinois: Number(m.illinois) || 0,
+            vo2: Number(m.vo2) || 0,
+            t_test: Number(m.tTest) || 0,
+            shuttle: Number(m.shuttle) || 0,
+            coach: Number(m.coach) || 0,
+            hustle: Number(m.hustle) || 0,
+            iq: Number(m.iq) || 0,
+            leadership: Number(m.leadership) || 0
+          };
+
+          // check if month exists
+          const { data: existMonth } = await supabaseAdmin
+            .from('player_months')
+            .select('id')
+            .eq('player_id', playerId)
+            .eq('season_id', seasonId)
+            .eq('month', monthLabel)
+            .single();
+
+          if (existMonth) {
+            await supabaseAdmin.from('player_months').update(monthData).eq('id', existMonth.id);
+          } else {
+            await supabaseAdmin.from('player_months').insert(monthData);
+          }
+        }
+      }
+
+      // Upsert attendance
+      if (p.attendance) {
+        for (const [sessId, status] of Object.entries(p.attendance)) {
+          if (!['H', 'S', 'I', 'A'].includes(status)) continue;
+          const isSessUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sessId);
+          if (!isSessUUID) continue;
+
+          await supabaseAdmin.from('attendance').upsert({
+            session_id: sessId,
+            player_id: playerId,
+            status: status
+          }, { onConflict: 'session_id,player_id' });
+        }
+      }
+    }
+
+    return NextResponse.json({ success: true, message: 'Data berhasil disimpan ke Supabase!' });
+  } catch (err) {
+    console.error('Save players error:', err);
+    return NextResponse.json({ success: false, message: err.message }, { status: 500 });
+  }
+}

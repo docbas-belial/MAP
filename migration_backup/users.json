@@ -1,0 +1,402 @@
+[
+  {
+    "username": "fajri",
+    "password": "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918",
+    "nama": "nur fajri",
+    "role": "admin",
+    "tim": "",
+    "pemain": ""
+  },
+  {
+    "username": "risdi",
+    "password": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+    "nama": "risdianto roeslan",
+    "role": "pelatih",
+    "tim": "SMA-Putra",
+    "pemain": ""
+  },
+  {
+    "username": "Bagdja",
+    "password": "a71d92ce03a8947cad4a93811e21609e5fe059a1440bdffdafbc81a0dc169cf6",
+    "nama": "mahardhika bagdja putra purbadi",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Bagdja"
+  },
+  {
+    "username": "Rafka",
+    "password": "1097986864d79300407abd9162d80353ed741ce93ceb08421cd6b1d4cc606c75",
+    "nama": "Rafka Raditya Rusnandi",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Rafka"
+  },
+  {
+    "username": "Jayden",
+    "password": "f999905f497f35c8e5cdb4ef7694180d5e25c4a1405bbfbdbeb28c73e06bfca0",
+    "nama": "Jayden Imam",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "JAYDEN"
+  },
+  {
+    "username": "Radenjordan",
+    "password": "23b83683523913063d6f2d06a470fd0eaf47b09d7f83f11a0ad1fba781d7b3dd",
+    "nama": "Radenjordan",
+    "role": "pelatih",
+    "tim": "SMP",
+    "pemain": ""
+  },
+  {
+    "username": "Akbar",
+    "password": "9e9ea1e94ba8738d95ee51d7f1561008be4f1e657caafe450847f24712b722ea",
+    "nama": "Muhammad faizan akbar Saputra",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Akbar"
+  },
+  {
+    "username": "Geoffrey",
+    "password": "c41e0e9ab2786ef2a7a6f47572e9e23c0b389f00e79db37f3695b5df79a2a5ac",
+    "nama": "Geoffrey Tan",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Geoffrey"
+  },
+  {
+    "username": "Archangelo",
+    "password": "68c44b1e06799a384b183397ab6275b65bd77e3940b8bef91718bfaab955d143",
+    "nama": "Faustino Archangelo Iovatya",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Iova"
+  },
+  {
+    "username": "tiang",
+    "password": "b8cd7ce86d013bc12f33b5c4c4ec7cb65440942e2b6da5236dc8255878bc7bb6",
+    "nama": "Geizha Davian Putra",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Davian"
+  },
+  {
+    "username": "Christian",
+    "password": "d4dd8f16e17920f174252837d8cdd2f97d3426166769feb1d170c3f80a720958",
+    "nama": "Christian Hermon Gad Saflembolo",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Christ"
+  },
+  {
+    "username": "Syahael",
+    "password": "520237ec5ce838ae1cce2f83f4c9acf5c4b51f1b36e6acd61d8361fe4ceb3937",
+    "nama": "Syahael Barliansyah",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Syahel"
+  },
+  {
+    "username": "Mr Fraderico",
+    "password": "b55362a582be1cbd3254a552eaf9bb5283a4cbcbae3374e6d6e34346a224ae92",
+    "nama": "Maximilian Fraderico Nurgoho",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Rico"
+  },
+  {
+    "username": "Fritzie 4zka",
+    "password": "1e44e96d5d96fee962edebca6fe03e31e9b17ae723a01c4dfe163adfdda36aed",
+    "nama": "Fritzie Azka Keandra Hadie",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Azka"
+  },
+  {
+    "username": "Vano",
+    "password": "30e09bda3b140500f36109dbb78190ae3b19856b89c835b4b290ec622035fb0a",
+    "nama": "Muhammad Viandra Keviano",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Keviano"
+  },
+  {
+    "username": "angga19",
+    "password": "0c5bbda8f7684a6ddf6e830d1c6cf83184bfe58c1389fbd565d13040f387b1b5",
+    "nama": "Angga Immanuel nababan",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Angga"
+  },
+  {
+    "username": "Raphael M",
+    "password": "81c12ffdcc35785fbfe857448d1af2b32da9e8dd5a4d702a893748edd5b9570e",
+    "nama": "Raphael Christopher Marantika",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Raphael"
+  },
+  {
+    "username": "FJRCBLMJBNDR",
+    "password": "cedea3ef8dadc8db5895a7d18ed4c9d44ec5bed153cb09b04be9699137f8a392",
+    "nama": "ABELL ARANA ATAULLAH",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Abell"
+  },
+  {
+    "username": "alkhaa",
+    "password": "a9a990b5f41477d07a4b4d979614f261b3df1ac07fddfe69471aedec877d9ba6",
+    "nama": "M. Alkhalifi putra ginanjar",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Alkha"
+  },
+  {
+    "username": "Davian",
+    "password": "b10ca10ea8b9cbf6295e583480661ba2583dc54ce3774f3e4c9ee77ad61b5004",
+    "nama": "Geizha Davian Putra",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Davian"
+  },
+  {
+    "username": "Patok",
+    "password": "f9a4a74c50254b97805f7dcef4071946b5eb92a7154f80f371826aa5c18205ba",
+    "nama": "Rafka Raditya Rusnandi",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Rafka"
+  },
+  {
+    "username": "abell",
+    "password": "a0900cb0369b8ba5c53efb8f7a6920f26506c923fe28880796afba4f4baabcaa",
+    "nama": "ABELL ARANA ATAULLAH",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Abell"
+  },
+  {
+    "username": "Matthew",
+    "password": "a6cf63649afcd86bdd9e386285f6b0349ec8798954fc544fb0e2be49fe16a866",
+    "nama": "Matthew sanjaya priyanto",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Mathhew"
+  },
+  {
+    "username": "Shannon",
+    "password": "5e43f5f5d37cadb329b7e1881a568227f9459e8139bbdd276c7e3fc8d99bd33f",
+    "nama": "Shannon Audrey",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Shannon"
+  },
+  {
+    "username": "Asarisha17",
+    "password": "aefa8dc9b7c05231ab0fc290f67b62154cde18460feb6aa348d98eb48d0cc79d",
+    "nama": "Astra Sarisha Aurantika",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Astra Sarisha"
+  },
+  {
+    "username": "vanyaw",
+    "password": "17cef8ff03fcf77aa44e8109e7dfdb9d7d574b126c9d794de3b14e8d166a9565",
+    "nama": "Theodora Vieny Devanya Mayaquilana",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Devanya"
+  },
+  {
+    "username": "shannonaudrey",
+    "password": "c6b9509cb1fe864a7515eb89ad36f023ffa77c7c043fdd2fd0c5abb8c490d47f",
+    "nama": "Shannon Audrey Saputra",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Shannon"
+  },
+  {
+    "username": "Sekar",
+    "password": "dfb545830d5ff8eade387142d6b0c0c5ed830c755519bbe828a982ac62c3a091",
+    "nama": "Sekar Renata Maheswari",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Sekar"
+  },
+  {
+    "username": "Nayla",
+    "password": "0d8f5ec54a659dc37f75f8db6b7f1029470fca48ae529a46e2e141490bf92964",
+    "nama": "Cecillia Nayla Anjola",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Nayla"
+  },
+  {
+    "username": "Asa",
+    "password": "aefa8dc9b7c05231ab0fc290f67b62154cde18460feb6aa348d98eb48d0cc79d",
+    "nama": "Astra Sarisha Aurantika",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Asa"
+  },
+  {
+    "username": "HolDomBud",
+    "password": "185444c6c3fe2083158ac0a9b7016e22935c4de95ffa13bfba443a34340eeff9",
+    "nama": "Hollyvia Dominiquq Budiman",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Holy"
+  },
+  {
+    "username": "Quinnsha",
+    "password": "6610c2ecb04dc59b5b3e69f41bbc9d9961463e8b1174ee17b794a338bfb0f85a",
+    "nama": "Quinnsha Ferlin Yakin",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Quinsha"
+  },
+  {
+    "username": "Sheryl",
+    "password": "304c2b5f6d54fd057e0ea7b4fcffe29c2529668c172372b228809429cb4f0733",
+    "nama": "Sheryl Keisya triswoyo",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Sheryl"
+  },
+  {
+    "username": "fayjosh",
+    "password": "a87e786302bf022f447b024de5265413833e18c35d456650f00965dddddc3387",
+    "nama": "Faylinn Joshua",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Faylin"
+  },
+  {
+    "username": "Dana",
+    "password": "c87d4a30ce1cd33aea76364c67e2729e92d5e393821b3d54441de2119cc46284",
+    "nama": "Danadhyaksa Raffif Fata",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Dana"
+  },
+  {
+    "username": "faizan",
+    "password": "05f7bccf53575ae6eaef0549f78da7b54959659001b0e0600e426256086318af",
+    "nama": "muhammad faizan akbar saputra",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Akbar"
+  },
+  {
+    "username": "nababan19",
+    "password": "fae9b2be53f8e7bc6e126c0f8db63ef73f75bd810d76dfb6e6a7d5b768252bb3",
+    "nama": "Angga Immanuel nababan",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Angga"
+  },
+  {
+    "username": "Keviano",
+    "password": "30e09bda3b140500f36109dbb78190ae3b19856b89c835b4b290ec622035fb0a",
+    "nama": "Muhamm",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Keviano"
+  },
+  {
+    "username": "fritzieazka",
+    "password": "ac4ef69a0de2fd58e43cc97857c9b89b8c106cf934718b2f192f899a14519c7a",
+    "nama": "FRITZIE AZKA KEANDRA HADIE",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "fritzie"
+  },
+  {
+    "username": "quinn yakin",
+    "password": "6610c2ecb04dc59b5b3e69f41bbc9d9961463e8b1174ee17b794a338bfb0f85a",
+    "nama": "Quinnsha Ferlin Yakin",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Quinsha"
+  },
+  {
+    "username": "azkakeandra",
+    "password": "b860196d31e5830db677aaf913655ee2bf9bc430655e4e3f648fe36856c28520",
+    "nama": "fritzie azka keandra hadie",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "azka"
+  },
+  {
+    "username": "alethaprasetyo",
+    "password": "6aa32982d48fa4a07e02b693cee39d061c38b1a24b53e39e1853f0e3ee9f500c",
+    "nama": "Aletha Verena Prasetyo",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Aleta"
+  },
+  {
+    "username": "Reana",
+    "password": "de329a2899a86960b533ea6a554d10690f00dd5d5da06aab857fd47f1a4545a6",
+    "nama": "Brigitta Reana",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Rea"
+  },
+  {
+    "username": "Gabriella",
+    "password": "dd03431874f01040789fd7a4bfef0fe61c38ed637e4d79a4852244a33e072d2b",
+    "nama": "Monica Gabriella Nyo",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Gaby"
+  },
+  {
+    "username": "kaylen",
+    "password": "ced57ae857d7be73c60c042160589dfa3968f2c9609b09778dce118bcb9e9342",
+    "nama": "Juanito kaylen prasetia",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Kaylen"
+  },
+  {
+    "username": "Jacob",
+    "password": "0529ad1f0af5a33bd9d0da47620b9c8cb362b8b0d587722cc67d2e195043e55c",
+    "nama": "Jacob Austin Jefferson",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Jacob"
+  },
+  {
+    "username": "Azlav",
+    "password": "2e509c79de2903738132e6077df9dd20f02e30920d86ffa6e4f3718afd1d9b5d",
+    "nama": "Azlav Bilman Eindal Haq",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Azlav"
+  },
+  {
+    "username": "Rama",
+    "password": "866955b955d1af2e4c5be8d037267b255cf5db1972c428f4bead267eacf106ce",
+    "nama": "Ferdian valderrama",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Velderana"
+  },
+  {
+    "username": "Raphael",
+    "password": "cf6fc352b7d08dddb63506b58778b197162c0a06cfeb24139312f27755683158",
+    "nama": "Raphael Hezekiah",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Raphael"
+  },
+  {
+    "username": "Veegas",
+    "password": "b0d58b4b0ed6deea362c7676c10ff4c30c654909a0bdd258046833569a3c695a",
+    "nama": "Alfarezel Veegas Arsenio",
+    "role": "pemain",
+    "tim": "",
+    "pemain": "Veegas"
+  }
+]

@@ -1,0 +1,606 @@
+<div id="login-gate">
+  <div class="lg-wrap">
+    <div class="lg-brand">
+      <div class="lg-badge">
+        <img id="logo-img-login" src="assets/logo.png" alt="Mighty Olifant Logo" style="width:100%;height:100%;object-fit:contain"/>
+      </div>
+      <div class="lg-title" id="lg-title-login">MIGHTY OLIFANT</div>
+      <div class="lg-title" id="lg-title-register">CREATE ACCOUNT</div>
+      
+    </div>
+    <div class="lg-kard">
+      <div id="lg-error" class="lg-error">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="lg-error-text">Incorrect username or password.</span>
+      </div>
+      <div id="lg-success" class="lg-success">
+        <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <span id="lg-success-text">Account created successfully!</span>
+      </div>
+      <form id="lg-form-login" onsubmit="return handleLoginGate(event)">
+        <div class="lg-field">
+          <label class="lg-label" for="lg-username">Username</label>
+          <div class="lg-input-wrap">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" id="lg-username" class="lg-input" placeholder="Enter your username" autocomplete="username" required/>
+          </div>
+        </div>
+        <div class="lg-field">
+          <label class="lg-label" for="lg-password">Password</label>
+          <div class="lg-input-wrap">
+            <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" id="lg-password" class="lg-input" placeholder="Enter your password" autocomplete="current-password" required/>
+          </div>
+        </div>
+        <button type="submit" class="lg-btn" id="lg-btn">
+          <span id="lg-btn-text">Sign In</span>
+          <span class="lg-spinner" id="lg-spinner"></span>
+        </button>
+      </form>
+      <form id="lg-form-register" onsubmit="return handleRegisterGate(event)">
+        <div class="lg-field">
+          <label class="lg-label" for="rg-nama">Full Name</label>
+          <div class="lg-input-wrap">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" id="rg-nama" class="lg-input" placeholder="Your full name" required/>
+          </div>
+        </div>
+        <div class="lg-field">
+          <label class="lg-label" for="rg-username">Username</label>
+          <div class="lg-input-wrap">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" id="rg-username" class="lg-input" placeholder="Create a username" autocomplete="username" required/>
+          </div>
+        </div>
+        <div class="lg-field">
+          <label class="lg-label" for="rg-password">Password</label>
+          <div class="lg-input-wrap">
+            <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="password" id="rg-password" class="lg-input" placeholder="Create a password" autocomplete="new-password" required/>
+          </div>
+        </div>
+        <div class="lg-field">
+          <label class="lg-label" for="rg-role">Register As</label>
+          <select id="rg-role" class="lg-input" onchange="handleRoleChangeGate()">
+            <option value="pemain">Player</option>
+            <option value="pelatih">Coach</option>
+            <option value="guru">Teacher</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="lg-field" id="rg-tim-field">
+          <label class="lg-label" for="rg-tim">Player Name (must match exactly with Input Data)</label>
+          <div class="lg-input-wrap">
+            <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <input type="text" id="rg-tim" class="lg-input" placeholder="Your player name in Input Data"/>
+          </div>
+        </div>
+        <button type="submit" class="lg-btn" id="rg-btn">
+          <span id="rg-btn-text">Register</span>
+          <span class="lg-spinner" id="rg-spinner"></span>
+        </button>
+      </form>
+      <div class="lg-switch" id="lg-switch-to-register">
+        Don't have an account? <a onclick="switchToRegisterGate()">Register here</a>
+      </div>
+      <div class="lg-switch" id="lg-switch-to-login" style="display:none">
+        Already have an account? <a onclick="switchToLoginGate()">Sign in here</a>
+      </div>
+      <div style="text-align:center;margin-top:14px;font-size:.68rem;color:#5A6BA8;letter-spacing:.05em">@copyrightCoachFajri</div>
+    </div>
+  </div>
+</div>
+<div id="app-loading" style="
+  position:fixed;inset:0;z-index:9998;
+  background:#0E1A3A;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;
+">
+  <div style="
+    width:48px;height:48px;border-radius:50%;
+    border:3px solid rgba(245,197,24,0.2);
+    border-top-color:#F5C518;
+    animation:lgSpin .8s linear infinite;
+  "></div>
+  <div style="
+    font-family:'Barlow Condensed',sans-serif;
+    font-size:.85rem;font-weight:700;
+    letter-spacing:.15em;text-transform:uppercase;
+    color:#E8B800;
+  ">Loading data...</div>
+  <div style="font-size:.65rem;color:#5A6BA8">Mighty Olifant Basketball Tracker</div>
+</div>
+
+<div id="app">
+
+<!-- ═══════ SIDEBAR -->
+<nav id="sidebar">
+  <div class="sb-logo"><img id="logo-img-sidebar" src="assets/logo.png" /></div>
+  <button class="nb active" data-view="dashboard" onclick="switchView('dashboard')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span class="nb-label">Dashboard</span>
+  </button>
+  <button class="nb" data-view="rankings" onclick="switchView('rankings')">
+    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <span class="nb-label">Rankings</span>
+  </button>
+  <button class="nb" data-view="roster" onclick="switchView('roster')">
+    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span class="nb-label">Roster</span>
+  </button>
+  <button class="nb" data-view="cards" onclick="switchView('cards')">
+    <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+    <span class="nb-label">Player Cards</span>
+  </button>
+  <button class="nb" data-view="absensi" onclick="switchView('absensi')">
+    <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    <span class="nb-label">Tracking</span>
+  </button>
+  <div class="nb-div"></div>
+  <button class="nb" onclick="openModal()">
+    <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+    <span class="nb-label">Add Player</span>
+  </button>
+</nav>
+
+<!-- ═══════ CONTENT -->
+<div id="content">
+<div id="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+    <span class="tb-title" id="tb-title">📊 Dashboard</span>
+  </div>
+  <div class="tb-right">
+    <span class="season-chip">2025 / 2026</span>
+    <span class="roster-chip" id="rb-chip">0/12 Roster</span>
+    <button class="export-btn" onclick="exportCSV()">⬇ CSV</button>
+    <div class="user-chip">
+      <div class="user-avatar" id="user-avatar">A</div>
+      <span class="user-name" id="user-name-label">Admin</span>
+    </div>
+    <span id="autosave-indicator" title="Status penyimpanan data"></span>
+    <button class="btn-logout" onclick="handleLogoutGate()">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span class="btn-logout-text">Sign Out</span>
+    </button>
+  </div>
+</div>
+
+<!-- ════════════════════════ DASHBOARD -->
+<div id="view-dashboard" class="view active">
+  <div class="accent-line"></div>
+
+  <!-- Summary cards -->
+  <div id="dash-summary" style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:18px"></div>
+
+  <!-- Line chart -->
+  <div class="kard" style="margin-bottom:14px">
+    <div class="kard-head">
+      <span class="kard-title">📈 Team Score Trend — Per Month</span>
+      <div style="display:flex;gap:10px;align-items:center" id="line-legend"></div>
+    </div>
+    <div style="padding:14px 16px;position:relative">
+      <canvas id="line-chart" height="180" style="width:100%;display:block"></canvas>
+    </div>
+  </div>
+
+  <!-- Radar charts — 4 teams -->
+  <div style="display:grid;gap:14px;grid-template-columns:1fr 1fr 1fr 1fr" id="radar-grid">
+    <div class="kard">
+      <div class="kard-head"><span class="kard-title">🔵 Senior Boys</span><span style="font-size:.63rem;color:#C4D4EF" id="r-smam-cnt"></span></div>
+      <div style="padding:12px;display:flex;justify-content:center"><canvas id="radar-sma-m" width="200" height="190"></canvas></div>
+    </div>
+    <div class="kard">
+      <div class="kard-head"><span class="kard-title">🟠 Senior Girls</span><span style="font-size:.63rem;color:#C4D4EF" id="r-smaf-cnt"></span></div>
+      <div style="padding:12px;display:flex;justify-content:center"><canvas id="radar-sma-f" width="200" height="190"></canvas></div>
+    </div>
+    <div class="kard">
+      <div class="kard-head"><span class="kard-title">🟣 Junior Boys</span><span style="font-size:.63rem;color:#C4D4EF" id="r-smpm-cnt"></span></div>
+      <div style="padding:12px;display:flex;justify-content:center"><canvas id="radar-smp-m" width="200" height="190"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════ RANKINGS -->
+<div id="view-rankings" class="view">
+  <div class="accent-line"></div>
+  <div class="tab-bar" id="rank-tabs">
+    <button class="tab-btn active" data-rtab="sma-m" onclick="switchRankTab('sma-m')">🔵 Senior Boys</button>
+    <button class="tab-btn" data-rtab="sma-f" onclick="switchRankTab('sma-f')">🟠 Senior Girls</button>
+    <button class="tab-btn" data-rtab="smp-m" onclick="switchRankTab('smp-m')">🟣 Junior Boys</button>
+
+  </div>
+  <div id="rank-table-wrap"></div>
+</div>
+
+<!-- ════════════════════════ INPUT -->
+<div id="view-input" class="view">
+  <div class="accent-line"></div>
+  <div id="input-grid" style="display:grid;grid-template-columns:1fr 250px;gap:14px;align-items:start">
+    <div>
+      <div class="psel-wrap">
+        <div class="psel-label">Select Player</div>
+        <div style="display:flex;gap:8px">
+          <select class="psel" id="p-select" onchange="onPlayerSelect()">
+            <option value="">— select player —</option>
+          </select>
+          <button class="btn-add" onclick="openModal()">+ New</button>
+
+        </div>
+        <div id="p-info" style="margin-top:8px;display:none;align-items:center;gap:6px;flex-wrap:wrap">
+          <span id="pi-name" style="font-weight:600;font-size:.85rem"></span>
+          <span id="pi-class" style="font-size:.7rem;color:#C4D4EF"></span>
+          <span id="pi-gender" class="pill"></span>
+          <span id="pi-team" class="pill"></span>
+          <span id="pi-roster" class="pill" style="display:none"></span>
+        </div>
+        <div class="roster-toggle" id="roster-tog" style="display:none" onclick="toggleRoster()">
+          <div class="tog-box" id="tog-box"><div class="tog-knob"></div></div>
+          <span class="tog-label" id="tog-label">Add to Roster 12</span>
+          <span style="font-size:.61rem;color:#C4D4EF" id="tog-count"></span>
+        </div>
+      </div>
+      <div id="month-tabs-wrap" style="display:none">
+        <div class="month-tabs" id="month-tabs"></div>
+        <div id="month-form-area"></div>
+      </div>
+      <div id="no-player-msg" style="padding:36px;text-align:center;color:#7A9BC8;font-size:.85rem">← Select a player to start entering data</div>
+    </div>
+    <div>
+      <div class="total-strip" id="total-strip" style="display:none">
+        <div style="margin-bottom:10px">
+          <div style="font-size:.59rem;font-weight:600;color:#C4D4EF;text-transform:uppercase;letter-spacing:.1em;margin-bottom:1px">Running Total</div>
+          <div style="display:flex;align-items:flex-end;gap:3px">
+            <span class="ts-main" id="ts-total">0</span>
+            <span style="font-family:'Barlow Condensed',sans-serif;font-size:.95rem;color:#7A9BC8;padding-bottom:5px">pts</span>
+          </div>
+          <div style="height:4px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;margin-top:5px">
+            <div id="ts-bar" style="height:100%;border-radius:99px;background:linear-gradient(90deg,#C04020,#E06030);transition:width .6s ease;width:0%"></div>
+          </div>
+        </div>
+        <div class="ts-row"><span class="ts-cat">🗓 Attendance</span><span class="ts-val" id="ts-att">0</span></div>
+        <div class="ts-row"><span class="ts-cat">🎯 Shooting</span><span class="ts-val" id="ts-shoot">0</span></div>
+        <div class="ts-row"><span class="ts-cat">🏃 Physical</span><span class="ts-val" id="ts-phys">0</span></div>
+        <div class="ts-row" id="ts-scrim-row" style="display:none"><span class="ts-cat">🏆 Scrimmage</span><span class="ts-val" id="ts-scrim">0</span></div>
+        <div class="ts-row" id="ts-rub-row" style="display:none"><span class="ts-cat">📋 Rubric</span><span class="ts-val" id="ts-rub">0</span></div>
+        <div style="margin-top:9px;border-top:1px solid rgba(255,255,255,0.05);padding-top:8px">
+          <div style="font-size:.59rem;font-weight:600;color:#7A9BC8;text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px">Per Month</div>
+          <div id="ts-monthly"></div>
+        </div>
+        <div style="margin-top:9px"><button class="btn-del" style="width:100%" onclick="deletePlayer()">Delete Player</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════ ROSTER -->
+<div id="view-roster" class="view">
+  <div class="accent-line"></div>
+  <div style="margin-bottom:13px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.05rem;letter-spacing:.1em;text-transform:uppercase">Final 12 Roster — Per Team</div>
+      <div style="font-size:.7rem;color:#C4D4EF;margin-top:2px">Scrimmage & Coach Rubric only active for rostered players · max 12 per team</div>
+    </div>
+    <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
+      <span id="roster-count-in" style="font-family:'Barlow Condensed',sans-serif;font-size:.82rem;color:#E8B800;font-weight:800;letter-spacing:.04em">—</span>
+      <button class="btn-add" onclick="autoSelectTop12()">Auto Top 12</button>
+      <button class="btn-ghost" onclick="clearRoster()">Clear All</button>
+    </div>
+  </div>
+
+  <!-- 4 Roster Tables side by side -->
+  <div style="display:grid;gap:13px;grid-template-columns:1fr 1fr 1fr 1fr" id="roster-tables-grid">
+
+    <!-- Senior Boys -->
+    <div class="kard" style="padding:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.9rem;letter-spacing:.1em;text-transform:uppercase;color:#93C5FD">🔵 Senior Boys</div>
+          <div style="font-size:.6rem;color:#C4D4EF;margin-top:1px">Senior Boys</div>
+        </div>
+        <span id="roster-count-sma-m" style="font-family:'Barlow Condensed',sans-serif;font-size:.9rem;color:#93C5FD;font-weight:800">0/12</span>
+      </div>
+      <div style="font-size:.58rem;font-weight:600;color:#E8B800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(245,197,24,0.12)">✅ In Roster</div>
+      <div id="roster-in-sma-m"></div>
+      <div style="font-size:.58rem;font-weight:600;color:#C4D4EF;text-transform:uppercase;letter-spacing:.08em;margin-top:10px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,0.05)">⏳ Not Selected</div>
+      <div id="roster-out-sma-m"></div>
+    </div>
+
+    <!-- Senior Girls -->
+    <div class="kard" style="padding:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.9rem;letter-spacing:.1em;text-transform:uppercase;color:#FDBA74">🟠 Senior Girls</div>
+          <div style="font-size:.6rem;color:#C4D4EF;margin-top:1px">Senior Girls</div>
+        </div>
+        <span id="roster-count-sma-f" style="font-family:'Barlow Condensed',sans-serif;font-size:.9rem;color:#FDBA74;font-weight:800">0/12</span>
+      </div>
+      <div style="font-size:.58rem;font-weight:600;color:#E8B800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(245,197,24,0.12)">✅ In Roster</div>
+      <div id="roster-in-sma-f"></div>
+      <div style="font-size:.58rem;font-weight:600;color:#C4D4EF;text-transform:uppercase;letter-spacing:.08em;margin-top:10px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,0.05)">⏳ Not Selected</div>
+      <div id="roster-out-sma-f"></div>
+    </div>
+
+    <!-- Junior Boys -->
+    <div class="kard" style="padding:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.9rem;letter-spacing:.1em;text-transform:uppercase;color:#C4B5FD">🟣 Junior Boys</div>
+          <div style="font-size:.6rem;color:#C4D4EF;margin-top:1px">Junior Boys</div>
+        </div>
+        <span id="roster-count-smp-m" style="font-family:'Barlow Condensed',sans-serif;font-size:.9rem;color:#C4B5FD;font-weight:800">0/12</span>
+      </div>
+      <div style="font-size:.58rem;font-weight:600;color:#E8B800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(245,197,24,0.12)">✅ In Roster</div>
+      <div id="roster-in-smp-m"></div>
+      <div style="font-size:.58rem;font-weight:600;color:#C4D4EF;text-transform:uppercase;letter-spacing:.08em;margin-top:10px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,0.05)">⏳ Not Selected</div>
+      <div id="roster-out-smp-m"></div>
+    </div>
+
+
+  </div>
+</div>
+
+<!-- ════════════════════════ PLAYER CARDS -->
+<div id="view-cards" class="view">
+  <div class="accent-line"></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+    <div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:4px;background:linear-gradient(135deg,#fff 30%,#3ECFED);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1">PLAYER CARDS</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:.7rem;letter-spacing:3px;color:#C4D4EF;text-transform:uppercase;margin-top:2px"><span id="cards-count">0</span> registered players · click Input Data to add</div>
+    </div>
+  </div>
+  <div class="cards-controls">
+    <input class="search-box" type="text" id="searchInput" placeholder="Search player name…" oninput="renderCards()">
+    <span class="grade-label">Team:</span>
+    <button class="filter-btn-team active" data-team="all" onclick="setTeamFilter('all',this)">All</button>
+    <button class="filter-btn-team" data-team="SMA-Putra" onclick="setTeamFilter('SMA-Putra',this)">Senior Boys</button>
+    <button class="filter-btn-team" data-team="SMA-Putri" onclick="setTeamFilter('SMA-Putri',this)">Senior Girls</button>
+    <button class="filter-btn-team" data-team="SMP" onclick="setTeamFilter('SMP',this)">Junior Boys</button>
+  </div>
+  <div class="cards-controls" style="margin-top:-14px" id="kelas-filter-row">
+    <!-- rendered by renderKelasButtons() -->
+  </div>
+  <div class="cards-grid" id="playerGrid"></div>
+</div>
+
+<!-- ════════════════════════ ABSENSI -->
+<div id="view-absensi" class="view">
+  <div class="accent-line"></div>
+  <div class="tab-bar" style="margin-bottom:14px">
+    <button class="tab-btn active" onclick="switchView('absensi')">✅ Attendance</button>
+    <button id="tracking-asmt-tab" class="tab-btn" onclick="switchView('assessment')">📋 Assessment</button>
+  </div>
+  <div class="abs-header">
+    <div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:4px;background:linear-gradient(135deg,#fff 30%,#2ECC71);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1">TRAINING ATTENDANCE</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:.7rem;letter-spacing:3px;color:#C4D4EF;text-transform:uppercase;margin-top:2px">Click player cell to change status · <span id="abs-session-count" style="color:#E8B800">0</span> sessions</div>
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+      <span id="abs-save-status" style="font-size:.68rem;font-weight:700;padding:4px 10px;border-radius:99px;display:none;transition:opacity .3s"></span>
+      <button class="export-btn" onclick="exportAbsensiCSV()">⬇ Attendance CSV</button>
+    </div>
+  </div>
+
+
+  <!-- Team Filter -->
+  <div class="abs-team-tabs" id="abs-team-tabs">
+    <button class="abs-team-btn active" data-absteam="SMA-Putra" onclick="setAbsTeam('SMA-Putra',this)">🔵 Senior Boys</button>
+    <button class="abs-team-btn" data-absteam="SMA-Putri" onclick="setAbsTeam('SMA-Putri',this)">🟠 Senior Girls</button>
+    <button class="abs-team-btn" data-absteam="SMP" onclick="setAbsTeam('SMP',this)">🟣 Junior Boys</button>
+  </div>
+
+  <!-- Add Session -->
+  <div class="abs-add-session">
+    <div onclick="toggleAbsAdd()" style="font-size:.63rem;font-weight:700;color:#C4D4EF;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none">
+      <span>+ Add Training Session · <span id="abs-active-team-label" style="color:#E8B800"></span></span>
+      <svg id="abs-add-toggle-icon" viewBox="0 0 24 24" style="width:14px;height:14px;stroke:#C4D4EF;fill:none;stroke-width:2.5;transition:transform .2s;flex-shrink:0"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="abs-add-row" id="abs-add-row-body" style="align-items:flex-start;gap:16px;flex-wrap:wrap">
+
+      <!-- Year -->
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="font-size:.58rem;color:#C4D4EF;font-weight:600;text-transform:uppercase;letter-spacing:.08em">Year</div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button onclick="changeAbsYear(-1)" style="width:26px;height:26px;border-radius:6px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#C4D4EF;font-size:.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s" onmouseover="this.style.borderColor='rgba(245,197,24,0.4)';this.style.color='#E8B800'" onmouseout="this.style.borderColor='rgba(255,255,255,0.1)';this.style.color='#7A96C8'">‹</button>
+          <span id="abs-year-label" style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1rem;color:#E8B800;min-width:44px;text-align:center"></span>
+          <button onclick="changeAbsYear(1)" style="width:26px;height:26px;border-radius:6px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#C4D4EF;font-size:.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s" onmouseover="this.style.borderColor='rgba(245,197,24,0.4)';this.style.color='#E8B800'" onmouseout="this.style.borderColor='rgba(255,255,255,0.1)';this.style.color='#7A96C8'">›</button>
+        </div>
+      </div>
+
+      <!-- Month -->
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="font-size:.58rem;color:#C4D4EF;font-weight:600;text-transform:uppercase;letter-spacing:.08em">Month</div>
+        <div class="abs-month-chips-row" style="display:flex;gap:4px;flex-wrap:wrap;max-width:260px">
+          <button class="abs-month-chip" data-m="January"   onclick="selectAbsMonth('January',this)">Jan</button>
+          <button class="abs-month-chip" data-m="February"  onclick="selectAbsMonth('February',this)">Feb</button>
+          <button class="abs-month-chip" data-m="March"     onclick="selectAbsMonth('March',this)">Mar</button>
+          <button class="abs-month-chip" data-m="April"     onclick="selectAbsMonth('April',this)">Apr</button>
+          <button class="abs-month-chip" data-m="May"       onclick="selectAbsMonth('May',this)">May</button>
+          <button class="abs-month-chip" data-m="June"      onclick="selectAbsMonth('June',this)">Jun</button>
+          <button class="abs-month-chip" data-m="July"      onclick="selectAbsMonth('July',this)">Jul</button>
+          <button class="abs-month-chip" data-m="August"   onclick="selectAbsMonth('August',this)">Aug</button>
+          <button class="abs-month-chip" data-m="September" onclick="selectAbsMonth('September',this)">Sep</button>
+          <button class="abs-month-chip" data-m="October"   onclick="selectAbsMonth('October',this)">Oct</button>
+          <button class="abs-month-chip" data-m="November"  onclick="selectAbsMonth('November',this)">Nov</button>
+          <button class="abs-month-chip" data-m="December"  onclick="selectAbsMonth('December',this)">Dec</button>
+        </div>
+      </div>
+
+      <!-- Calendar -->
+      <div id="abs-cal-wrap" style="display:none;flex-direction:column;gap:6px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div style="font-size:.58rem;color:#C4D4EF;font-weight:600;text-transform:uppercase;letter-spacing:.08em">Date — <span id="abs-cal-month-label" style="color:#E8B800"></span></div>
+          <div style="font-size:.56rem;color:#7A9BC8;font-style:italic">click to add/remove</div>
+        </div>
+        <div id="abs-cal-grid" class="abs-cal-grid"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="abs-legend">
+    <div class="abs-leg-item"><div class="abs-leg-dot abs-leg-H"></div>Present</div>
+    <div class="abs-leg-item"><div class="abs-leg-dot abs-leg-S"></div>Sick / Injured</div>
+    <div class="abs-leg-item"><div class="abs-leg-dot abs-leg-I"></div>Excused (Regional / School)</div>
+    <div class="abs-leg-item"><div class="abs-leg-dot abs-leg-A"></div>Absent</div>
+    <div style="font-size:.6rem;color:#C4D4EF;margin-left:auto">Select status via dropdown</div>
+  </div>
+
+  <!-- Month Filter for Table -->
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+    <span style="font-size:.6rem;font-weight:700;color:#C4D4EF;text-transform:uppercase;letter-spacing:.1em;flex-shrink:0">View Month:</span>
+    <div style="display:flex;gap:4px;flex-wrap:wrap" id="abs-table-month-chips">
+      <button class="abs-month-chip active" data-tm="all" onclick="setAbsTableMonth('all',this)">All</button>
+      <button class="abs-month-chip" data-tm="January"   onclick="setAbsTableMonth('January',this)">Jan</button>
+      <button class="abs-month-chip" data-tm="February"  onclick="setAbsTableMonth('February',this)">Feb</button>
+      <button class="abs-month-chip" data-tm="March"     onclick="setAbsTableMonth('March',this)">Mar</button>
+      <button class="abs-month-chip" data-tm="April"     onclick="setAbsTableMonth('April',this)">Apr</button>
+      <button class="abs-month-chip" data-tm="May"       onclick="setAbsTableMonth('May',this)">May</button>
+      <button class="abs-month-chip" data-tm="June"      onclick="setAbsTableMonth('June',this)">Jun</button>
+      <button class="abs-month-chip" data-tm="July"      onclick="setAbsTableMonth('July',this)">Jul</button>
+      <button class="abs-month-chip" data-tm="August"    onclick="setAbsTableMonth('August',this)">Aug</button>
+      <button class="abs-month-chip" data-tm="September" onclick="setAbsTableMonth('September',this)">Sep</button>
+      <button class="abs-month-chip" data-tm="October"   onclick="setAbsTableMonth('October',this)">Oct</button>
+      <button class="abs-month-chip" data-tm="November"  onclick="setAbsTableMonth('November',this)">Nov</button>
+      <button class="abs-month-chip" data-tm="December"  onclick="setAbsTableMonth('December',this)">Dec</button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="kard" style="padding:0;overflow:hidden">
+    <div class="abs-grid">
+      <table class="abs-table" id="abs-main-table">
+        <thead id="abs-thead"></thead>
+        <tbody id="abs-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="view-assessment" class="view">
+  
+  <div class="tab-bar" style="margin-bottom:14px">
+    <button class="tab-btn" onclick="switchView('absensi')">✅ Attendance</button>
+    <button class="tab-btn active" onclick="switchView('assessment')">📋 Assessment</button>
+  </div>
+  <div class="asmt-view-header">
+    <div>
+      <div class="asmt-view-title">ASSESSMENT</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:.7rem;letter-spacing:3px;color:#C4D4EF;text-transform:uppercase;margin-top:2px">Shooting Test &amp; Physical Test — input data seluruh pemain</div>
+    </div>
+    <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
+      <span id="asmt-save-info" style="font-size:.65rem;color:#7A9BC8"></span>
+      <button class="btn-add" id="bulk-month-btn" onclick="openBulkMonthModal()" style="white-space:nowrap;font-size:.72rem">⚙ Kelola Bulan</button>
+      <button class="export-btn" onclick="saveAllAssessment()" id="asmt-save-btn">💾 Save All</button>
+    </div>
+  </div>
+
+  <!-- Team sub-tabs -->
+  <div class="abs-team-tabs" id="asmt-team-tabs">
+    <button class="abs-team-btn active" data-ateam="SMA-Putra" onclick="setAsmTeam('SMA-Putra',this)">🔵 Senior Boys</button>
+    <button class="abs-team-btn" data-ateam="SMA-Putri" onclick="setAsmTeam('SMA-Putri',this)">🟠 Senior Girls</button>
+    <button class="abs-team-btn" data-ateam="SMP" onclick="setAsmTeam('SMP',this)">🟣 Junior Boys</button>
+  </div>
+
+  <!-- Month/Year selector -->
+  <div class="asmt-month-sel">
+    <div>
+      <div class="asmt-month-sel-lbl">Year</div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <button onclick="changeAsmYear(-1)" style="width:26px;height:26px;border-radius:6px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#C4D4EF;font-size:.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s" onmouseover="this.style.borderColor='rgba(62,207,237,.4)';this.style.color='#3ECFED'" onmouseout="this.style.borderColor='rgba(255,255,255,0.1)';this.style.color='#C4D4EF'">‹</button>
+        <span id="asmt-year-label" style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1rem;color:#3ECFED;min-width:44px;text-align:center"></span>
+        <button onclick="changeAsmYear(1)" style="width:26px;height:26px;border-radius:6px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#C4D4EF;font-size:.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s" onmouseover="this.style.borderColor='rgba(62,207,237,.4)';this.style.color='#3ECFED'" onmouseout="this.style.borderColor='rgba(255,255,255,0.1)';this.style.color='#C4D4EF'">›</button>
+      </div>
+    </div>
+    <div>
+      <div class="asmt-month-sel-lbl">Month</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;max-width:300px" id="asmt-month-chips">
+        <button class="asmt-month-chip" data-m="January"   onclick="selectAsmMonth('January',this)">Jan</button>
+        <button class="asmt-month-chip" data-m="February"  onclick="selectAsmMonth('February',this)">Feb</button>
+        <button class="asmt-month-chip" data-m="March"     onclick="selectAsmMonth('March',this)">Mar</button>
+        <button class="asmt-month-chip" data-m="April"     onclick="selectAsmMonth('April',this)">Apr</button>
+        <button class="asmt-month-chip" data-m="May"       onclick="selectAsmMonth('May',this)">May</button>
+        <button class="asmt-month-chip" data-m="June"      onclick="selectAsmMonth('June',this)">Jun</button>
+        <button class="asmt-month-chip" data-m="July"      onclick="selectAsmMonth('July',this)">Jul</button>
+        <button class="asmt-month-chip" data-m="August"    onclick="selectAsmMonth('August',this)">Aug</button>
+        <button class="asmt-month-chip" data-m="September" onclick="selectAsmMonth('September',this)">Sep</button>
+        <button class="asmt-month-chip" data-m="October"   onclick="selectAsmMonth('October',this)">Oct</button>
+        <button class="asmt-month-chip" data-m="November"  onclick="selectAsmMonth('November',this)">Nov</button>
+        <button class="asmt-month-chip" data-m="December"  onclick="selectAsmMonth('December',this)">Dec</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table area -->
+  <div id="asmt-table-area">
+    <div class="asmt-no-month">← Pilih bulan di atas untuk mulai input data assessment</div>
+  </div>
+
+  <!-- Save bar -->
+  <div class="asmt-save-bar" id="asmt-save-bar" style="display:none">
+    <button class="btn-save" onclick="saveAllAssessment()" style="padding:9px 20px;font-size:.8rem">💾 Simpan Data Assessment</button>
+    <span style="font-size:.65rem;color:#7A9BC8" id="asmt-save-count"></span>
+  </div>
+</div>
+
+</div></div><!-- /content /app -->
+
+<div id="toast"></div>
+
+<!-- Bulk Month Manager Modal -->
+<div id="bulk-month-bg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:900;align-items:center;justify-content:center;backdrop-filter:blur(4px)" onclick="if(event.target===this)closeBulkMonthModal()">
+  <div style="background:#111E3C;border:1px solid rgba(245,197,24,.2);border-radius:16px;padding:24px;width:min(520px,94vw);max-height:85vh;overflow-y:auto;box-shadow:0 8px 48px rgba(0,0,0,.7)">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.2rem;letter-spacing:.06em;color:#E8B800">⚙ KELOLA SEMUA BULAN</div>
+        <div style="font-size:.68rem;color:#7A9BC8;margin-top:2px">Hapus atau tambah bulan untuk seluruh pemain sekaligus</div>
+      </div>
+      <button onclick="closeBulkMonthModal()" style="background:none;border:none;color:#7A9BC8;font-size:1.4rem;cursor:pointer;padding:4px 8px;line-height:1">×</button>
+    </div>
+
+    <!-- Tab: Hapus / Tambah -->
+    <div style="display:flex;gap:6px;margin-bottom:16px">
+      <button id="bmt-del" class="btn-add" onclick="setBulkTab('del')" style="flex:1;font-size:.75rem">🗑 Hapus Bulan</button>
+      <button id="bmt-add" class="btn-ghost" onclick="setBulkTab('add')" style="flex:1;font-size:.75rem">＋ Tambah Bulan</button>
+    </div>
+
+    <!-- Panel Hapus -->
+    <div id="bm-panel-del">
+      <div style="font-size:.68rem;color:#C4D4EF;margin-bottom:10px">Daftar bulan yang ada di <strong>minimal 1 pemain</strong>. Klik hapus untuk menghapus bulan tersebut dari <em>semua pemain</em>.</div>
+      <div id="bm-month-list" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div id="bm-empty" style="display:none;padding:24px;text-align:center;color:#7A9BC8;font-size:.8rem">✓ Tidak ada bulan di data pemain saat ini.</div>
+    </div>
+
+    <!-- Panel Tambah -->
+    <div id="bm-panel-add" style="display:none">
+      <div style="font-size:.68rem;color:#C4D4EF;margin-bottom:12px">Tambah bulan kosong ke <strong>semua pemain</strong> sekaligus. Bulan yang sudah ada di pemain tersebut akan dilewati.</div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;align-items:center">
+        <select id="bm-add-month" style="flex:1;background:#0D1B36;border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#D4E0F7;padding:8px 10px;font-size:.8rem">
+          <option value="">— pilih bulan —</option>
+        </select>
+        <select id="bm-add-year" style="width:90px;background:#0D1B36;border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#D4E0F7;padding:8px 10px;font-size:.8rem"></select>
+      </div>
+      <div id="bm-add-preview" style="font-size:.7rem;color:#7A9BC8;margin-bottom:12px;min-height:20px"></div>
+      <button class="btn-save" style="width:100%" onclick="bulkAddMonth()">＋ Tambah ke Semua Pemain</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="modal-bg">
+  <div id="modal-box">
+    <div class="modal-ttl">Add New Player</div>
+    <label class="fl">Full Name</label><input class="fi" id="m-name" type="text" placeholder="e.g. Jordan Smith"/>
+    <label class="fl">Grade</label><input class="fi" id="m-class" type="text" placeholder="e.g. XI IPA 2"/>
+    <label class="fl">Team & Gender</label>
+    <select class="fi" id="m-teamgender">
+      <option value="SMA|Putra">🔵 Senior Boys (Senior Boys)</option>
+      <option value="SMA|Putri">🟠 Senior Girls (Senior Girls)</option>
+      <option value="SMP|Putra">🟣 Junior Boys (Junior Boys)</option>
+    </select>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn-save" style="flex:1" onclick="confirmAdd()">Add Player</button>
+      <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>

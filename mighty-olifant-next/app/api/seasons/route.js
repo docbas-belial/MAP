@@ -1,0 +1,82 @@
+import { NextResponse } from 'next/server';
+import { supabaseAdmin, verifyToken } from '@/lib/supabase';
+
+export async function GET() {
+  try {
+    const { data: seasons, error } = await supabaseAdmin
+      .from('seasons')
+      .select('*')
+      .order('year', { ascending: false });
+
+    if (error) throw error;
+    return NextResponse.json({ success: true, seasons });
+  } catch (err) {
+    return NextResponse.json({ success: false, message: err.message }, { status: 500 });
+  }
+}
+
+export async function POST(request) {
+  try {
+    const { name, year, startDate, endDate, carryOverPlayers, token } = await request.json();
+    const session = verifyToken(token);
+
+    if (!session || session.role !== 'admin') {
+      return NextResponse.json({ success: false, message: 'Hanya Admin yang dapat membuat Season baru.' }, { status: 403 });
+    }
+
+    if (!name || !year) {
+      return NextResponse.json({ success: false, message: 'Nama Season dan Tahun wajib diisi.' }, { status: 400 });
+    }
+
+    // 1. Archive current active season(s)
+    await supabaseAdmin
+      .from('seasons')
+      .update({ status: 'archived', end_date: new Date().toISOString().split('T')[0] })
+      .eq('status', 'active');
+
+    // 2. Insert new season
+    const { data: newSeason, error: seasonErr } = await supabaseAdmin
+      .from('seasons')
+      .insert({
+        name,
+        year: Number(year),
+        status: 'active',
+        start_date: startDate || new Date().toISOString().split('T')[0],
+        end_date: endDate || null
+      })
+      .select()
+      .single();
+
+    if (seasonErr) throw seasonErr;
+
+    // 3. Carry over active players if selected
+    if (carryOverPlayers) {
+      const { data: activePlayers } = await supabaseAdmin
+        .from('players')
+        .select('*')
+        .eq('status', 'active');
+
+      if (activePlayers && activePlayers.length > 0) {
+        // Grade progression map
+        const nextGrade = {
+          'VII': 'VIII', 'VIII': 'IX', 'IX': 'X',
+          'X': 'XI', 'XI': 'XII', 'XII': 'graduated'
+        };
+
+        for (const p of activePlayers) {
+          const newG = nextGrade[p.grade] || p.grade;
+          if (newG === 'graduated') {
+            await supabaseAdmin.from('players').update({ status: 'graduated' }).eq('id', p.id);
+          } else if (newG !== p.grade) {
+            await supabaseAdmin.from('players').update({ grade: newG }).eq('id', p.id);
+          }
+        }
+      }
+    }
+
+    return NextResponse.json({ success: true, season: newSeason });
+  } catch (err) {
+    console.error('Create season error:', err);
+    return NextResponse.json({ success: false, message: err.message }, { status: 500 });
+  }
+}
