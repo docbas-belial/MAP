@@ -28,7 +28,7 @@ export default function RootLayout({ children }) {
         <link rel="stylesheet" href="/css/responsive.css" />
 
         {/* Pre-render session check */}
-        <script src="/js/session-check.js"></script>
+        <script src="/js/auth/session-check.js"></script>
       </head>
       <body>{children}</body>
     </html>

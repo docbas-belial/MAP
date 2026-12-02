@@ -9,20 +9,24 @@ export default function Home() {
     <>
       <div dangerouslySetInnerHTML={{ __html: bodyHtml }} />
 
-      {/* Modular Feature Scripts */}
-      <script src="/js/config.js"></script>
-      <script src="/js/sync.js"></script>
-      <script src="/js/scoring.js"></script>
-      <script src="/js/nav.js"></script>
-      <script src="/js/dashboard.js"></script>
-      <script src="/js/input-view.js"></script>
-      <script src="/js/roster.js"></script>
-      <script src="/js/assessment.js"></script>
-      <script src="/js/absensi.js"></script>
-      <script src="/js/cards.js"></script>
-      <script src="/js/bulk-manager.js"></script>
-      <script src="/js/auth.js"></script>
-      <script src="/js/init.js"></script>
+      {/* Core Scripts */}
+      <script src="/js/core/config.js"></script>
+      <script src="/js/core/sync.js"></script>
+      <script src="/js/core/scoring.js"></script>
+      <script src="/js/core/nav.js"></script>
+
+      {/* Feature Modules */}
+      <script src="/js/features/dashboard.js"></script>
+      <script src="/js/features/input-view.js"></script>
+      <script src="/js/features/roster.js"></script>
+      <script src="/js/features/assessment.js"></script>
+      <script src="/js/features/absensi.js"></script>
+      <script src="/js/features/cards.js"></script>
+      <script src="/js/features/bulk-manager.js"></script>
+
+      {/* Auth & Init */}
+      <script src="/js/auth/auth.js"></script>
+      <script src="/js/core/init.js"></script>
     </>
   );
 }
