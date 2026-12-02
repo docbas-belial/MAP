@@ -24,6 +24,7 @@
     if (typeof applyRolePermissions === "function") { try { applyRolePermissions(); } catch(e){} }
     if (typeof loadSeasonsUI === "function") { try { loadSeasonsUI(); } catch(e){} }
     if (typeof loadPlayers === "function") { try { loadPlayers(); } catch(e){} }
+    if (typeof loadUserProfileChip === "function") { try { loadUserProfileChip(); } catch(e){} }
   }
   function applyRolePermissions(){
     var role = sessionStorage.getItem("mo_role") || "admin";

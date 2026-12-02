@@ -1,0 +1,114 @@
+import { NextResponse } from 'next/server';
+import { supabaseAdmin, verifyToken } from '@/lib/supabase';
+
+export async function GET(request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const token = (request.headers.get('authorization') || '').replace('Bearer ', '') || searchParams.get('token');
+    const session = verifyToken(token);
+    if (!session) {
+      return NextResponse.json({ success: false, message: 'Tidak terotentikasi.' }, { status: 401 });
+    }
+
+    const { data: user, error } = await supabaseAdmin
+      .from('users')
+      .select('id, username, name, role, team, player_id, email, jobdesk, photo_url')
+      .eq('id', session.userId)
+      .single();
+
+    if (error || !user) {
+      return NextResponse.json({ success: false, message: 'User tidak ditemukan.' }, { status: 404 });
+    }
+
+    let player = null;
+    if (user.role === 'pemain' && user.player_id) {
+      const { data: pData } = await supabaseAdmin
+        .from('players')
+        .select('id, name, full_name, grade, team, gender, height_cm, weight_kg, photo_url')
+        .eq('id', user.player_id)
+        .single();
+      if (pData) player = pData;
+    }
+
+    return NextResponse.json({
+      success: true,
+      profile: {
+        id: user.id,
+        username: user.username,
+        name: user.name || '',
+        role: user.role,
+        team: user.team || '',
+        email: user.email || '',
+        jobdesk: user.jobdesk || '',
+        photo_url: user.photo_url || (player?.photo_url || ''),
+        player: player ? {
+          id: player.id,
+          name: player.name || '',
+          full_name: player.full_name || player.name || '',
+          grade: player.grade || '',
+          team: player.team || '',
+          gender: player.gender || '',
+          height_cm: player.height_cm || '',
+          weight_kg: player.weight_kg || ''
+        } : null
+      }
+    });
+  } catch (err) {
+    console.error('Get profile error:', err);
+    return NextResponse.json({ success: false, message: err.message }, { status: 500 });
+  }
+}
+
+export async function POST(request) {
+  try {
+    const body = await request.json();
+    const session = verifyToken(body.token);
+    if (!session) {
+      return NextResponse.json({ success: false, message: 'Tidak terotentikasi.' }, { status: 401 });
+    }
+
+    const { data: user } = await supabaseAdmin
+      .from('users')
+      .select('id, role, player_id')
+      .eq('id', session.userId)
+      .single();
+
+    if (!user) {
+      return NextResponse.json({ success: false, message: 'User tidak ditemukan.' }, { status: 404 });
+    }
+
+    const userUpdate = {};
+    if (body.name !== undefined) userUpdate.name = String(body.name).trim();
+    if (body.email !== undefined) userUpdate.email = String(body.email).trim();
+    if (body.jobdesk !== undefined) userUpdate.jobdesk = String(body.jobdesk).trim();
+    if (body.photo_url !== undefined) userUpdate.photo_url = String(body.photo_url);
+
+    if (Object.keys(userUpdate).length > 0) {
+      const { error: uErr } = await supabaseAdmin.from('users').update(userUpdate).eq('id', user.id);
+      if (uErr) throw uErr;
+    }
+
+    if (user.role === 'pemain' && user.player_id) {
+      const playerUpdate = {};
+      if (body.full_name !== undefined) {
+        playerUpdate.full_name = String(body.full_name).trim();
+        userUpdate.name = playerUpdate.full_name;
+        await supabaseAdmin.from('users').update({ name: playerUpdate.full_name }).eq('id', user.id);
+      }
+      if (body.grade !== undefined) playerUpdate.grade = String(body.grade).trim();
+      if (body.height_cm !== undefined) playerUpdate.height_cm = Number(body.height_cm) || 0;
+      if (body.weight_kg !== undefined) playerUpdate.weight_kg = Number(body.weight_kg) || 0;
+      if (body.photo_url !== undefined) playerUpdate.photo_url = String(body.photo_url);
+
+      if (Object.keys(playerUpdate).length > 0) {
+        const { error: pErr } = await supabaseAdmin.from('players').update(playerUpdate).eq('id', user.player_id);
+        if (pErr) throw pErr;
+      }
+    }
+
+    return NextResponse.json({ success: true, message: 'Profile berhasil disimpan!' });
+  } catch (err) {
+    console.error('Update profile error:', err);
+    return NextResponse.json({ success: false, message: err.message }, { status: 500 });
+  }
+}

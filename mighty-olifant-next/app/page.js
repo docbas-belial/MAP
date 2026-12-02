@@ -23,6 +23,7 @@ export default function Home() {
       <script src="/js/features/absensi.js"></script>
       <script src="/js/features/cards.js"></script>
       <script src="/js/features/bulk-manager.js"></script>
+      <script src="/js/features/profile.js"></script>
 
       {/* Auth & Init */}
       <script src="/js/auth/auth.js"></script>

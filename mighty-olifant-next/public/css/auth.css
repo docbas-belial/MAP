@@ -46,7 +46,8 @@ select.lg-input:focus{border-color:rgba(245,197,24,0.5);box-shadow:0 0 0 3px rgb
 #login-gate.mode-register #lg-form-login,#login-gate.mode-register #lg-title-login{display:none}
 #login-gate.mode-register #lg-form-register,#login-gate.mode-register #lg-title-register{display:block}
 #lg-title-register{display:none}
-.user-chip{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:99px;padding:4px 12px 4px 6px}
+.user-chip{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:99px;padding:4px 12px 4px 6px;transition:all .18s}
+.user-chip:hover{background:rgba(245,197,24,0.1);border-color:rgba(245,197,24,0.35)}
 .user-avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#2D3C8E,#1C2B6B);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.7rem;color:#E8B800;flex-shrink:0}
 .user-name{font-size:.72rem;font-weight:600;color:#8899CC;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .btn-logout{display:flex;align-items:center;gap:5px;background:rgba(239,68,68,0.08);color:#FCA5A5;border:1px solid rgba(239,68,68,0.2);border-radius:7px;padding:6px 11px;cursor:pointer;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-family:'Inter',sans-serif;transition:all .18s}
