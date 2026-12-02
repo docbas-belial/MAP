@@ -223,6 +223,7 @@ export async function POST(request) {
     const playerUpdates = [];
     const monthRowsMap = new Map();
     const attRows = [];
+    const attDeletes = [];
 
     // 1. Insert any brand-new (non-UUID) players first
     for (const p of cleanPlayers) {
@@ -283,13 +284,16 @@ export async function POST(request) {
       // Collect attendance
       if (p.attendance) {
         for (const [sessId, status] of Object.entries(p.attendance)) {
-          if (!['H', 'S', 'I', 'A'].includes(status)) continue;
           if (!UUID_RE.test(sessId)) continue;
-          attRows.push({
-            session_id: sessId,
-            player_id: playerId,
-            status: status
-          });
+          if (['H', 'S', 'I', 'A'].includes(status)) {
+            attRows.push({
+              session_id: sessId,
+              player_id: playerId,
+              status: status
+            });
+          } else if (status === '') {
+            attDeletes.push({ session_id: sessId, player_id: playerId });
+          }
         }
       }
     }
@@ -312,6 +316,12 @@ export async function POST(request) {
     for (let i = 0; i < attRows.length; i += 1000) {
       batchOps.push(
         supabaseAdmin.from('attendance').upsert(attRows.slice(i, i + 1000), { onConflict: 'session_id,player_id' })
+      );
+    }
+
+    for (const del of attDeletes) {
+      batchOps.push(
+        supabaseAdmin.from('attendance').delete().eq('session_id', del.session_id).eq('player_id', del.player_id)
       );
     }
 

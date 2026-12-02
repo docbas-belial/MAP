@@ -66,8 +66,10 @@ function saveAbsSessions(){
   let sentinel = players.find(x=>x.__absSessions);
   if(!sentinel){ sentinel={__absSessions:[]}; players.push(sentinel); }
   sentinel.__absSessions = absSessions;
-  savePlayers();
-  setTimeout(function(){ showAbsSaveStatus('saved'); }, 500);
+  return savePlayers(true).then(ok => {
+    if (ok) showAbsSaveStatus('saved');
+    else showAbsSaveStatus('error');
+  });
 }
 
 
@@ -272,20 +274,22 @@ function setAbsCell(playerId, sessionId, val){
   }
   // Update summary col
   updateAbsSummaryRow(p);
-  // Auto-save (debounced 1.2 detik) + sync kehadiran ke data bulan
-  // Tampilkan indikator "Menyimpan..." segera setelah user mengubah status
+  // Sync kehadiran ke data bulan & Player Card langsung saat diubah
+  syncAttFromAbsensi();
+  if(typeof renderCards==='function') renderCards();
+  if(typeof renderDashboard==='function') renderDashboard();
+  if(typeof curId!=='undefined' && curId && typeof curMonth!=='undefined' && curMonth){
+    const _rp=players.find(x=>x.id===curId);
+    if(_rp){const _rm=_rp.months.find(x=>x.id===curMonth);if(_rm){renderMonthForm(_rp,_rm);updateStrip(_rp);}}
+  }
+
+  // Auto-save cepat (250ms debounce) ke Supabase
   showAutoSave('saving');
   showAbsSaveStatus('saving');
   clearTimeout(window._absSaveTimer);
   window._absSaveTimer = setTimeout(()=>{
-    syncAttFromAbsensi();
     saveAbsSessions();
-    // Refresh form Input Data jika sedang dibuka, supaya % att langsung tampil berubah
-    if(typeof curId!=='undefined' && curId && typeof curMonth!=='undefined' && curMonth){
-      const _rp=players.find(x=>x.id===curId);
-      if(_rp){const _rm=_rp.months.find(x=>x.id===curMonth);if(_rm){renderMonthForm(_rp,_rm);updateStrip(_rp);}}
-    }
-  }, 1200);
+  }, 250);
 }
 
 function updateAbsSummaryRow(p){

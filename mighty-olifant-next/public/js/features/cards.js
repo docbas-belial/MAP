@@ -102,14 +102,19 @@ function renderCards(){
     const illLast=illVals.length?+(illVals.reduce((a,b)=>a+b,0)/illVals.length).toFixed(1):0;
     const beepVals=p.months.map(m=>m.beep!==''?+m.beep:0).filter(v=>v>0);
     const beepLast=beepVals.length?+(beepVals.reduce((a,b)=>a+b,0)/beepVals.length).toFixed(1):0;
-    const shootMonths=p.months.filter(m=>m.shoot2!==''||m.shoot3!==''||m.shootFT!=='');
+    const sortMonths = arr => [...arr].sort((a,b)=>{
+      const ya=a.year||new Date().getFullYear(), yb=b.year||new Date().getFullYear();
+      if(ya!==yb) return ya-yb;
+      return MONTHS.indexOf(a.label)-MONTHS.indexOf(b.label);
+    });
+    const shootMonths=sortMonths(p.months.filter(m=>m.shoot2!==''||m.shoot3!==''||m.shootFT!==''));
     const scoreTotal=totals(p).total;
     const absentCount=attVals.filter(v=>v<30).length;
     const [aL,aC]=perfLabel(attAvg,'att');
     const [sL,sC]=perfLabel(shootAvg,'shoot');
     const [vL,vC]=perfLabel(vo2,'vo2');
     // Tampilkan semua bulan yang sudah ada data attendance (att !== '')
-    const attMonths=p.months.filter(m=>m.att!==''&&m.att!==undefined&&m.att!==null);
+    const attMonths=sortMonths(p.months.filter(m=>m.att!==''&&m.att!==undefined&&m.att!==null));
     const isAdmin = sessionStorage.getItem('mo_role') === 'admin';
     const cardHtml=`
 <div class="pcard ${gCls}" style="animation-delay:${(shown-1)*0.04}s">

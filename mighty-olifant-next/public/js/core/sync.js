@@ -93,43 +93,54 @@ function switchSeason(seasonId) {
 
 // ── Save Players to Supabase (debounced + batch) ───────────────────────────
 let _saveDebounceTimer = null;
-function savePlayers(){
+function _doSavePlayers(){
+  return fetch('/api/players', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      players: players,
+      season_id: currentSeasonId,
+      token: sessionStorage.getItem('mo_token')
+    })
+  })
+  .then(r => r.json())
+  .then(res => {
+    if (res && res.success) {
+      showAutoSave('saved');
+      return true;
+    } else {
+      throw new Error(res.message || 'Gagal menyimpan');
+    }
+  })
+  .catch(err => {
+    const msg = err.message || '';
+    let pesanUser = '❌ ' + (msg || 'Gagal menyimpan data ke Supabase.');
+    showAutoSave('error', pesanUser);
+    showToast(pesanUser, 'err');
+    return false;
+  });
+}
+
+function savePlayers(immediate){
   const role = sessionStorage.getItem("mo_role");
-  if (role !== "admin" && role !== "pelatih") return;
+  if (role !== "admin" && role !== "pelatih") return Promise.resolve(false);
 
   const currentS = allSeasons.find(s => s.id === currentSeasonId);
   if (currentS && currentS.status === 'archived' && role !== 'admin') {
     showToast('Season ini telah diarsip (Read-Only).', 'err');
-    return;
+    return Promise.resolve(false);
   }
 
   showAutoSave('saving');
   clearTimeout(_saveDebounceTimer);
-  _saveDebounceTimer = setTimeout(() => {
-    fetch('/api/players', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        players: players,
-        season_id: currentSeasonId,
-        token: sessionStorage.getItem('mo_token')
-      })
-    })
-    .then(r => r.json())
-    .then(res => {
-      if (res && res.success) {
-        showAutoSave('saved');
-      } else {
-        throw new Error(res.message || 'Gagal menyimpan');
-      }
-    })
-    .catch(err => {
-      const msg = err.message || '';
-      let pesanUser = '❌ ' + (msg || 'Gagal menyimpan data ke Supabase.');
-      showAutoSave('error', pesanUser);
-      showToast(pesanUser, 'err');
-    });
-  }, 350);
+  if (immediate) {
+    return _doSavePlayers();
+  }
+  return new Promise(resolve => {
+    _saveDebounceTimer = setTimeout(() => {
+      _doSavePlayers().then(resolve);
+    }, 300);
+  });
 }
 
 // ── Load Players from Supabase ──────────────────────────────────────────────
@@ -158,6 +169,11 @@ function loadPlayers(targetSeasonId){
               if (m.vo2 === undefined) m.vo2 = '';
               if (m.shuttle === undefined) m.shuttle = '';
               if (m.beep && m.vo2 === '') m.vo2 = calcVO2max(m.beep, m.shuttle || '');
+            });
+            p.months.sort((a, b) => {
+              const ya = a.year || new Date().getFullYear(), yb = b.year || new Date().getFullYear();
+              if (ya !== yb) return ya - yb;
+              return MONTHS.indexOf(a.label) - MONTHS.indexOf(b.label);
             });
           }
         });
