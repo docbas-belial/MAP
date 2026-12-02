@@ -100,7 +100,7 @@ function drawRadar(id,vals,stroke,fill){
 
 function drawLineChart(){
   const cvs=document.getElementById('line-chart');if(!cvs)return;
-  const allMSet=new Set();players.forEach(p=>p.months.forEach(m=>allMSet.add(m.label)));
+  const allMSet=new Set();players.filter(p=>!p.__absSessions&&p.months).forEach(p=>p.months.forEach(m=>allMSet.add(m.label)));
   const allM=MONTHS.filter(m=>allMSet.has(m));
   var __allTeams=[
     {label:'Senior Boys',color:'#3B82F6',group:getGroup('SMA','Putra'),timKey:'SMA-Putra'},
