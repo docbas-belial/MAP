@@ -75,26 +75,25 @@ function drawRadar(id,vals,stroke,fill){
   const cvs=document.getElementById(id);if(!cvs)return;
   const W=cvs.width,H=cvs.height,ctx=cvs.getContext('2d');
   ctx.clearRect(0,0,W,H);
-  const cx=W/2,cy=H/2-6,R=Math.min(cx,cy)-28;
+  const cx=W/2,cy=H/2-2,R=Math.min(cx,cy)-36;
   const labels=['Attend.','Shooting','Physical','Scrim','Rubric'];
   const N=5,angles=labels.map((_,i)=>-Math.PI/2+(2*Math.PI*i/N));
   [.25,.5,.75,1].forEach(r=>{
     ctx.beginPath();
     angles.forEach((a,i)=>{const x=cx+Math.cos(a)*R*r,y=cy+Math.sin(a)*R*r;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
-    ctx.closePath();ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=1;ctx.stroke();
+    ctx.closePath();ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;ctx.stroke();
   });
-  angles.forEach(a=>{ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=1;ctx.stroke()});
+  angles.forEach(a=>{ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;ctx.stroke()});
   ctx.beginPath();
   angles.forEach((a,i)=>{const v=vals[i]||0,x=cx+Math.cos(a)*R*v,y=cy+Math.sin(a)*R*v;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
   ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();
   angles.forEach((a,i)=>{
     const v=vals[i]||0,x=cx+Math.cos(a)*R*v,y=cy+Math.sin(a)*R*v;
-    ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle=stroke;ctx.fill();
-    const lx=cx+Math.cos(a)*(R+15),ly=cy+Math.sin(a)*(R+15)+3;
-    ctx.fillStyle='#B8CCE8';ctx.font='600 9px Inter';ctx.textAlign='center';ctx.fillText(labels[i],lx,ly);
-    ctx.fillStyle=stroke;ctx.font='700 9px Inter';
-    ctx.fillText(Math.round(v*100)+'%',cx+Math.cos(a)*(R*v+9),cy+Math.sin(a)*(R*v+9)+3);
-    ctx.font='600 9px Inter';
+    ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fillStyle=stroke;ctx.fill();
+    const lx=cx+Math.cos(a)*(R+21),ly=cy+Math.sin(a)*(R+21)-2;
+    ctx.fillStyle='#C4D4EF';ctx.font='600 9.5px Inter';ctx.textAlign='center';ctx.fillText(labels[i],lx,ly);
+    ctx.fillStyle=stroke;ctx.font='700 9.5px Inter';
+    ctx.fillText(Math.round(v*100)+'%',lx,ly+11);
   });
 }
 

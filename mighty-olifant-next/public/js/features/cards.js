@@ -110,12 +110,16 @@ function renderCards(){
     const [vL,vC]=perfLabel(vo2,'vo2');
     // Tampilkan semua bulan yang sudah ada data attendance (att !== '')
     const attMonths=p.months.filter(m=>m.att!==''&&m.att!==undefined&&m.att!==null);
+    const isAdmin = sessionStorage.getItem('mo_role') === 'admin';
     const cardHtml=`
 <div class="pcard ${gCls}" style="animation-delay:${(shown-1)*0.04}s">
   <div class="pcard-head">
     <div class="pavatar">${initials}</div>
     <div class="pcard-info">
-      <div class="player-name">${escHtml(p.nama)}</div>
+      <div style="display:flex;align-items:center;gap:6px;min-width:0">
+        <div class="player-name">${escHtml(p.nama)}</div>
+        ${isAdmin ? `<button class="btn-edit-name" title="Edit Nama & Kelas" onclick="openEditCardModal('${p.id}')" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#9FB4DC;border-radius:5px;padding:2px 6px;font-size:.65rem;cursor:pointer;flex-shrink:0;line-height:1.2" onmouseover="this.style.color='#E8B800';this.style.borderColor='rgba(245,197,24,0.4)'" onmouseout="this.style.color='#9FB4DC';this.style.borderColor='rgba(255,255,255,0.12)'">✎</button>` : ''}
+      </div>
       <div class="player-meta">${escHtml(p.kelas)} &nbsp;·&nbsp; ${p.team} &nbsp;·&nbsp; ${p.gender}</div>
     </div>
     <div class="status-dot" style="background:${attAvg>=70?'#2ECC71':attAvg>=50?'#E8B800':'#E8445A'};box-shadow:0 0 8px ${attAvg>=70?'#2ECC71':attAvg>=50?'#E8B800':'#E8445A'}55"></div>
@@ -265,6 +269,8 @@ function downloadCard(playerId, playerName) {
 
   const footer = card.querySelector('.pcard-footer');
   if (footer) footer.style.visibility = 'hidden';
+  const editBtn = card.querySelector('.btn-edit-name');
+  if (editBtn) editBtn.style.visibility = 'hidden';
 
   showToast('Processing image...');
 
@@ -280,11 +286,14 @@ function downloadCard(playerId, playerName) {
         if (clonedCard) {
           var fc = clonedCard.querySelector('.pcard-footer');
           if (fc) fc.style.visibility = 'hidden';
+          var eb = clonedCard.querySelector('.btn-edit-name');
+          if (eb) eb.style.visibility = 'hidden';
         }
       }
     }
   }).then(function(c) {
     if (footer) footer.style.visibility = '';
+    if (editBtn) editBtn.style.visibility = '';
     var link = document.createElement('a');
     var safeName = playerName.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_\-]/g, '');
     link.download = 'Olifant_' + safeName + '.png';
@@ -293,9 +302,79 @@ function downloadCard(playerId, playerName) {
     showToast('Player Card downloaded! ✓');
   }).catch(function(err) {
     if (footer) footer.style.visibility = '';
+    if (editBtn) editBtn.style.visibility = '';
     showToast('Failed to download card', 'err');
     console.error(err);
   });
 }
+
+// ════════════ ADMIN EDIT PLAYER NAME MODAL ════════════
+window.openEditCardModal = function(playerId) {
+  if (sessionStorage.getItem('mo_role') !== 'admin') return;
+  const p = players.find(x => x.id === playerId);
+  if (!p) return;
+
+  let modal = document.getElementById('edit-card-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'edit-card-modal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(5,10,25,.88);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.innerHTML = `
+      <div style="background:#1E3270;border:1px solid rgba(245,197,24,0.35);border-radius:14px;padding:20px;max-width:360px;width:100%;color:#D4E0F7">
+        <h3 style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.15rem;color:#E8B800;margin-bottom:14px;text-transform:uppercase;letter-spacing:.06em">Edit Data Pemain</h3>
+        <input type="hidden" id="ec-pid"/>
+        <div style="margin-bottom:12px">
+          <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Nama Pemain</label>
+          <input id="ec-nama" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);border-radius:7px;color:#D4E0F7;font-size:.85rem"/>
+        </div>
+        <div style="margin-bottom:16px">
+          <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Kelas (Grade)</label>
+          <select id="ec-kelas" style="width:100%;padding:8px 10px;background:#172860;border:1px solid rgba(255,255,255,0.18);border-radius:7px;color:#D4E0F7;font-size:.85rem">
+            <option value="XII">XII</option>
+            <option value="XI">XI</option>
+            <option value="X">X</option>
+            <option value="IX">IX</option>
+            <option value="VIII">VIII</option>
+            <option value="VII">VII</option>
+          </select>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button onclick="document.getElementById('edit-card-modal').style.display='none'" style="padding:7px 14px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#D4E0F7;border-radius:6px;cursor:pointer;font-size:.75rem">Batal</button>
+          <button onclick="saveEditCardName()" style="padding:7px 16px;border:none;background:linear-gradient(135deg,#C04020,#E06030);color:#fff;border-radius:6px;cursor:pointer;font-weight:700;font-size:.75rem">Simpan</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  }
+
+  document.getElementById('ec-pid').value = p.id;
+  document.getElementById('ec-nama').value = p.nama || '';
+  document.getElementById('ec-kelas').value = p.kelas || 'X';
+  modal.style.display = 'flex';
+  setTimeout(() => document.getElementById('ec-nama').focus(), 50);
+};
+
+window.saveEditCardName = function() {
+  const pid = document.getElementById('ec-pid').value;
+  const nama = document.getElementById('ec-nama').value.trim();
+  const kelas = document.getElementById('ec-kelas').value;
+  if (!nama) {
+    showToast('Nama tidak boleh kosong', 'err');
+    return;
+  }
+  const p = players.find(x => x.id === pid);
+  if (!p) return;
+  p.nama = nama;
+  p.kelas = kelas;
+
+  document.getElementById('edit-card-modal').style.display = 'none';
+  savePlayers();
+  renderCards();
+  renderDashboard();
+  renderInputView();
+  renderRosterView();
+  if (typeof renderAbsensiTable === 'function') renderAbsensiTable();
+  showToast('Nama pemain diperbarui!', 'ok');
+};
 
 
