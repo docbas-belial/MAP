@@ -3,7 +3,11 @@ const TITLES={dashboard:'📊 Dashboard',rankings:'🏆 Player Rankings',input:'
 function toggleAbsAdd(){
   var panel = document.querySelector('.abs-add-session');
   if(!panel) return;
-  panel.classList.toggle('mob-open');
+  if(window.innerWidth <= 640){
+    panel.classList.toggle('mob-open');
+  } else {
+    panel.classList.toggle('abs-collapsed');
+  }
 }
 
 function switchView(name){

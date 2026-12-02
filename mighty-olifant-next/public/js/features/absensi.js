@@ -7,7 +7,13 @@ let absTableMonth = 'all'; // filter bulan untuk tabel — 'all' atau nama bulan
 const ABS_STATUS_CYCLE = ['H','S','I','A'];
 const ABS_LABELS = {H:'Present', S:'Sick', I:'Excused', A:'Absent'};
 
-function absId(){return'abs'+Date.now()+Math.random().toString(36).slice(2,4)}
+function absId(){
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+    var r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
 
 // Ensure every player has attendance object
 function ensureAttendance(){

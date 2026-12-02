@@ -87,4 +87,6 @@
 .abs-ro-I{background:rgba(245,197,24,0.15);color:#E8B800;border:1px solid rgba(245,197,24,0.3)}
 .abs-ro-A{background:rgba(74,88,153,0.25);color:#C4D4EF;border:1px solid rgba(74,88,153,0.35)}
 .abs-ro-empty{display:inline-flex;align-items:center;justify-content:center;width:32px;height:26px;color:#7A9BC8;font-size:.8rem}
+.abs-add-session.abs-collapsed #abs-add-row-body{display:none!important}
+.abs-add-session:not(.abs-collapsed) #abs-add-toggle-icon{transform:rotate(180deg)}
 

@@ -116,13 +116,15 @@ export async function GET(request) {
 
     // Attendance sessions array for sentinel
     const sessionList = (sessionsRes.data || []).map(s => {
-      const d = new Date(s.date);
+      const parts = String(s.date || '').split('-');
+      const dayNum = parts.length === 3 ? parseInt(parts[2], 10) : new Date(s.date).getDate();
       return {
         id: s.id,
-        date: d.getDate(),
+        date: dayNum,
         month: s.month,
         year: s.year,
-        day: s.day_name
+        day: s.day_name,
+        team: s.team || ''
       };
     });
 
@@ -166,19 +168,43 @@ export async function POST(request) {
 
     // Save attendance sessions if provided
     if (sentinel && sentinel.__absSessions) {
+      const MONTH_NUM = {
+        'January': '01', 'February': '02', 'March': '03', 'April': '04',
+        'May': '05', 'June': '06', 'July': '07', 'August': '08',
+        'September': '09', 'October': '10', 'November': '11', 'December': '12',
+        'Januari': '01', 'Februari': '02', 'Maret': '03', 'Mei': '05',
+        'Juni': '06', 'Juli': '07', 'Agustus': '08', 'Oktober': '10', 'Desember': '12'
+      };
+
+      const incomingIds = new Set(sentinel.__absSessions.map(s => s.id).filter(Boolean));
+      const { data: existingSessions } = await supabaseAdmin
+        .from('attendance_sessions')
+        .select('id')
+        .eq('season_id', seasonId);
+
+      // Delete sessions that were removed on the client
+      const existingIds = new Set((existingSessions || []).map(s => s.id));
+      for (const oldId of existingIds) {
+        if (!incomingIds.has(oldId)) {
+          await supabaseAdmin.from('attendance_sessions').delete().eq('id', oldId);
+        }
+      }
+
+      // Insert new sessions
       for (const s of sentinel.__absSessions) {
-        // check if session exists
-        const { data: existing } = await supabaseAdmin.from('attendance_sessions').select('id').eq('id', s.id).single();
-        if (!existing) {
-          const yr = s.year || 2026;
+        if (!existingIds.has(s.id)) {
+          const yr = s.year || new Date().getFullYear();
+          const mo = MONTH_NUM[s.month] || '07';
           const day = String(s.date || 1).padStart(2, '0');
+          const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s.id);
           await supabaseAdmin.from('attendance_sessions').insert({
-            id: s.id.length === 36 ? s.id : undefined,
+            id: isUUID ? s.id : undefined,
             season_id: seasonId,
-            date: `${yr}-07-${day}`,
+            date: `${yr}-${mo}-${day}`,
             day_name: s.day || '',
             month: s.month || 'July',
-            year: yr
+            year: yr,
+            team: s.team || ''
           });
         }
       }
