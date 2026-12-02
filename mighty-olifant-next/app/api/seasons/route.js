@@ -17,7 +17,7 @@ export async function GET() {
 
 export async function POST(request) {
   try {
-    const { name, year, startDate, endDate, carryOverPlayers, token } = await request.json();
+    const { name, year, startDate, endDate, carryOverPlayers, playerTransitions, token } = await request.json();
     const session = verifyToken(token);
 
     if (!session || session.role !== 'admin') {
@@ -51,24 +51,34 @@ export async function POST(request) {
 
     // 3. Carry over active players if selected
     if (carryOverPlayers) {
-      const { data: activePlayers } = await supabaseAdmin
-        .from('players')
-        .select('*')
-        .eq('status', 'active');
+      if (Array.isArray(playerTransitions) && playerTransitions.length > 0) {
+        for (const t of playerTransitions) {
+          if (t.action === 'graduated') {
+            await supabaseAdmin.from('players').update({ status: 'graduated' }).eq('id', t.id);
+          } else if (t.action === 'promote' && t.newGrade) {
+            await supabaseAdmin.from('players').update({ grade: t.newGrade }).eq('id', t.id);
+          }
+        }
+      } else {
+        const { data: activePlayers } = await supabaseAdmin
+          .from('players')
+          .select('*')
+          .eq('status', 'active');
 
-      if (activePlayers && activePlayers.length > 0) {
-        // Grade progression map
-        const nextGrade = {
-          'VII': 'VIII', 'VIII': 'IX', 'IX': 'X',
-          'X': 'XI', 'XI': 'XII', 'XII': 'graduated'
-        };
+        if (activePlayers && activePlayers.length > 0) {
+          // Grade progression map
+          const nextGrade = {
+            'VII': 'VIII', 'VIII': 'IX', 'IX': 'X',
+            'X': 'XI', 'XI': 'XII', 'XII': 'graduated'
+          };
 
-        for (const p of activePlayers) {
-          const newG = nextGrade[p.grade] || p.grade;
-          if (newG === 'graduated') {
-            await supabaseAdmin.from('players').update({ status: 'graduated' }).eq('id', p.id);
-          } else if (newG !== p.grade) {
-            await supabaseAdmin.from('players').update({ grade: newG }).eq('id', p.id);
+          for (const p of activePlayers) {
+            const newG = nextGrade[p.grade] || p.grade;
+            if (newG === 'graduated') {
+              await supabaseAdmin.from('players').update({ status: 'graduated' }).eq('id', p.id);
+            } else if (newG !== p.grade) {
+              await supabaseAdmin.from('players').update({ grade: newG }).eq('id', p.id);
+            }
           }
         }
       }

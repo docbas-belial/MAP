@@ -26,6 +26,21 @@
 /* ── Topbar ── */
 .tb-title{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.15rem;letter-spacing:.08em;text-transform:uppercase;color:#D4E0F7;white-space:nowrap}
 .tb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+
+@media(min-width:641px){
+  #topbar{min-height:42px;padding:6px 20px}
+  .tb-right{
+    position:fixed;top:0;right:12px;height:52px;z-index:55;
+    flex-wrap:nowrap;gap:6px;align-items:center;
+  }
+  .tb-right .season-chip,.tb-right .roster-chip{font-size:.63rem;padding:3px 8px}
+  .tb-right .export-btn{padding:5px 10px;font-size:.66rem}
+  .tb-right .user-chip{padding:3px 9px 3px 5px}
+  .tb-right .btn-logout{padding:5px 9px;font-size:.66rem}
+}
+@media(max-width:1280px) and (min-width:641px){
+  .tb-right .season-chip,.tb-right .roster-chip{display:none}
+}
 .season-chip{background:rgba(245,197,24,0.12);border:1px solid rgba(245,197,24,0.28);color:#E8B800;font-size:.68rem;font-weight:700;letter-spacing:.08em;padding:3px 10px;border-radius:99px;text-transform:uppercase}
 .roster-chip{font-size:.68rem;font-weight:600;padding:3px 10px;border-radius:99px;border:1px solid rgba(255,255,255,0.1);color:#8899CC}
 
