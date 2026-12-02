@@ -42,8 +42,40 @@ export async function POST(request) {
 
     let playerId = null;
     if (role === 'pemain' && pemain) {
-      const { data: matchedPlayer } = await supabaseAdmin.from('players').select('id').ilike('name', pemain).single();
-      if (matchedPlayer) playerId = matchedPlayer.id;
+      const { data: matchedPlayer } = await supabaseAdmin
+        .from('players')
+        .select('id')
+        .ilike('name', pemain)
+        .limit(1)
+        .single();
+
+      if (matchedPlayer) {
+        playerId = matchedPlayer.id;
+      } else {
+        // Auto-create new player in players table
+        const pTim = (data.pemainTim || 'SMA-Putra').trim();
+        const team = pTim === 'SMP' ? 'SMP' : 'SMA';
+        const gender = pTim === 'SMA-Putri' ? 'Putri' : 'Putra';
+        const grade = (data.pemainKelas || 'X').trim().toUpperCase();
+
+        const { data: createdPlayer, error: cpErr } = await supabaseAdmin
+          .from('players')
+          .insert({
+            name: pemain,
+            full_name: nama || pemain,
+            team,
+            gender,
+            grade,
+            status: 'active'
+          })
+          .select('id')
+          .single();
+
+        if (cpErr) {
+          return NextResponse.json({ success: false, message: 'Gagal membuat data pemain: ' + cpErr.message });
+        }
+        playerId = createdPlayer.id;
+      }
     }
 
     const { error: insertErr } = await supabaseAdmin.from('users').insert({

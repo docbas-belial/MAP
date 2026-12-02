@@ -202,16 +202,28 @@
     var field = document.getElementById("rg-tim-field");
     var label = field.querySelector(".lg-label");
     var input = document.getElementById("rg-tim");
+    var extra = document.getElementById("rg-pemain-extra");
+    if(extra) extra.remove();
+
     if(role === "pelatih"){
       field.style.display = "block";
       label.textContent = "Coached Team";
       input.outerHTML = '<select id="rg-tim" class="lg-input"><option value="SMA-Putra">Senior Boys</option><option value="SMA-Putri">Senior Girls</option><option value="SMP">Junior Boys</option></select>';
     } else if(role === "pemain"){
       field.style.display = "block";
-      label.textContent = "Player Name (must match exactly with Input Data)";
+      label.textContent = "Player Name (Nickname / Card Name)";
       if(input.tagName === "SELECT"){
-        input.outerHTML = '<input type="text" id="rg-tim" class="lg-input" placeholder="Your player name in Input Data"/>';
+        input.outerHTML = '<input type="text" id="rg-tim" class="lg-input" placeholder="e.g. Bagdja"/>';
+      } else {
+        input.placeholder = "e.g. Bagdja";
       }
+      var extraDiv = document.createElement("div");
+      extraDiv.id = "rg-pemain-extra";
+      extraDiv.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px";
+      extraDiv.innerHTML =
+        '<div><label class="lg-label">Team</label><select id="rg-pemain-tim" class="lg-input"><option value="SMA-Putra">Senior Boys</option><option value="SMA-Putri">Senior Girls</option><option value="SMP">Junior Boys</option></select></div>' +
+        '<div><label class="lg-label">Grade</label><select id="rg-pemain-kelas" class="lg-input"><option value="XII">XII</option><option value="XI">XI</option><option value="X" selected>X</option><option value="IX">IX</option><option value="VIII">VIII</option><option value="VII">VII</option></select></div>';
+      field.appendChild(extraDiv);
     } else {
       field.style.display = "none";
     }
@@ -235,7 +247,13 @@
 
     var payload = { nama: nama, username: username, password: password, role: role, tim: "", pemain: "" };
     if(role === "pelatih") payload.tim = timVal;
-    if(role === "pemain") payload.pemain = timVal;
+    if(role === "pemain") {
+      payload.pemain = timVal;
+      var pTimEl = document.getElementById("rg-pemain-tim");
+      var pKlsEl = document.getElementById("rg-pemain-kelas");
+      payload.pemainTim = pTimEl ? pTimEl.value : "SMA-Putra";
+      payload.pemainKelas = pKlsEl ? pKlsEl.value : "X";
+    }
 
     var btn = document.getElementById("rg-btn");
     var btnText = document.getElementById("rg-btn-text");

@@ -109,9 +109,15 @@ export async function GET(request) {
     // Filter by role
     if (session.role === 'pelatih' && session.team) {
       playerList = playerList.filter(p => timCocok(p, session.team));
-    } else if (session.role === 'pemain' && session.playerName) {
-      const nameLower = session.playerName.toLowerCase().trim();
-      playerList = playerList.filter(p => (p.nama || '').toLowerCase().trim() === nameLower);
+    } else if (session.role === 'pemain') {
+      if (session.playerId) {
+        playerList = playerList.filter(p => p.id === session.playerId);
+      } else if (session.playerName) {
+        const nameLower = session.playerName.toLowerCase().trim();
+        playerList = playerList.filter(p => (p.nama || '').toLowerCase().trim() === nameLower);
+      } else {
+        playerList = [];
+      }
     }
 
     // Attendance sessions array for sentinel
