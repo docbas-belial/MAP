@@ -39,10 +39,10 @@ export async function GET(request) {
 
     // 2. Fetch players, months for this season, sessions, and attendance
     const [playersRes, monthsRes, sessionsRes, attendanceRes] = await Promise.all([
-      supabaseAdmin.from('players').select('*').order('name'),
-      supabaseAdmin.from('player_months').select('*').eq('season_id', seasonId),
-      supabaseAdmin.from('attendance_sessions').select('*').eq('season_id', seasonId).order('date'),
-      supabaseAdmin.from('attendance').select('*, attendance_sessions!inner(season_id)').eq('attendance_sessions.season_id', seasonId)
+      supabaseAdmin.from('players').select('*').order('name').limit(5000),
+      supabaseAdmin.from('player_months').select('*').eq('season_id', seasonId).limit(10000),
+      supabaseAdmin.from('attendance_sessions').select('*').eq('season_id', seasonId).order('date').limit(5000),
+      supabaseAdmin.from('attendance').select('*, attendance_sessions!inner(season_id)').eq('attendance_sessions.season_id', seasonId).limit(50000)
     ]);
 
     if (playersRes.error) throw playersRes.error;
@@ -54,6 +54,7 @@ export async function GET(request) {
       monthsByPlayer.get(m.player_id).push({
         id: m.id,
         label: m.month,
+        in_roster: !!m.in_roster,
         att: m.att || '',
         shoot2Made: m.shoot2_made ? String(m.shoot2_made) : '',
         shoot2Att: m.shoot2_att ? String(m.shoot2_att) : '',
@@ -87,7 +88,7 @@ export async function GET(request) {
     let playerList = (playersRes.data || []).map(p => {
       const pMonths = monthsByPlayer.get(p.id) || [];
       const pAtt = attendanceByPlayer.get(p.id) || {};
-      const inRoster = pMonths.length > 0 ? pMonths[0].in_roster : false;
+      const inRoster = pMonths.some(m => m.in_roster);
 
       return {
         id: p.id,
