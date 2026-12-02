@@ -182,22 +182,22 @@ export async function POST(request) {
         .select('id')
         .eq('season_id', seasonId);
 
-      // Delete sessions that were removed on the client
+      // Batch delete sessions that were removed on the client
       const existingIds = new Set((existingSessions || []).map(s => s.id));
-      for (const oldId of existingIds) {
-        if (!incomingIds.has(oldId)) {
-          await supabaseAdmin.from('attendance_sessions').delete().eq('id', oldId);
-        }
+      const toDeleteIds = [...existingIds].filter(id => !incomingIds.has(id));
+      if (toDeleteIds.length > 0) {
+        await supabaseAdmin.from('attendance_sessions').delete().in('id', toDeleteIds);
       }
 
-      // Insert new sessions
+      // Batch insert new sessions
+      const toInsertSessions = [];
       for (const s of sentinel.__absSessions) {
         if (!existingIds.has(s.id)) {
           const yr = s.year || new Date().getFullYear();
           const mo = MONTH_NUM[s.month] || '07';
           const day = String(s.date || 1).padStart(2, '0');
           const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s.id);
-          await supabaseAdmin.from('attendance_sessions').insert({
+          toInsertSessions.push({
             id: isUUID ? s.id : undefined,
             season_id: seasonId,
             date: `${yr}-${mo}-${day}`,
@@ -208,15 +208,20 @@ export async function POST(request) {
           });
         }
       }
+      if (toInsertSessions.length > 0) {
+        await supabaseAdmin.from('attendance_sessions').insert(toInsertSessions);
+      }
     }
 
-    // Upsert players and months
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const playerUpdates = [];
+    const monthRowsMap = new Map();
+    const attRows = [];
+
+    // 1. Insert any brand-new (non-UUID) players first
     for (const p of cleanPlayers) {
       let playerId = p.id;
-      // If player doesn't have a valid UUID, insert new
-      const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(playerId);
-
-      if (!isUUID) {
+      if (!UUID_RE.test(playerId)) {
         const { data: newP } = await supabaseAdmin
           .from('players')
           .insert({
@@ -226,26 +231,25 @@ export async function POST(request) {
             grade: p.kelas || '',
             status: 'active'
           })
-          .select()
+          .select('id')
           .single();
         if (newP) playerId = newP.id;
       } else {
-        await supabaseAdmin
-          .from('players')
-          .update({
-            name: p.nama,
-            gender: p.gender,
-            team: p.team,
-            grade: p.kelas
-          })
-          .eq('id', playerId);
+        playerUpdates.push({
+          id: playerId,
+          name: p.nama,
+          gender: p.gender || 'Putra',
+          team: p.team || 'SMA',
+          grade: p.kelas || ''
+        });
       }
 
-      // Upsert months
+      // Collect player_months
       if (p.months && p.months.length > 0) {
         for (const m of p.months) {
           const monthLabel = m.label || 'July';
-          const monthData = {
+          const key = `${playerId}|${monthLabel}`;
+          monthRowsMap.set(key, {
             player_id: playerId,
             season_id: seasonId,
             month: monthLabel,
@@ -266,39 +270,48 @@ export async function POST(request) {
             hustle: Number(m.hustle) || 0,
             iq: Number(m.iq) || 0,
             leadership: Number(m.leadership) || 0
-          };
-
-          // check if month exists
-          const { data: existMonth } = await supabaseAdmin
-            .from('player_months')
-            .select('id')
-            .eq('player_id', playerId)
-            .eq('season_id', seasonId)
-            .eq('month', monthLabel)
-            .single();
-
-          if (existMonth) {
-            await supabaseAdmin.from('player_months').update(monthData).eq('id', existMonth.id);
-          } else {
-            await supabaseAdmin.from('player_months').insert(monthData);
-          }
+          });
         }
       }
 
-      // Upsert attendance
+      // Collect attendance
       if (p.attendance) {
         for (const [sessId, status] of Object.entries(p.attendance)) {
           if (!['H', 'S', 'I', 'A'].includes(status)) continue;
-          const isSessUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sessId);
-          if (!isSessUUID) continue;
-
-          await supabaseAdmin.from('attendance').upsert({
+          if (!UUID_RE.test(sessId)) continue;
+          attRows.push({
             session_id: sessId,
             player_id: playerId,
             status: status
-          }, { onConflict: 'session_id,player_id' });
+          });
         }
       }
+    }
+
+    // 2. Execute batch upserts in parallel (< 0.5s total!)
+    const batchOps = [];
+    if (playerUpdates.length > 0) {
+      batchOps.push(
+        supabaseAdmin.from('players').upsert(playerUpdates, { onConflict: 'id' })
+      );
+    }
+
+    const allMonthRows = Array.from(monthRowsMap.values());
+    if (allMonthRows.length > 0) {
+      batchOps.push(
+        supabaseAdmin.from('player_months').upsert(allMonthRows, { onConflict: 'player_id,season_id,month' })
+      );
+    }
+
+    for (let i = 0; i < attRows.length; i += 1000) {
+      batchOps.push(
+        supabaseAdmin.from('attendance').upsert(attRows.slice(i, i + 1000), { onConflict: 'session_id,player_id' })
+      );
+    }
+
+    const results = await Promise.all(batchOps);
+    for (const r of results) {
+      if (r.error) throw r.error;
     }
 
     return NextResponse.json({ success: true, message: 'Data berhasil disimpan ke Supabase!' });

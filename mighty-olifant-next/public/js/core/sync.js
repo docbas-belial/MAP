@@ -9,6 +9,7 @@ function showAutoSave(state, errMsg){
   const el = document.getElementById('autosave-indicator');
   if(!el) return;
   clearTimeout(el._fadeTimer);
+  el.style.opacity = '1';
   el.className = 'autosave-' + state;
   el.id = 'autosave-indicator';
   el.classList.add(state);
@@ -90,7 +91,8 @@ function switchSeason(seasonId) {
   loadPlayers(seasonId);
 }
 
-// ── Save Players to Supabase ────────────────────────────────────────────────
+// ── Save Players to Supabase (debounced + batch) ───────────────────────────
+let _saveDebounceTimer = null;
 function savePlayers(){
   const role = sessionStorage.getItem("mo_role");
   if (role !== "admin" && role !== "pelatih") return;
@@ -102,30 +104,32 @@ function savePlayers(){
   }
 
   showAutoSave('saving');
-
-  fetch('/api/players', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      players: players,
-      season_id: currentSeasonId,
-      token: sessionStorage.getItem('mo_token')
+  clearTimeout(_saveDebounceTimer);
+  _saveDebounceTimer = setTimeout(() => {
+    fetch('/api/players', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        players: players,
+        season_id: currentSeasonId,
+        token: sessionStorage.getItem('mo_token')
+      })
     })
-  })
-  .then(r => r.json())
-  .then(res => {
-    if (res && res.success) {
-      showAutoSave('saved');
-    } else {
-      throw new Error(res.message || 'Gagal menyimpan');
-    }
-  })
-  .catch(err => {
-    const msg = err.message || '';
-    let pesanUser = '❌ ' + (msg || 'Gagal menyimpan data ke Supabase.');
-    showAutoSave('error', pesanUser);
-    showToast(pesanUser, 'err');
-  });
+    .then(r => r.json())
+    .then(res => {
+      if (res && res.success) {
+        showAutoSave('saved');
+      } else {
+        throw new Error(res.message || 'Gagal menyimpan');
+      }
+    })
+    .catch(err => {
+      const msg = err.message || '';
+      let pesanUser = '❌ ' + (msg || 'Gagal menyimpan data ke Supabase.');
+      showAutoSave('error', pesanUser);
+      showToast(pesanUser, 'err');
+    });
+  }, 350);
 }
 
 // ── Load Players from Supabase ──────────────────────────────────────────────
