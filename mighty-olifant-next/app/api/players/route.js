@@ -37,15 +37,30 @@ export async function GET(request) {
       return NextResponse.json({ success: false, message: 'Season tidak ditemukan.' }, { status: 404 });
     }
 
-    // 2. Fetch players, months for this season, sessions, and attendance
-    const [playersRes, monthsRes, sessionsRes, attendanceRes] = await Promise.all([
-      supabaseAdmin.from('players').select('*').order('name').limit(5000),
-      supabaseAdmin.from('player_months').select('*').eq('season_id', seasonId).limit(10000),
-      supabaseAdmin.from('attendance_sessions').select('*').eq('season_id', seasonId).order('date').limit(5000),
-      supabaseAdmin.from('attendance').select('*, attendance_sessions!inner(season_id)').eq('attendance_sessions.season_id', seasonId).limit(50000)
+    // Helper to fetch all rows beyond Supabase PostgREST 1,000-row cap
+    async function fetchAll(buildQuery) {
+      let all = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await buildQuery().range(from, from + 999);
+        if (error) throw error;
+        if (data && data.length) all = all.concat(data);
+        if (!data || data.length < 1000) break;
+      }
+      return all;
+    }
+
+    // 2. Fetch players, months for this season, sessions, and ALL attendance (paginated)
+    const [playersData, monthsData, sessionsData, attendanceData] = await Promise.all([
+      fetchAll(() => supabaseAdmin.from('players').select('*').order('name')),
+      fetchAll(() => supabaseAdmin.from('player_months').select('*').eq('season_id', seasonId)),
+      fetchAll(() => supabaseAdmin.from('attendance_sessions').select('*').eq('season_id', seasonId).order('date')),
+      fetchAll(() => supabaseAdmin.from('attendance').select('*, attendance_sessions!inner(season_id)').eq('attendance_sessions.season_id', seasonId))
     ]);
 
-    if (playersRes.error) throw playersRes.error;
+    const playersRes = { data: playersData };
+    const monthsRes = { data: monthsData };
+    const sessionsRes = { data: sessionsData };
+    const attendanceRes = { data: attendanceData };
 
     // Group months by player_id
     const monthsByPlayer = new Map();
