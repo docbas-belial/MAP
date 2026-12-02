@@ -183,7 +183,7 @@ function renderCards(){
       </div>
     </div>
     <div class="stat-row" style="margin-bottom:4px">
-      <div class="stat-label">Illinois</div>
+      <div class="stat-label">Agility</div>
       <div class="stat-bar-wrap">
         <div class="bar-bg"><div class="bar-fill" style="width:${illLast>0?Math.min((25-illLast)/12*100,100):0}%;background:${illLast>0?colorBar(25-illLast,8,4):'#333'}"></div></div>
         <div class="stat-val" style="color:${illLast>0?statColor(25-illLast,8,4):'#7A96C8'}">${illLast>5?illLast.toFixed(1)+'s':'—'}</div>
@@ -214,8 +214,9 @@ function renderCards(){
     filtered.forEach(p=>{
       const el=document.getElementById('prc_'+p.id);if(!el)return;
       if(cardCharts[p.id])try{cardCharts[p.id].destroy()}catch(e){}
-      const attVals2=p.months.map(m=>m.att!==''?+m.att:0);
-      const attAvg2=attVals2.length?Math.round(attVals2.reduce((a,b)=>a+b,0)/attVals2.length):0;
+      const illV=p.months.map(m=>m.illinois!==''?+m.illinois:0).filter(v=>v>5);
+      const illAvg=illV.length?(illV.reduce((a,b)=>a+b,0)/illV.length):0;
+      const agilityNorm=illAvg>5?Math.max(0,Math.min(Math.round((25-illAvg)/12*100),100)):0;
       const s2v=p.months.map(m=>m.shoot2!==''?+m.shoot2:0).filter(v=>v>0);
       const s3v=p.months.map(m=>m.shoot3!==''?+m.shoot3:0).filter(v=>v>0);
       const ftv=p.months.map(m=>m.shootFT!==''?+m.shootFT:0).filter(v=>v>0);
@@ -229,10 +230,10 @@ function renderCards(){
       cardCharts[p.id]=new Chart(el,{
         type:'radar',
         data:{
-          labels:['Attendance','2PT','3PT','Free Throw','VO2max'],
-          datasets:[{data:[attAvg2,s2a,s3a,fta,vo2Norm],borderColor:`rgba(${gc},0.9)`,backgroundColor:`rgba(${gc},0.12)`,pointBackgroundColor:`rgba(${gc},1)`,borderWidth:1.5,pointRadius:3}]
+          labels:['Agility','2PT','3PT','Free Throw','VO2max'],
+          datasets:[{data:[agilityNorm,s2a,s3a,fta,vo2Norm],borderColor:`rgba(${gc},0.9)`,backgroundColor:`rgba(${gc},0.12)`,pointBackgroundColor:`rgba(${gc},1)`,borderWidth:1.5,pointRadius:3}]
         },
-        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{const lbs=['Attendance','2PT %','3PT %','FT %','VO2 (norm)'];return` ${lbs[ctx.dataIndex]}: ${ctx.raw}`}}}},scales:{r:{min:0,max:100,grid:{color:'rgba(255,255,255,0.07)'},angleLines:{color:'rgba(255,255,255,0.07)'},pointLabels:{color:'#7A96C8',font:{size:9,family:"'Barlow Condensed',sans-serif"}},ticks:{display:false}}}}
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{const lbs=['Agility (avg)','2PT %','3PT %','FT %','VO2 (norm)'];if(ctx.dataIndex===0&&illAvg>5)return` ${lbs[0]}: ${ctx.raw} (${illAvg.toFixed(1)}s)`;return` ${lbs[ctx.dataIndex]}: ${ctx.raw}`}}}},scales:{r:{min:0,max:100,grid:{color:'rgba(255,255,255,0.07)'},angleLines:{color:'rgba(255,255,255,0.07)'},pointLabels:{color:'#7A96C8',font:{size:9,family:"'Barlow Condensed',sans-serif"}},ticks:{display:false}}}}
       });
     });
   });

@@ -575,7 +575,7 @@ function exportAbsensiCSV(){
 // ════════════ EXPORT CSV ════════════
 function exportCSV(){
   if(!players.length){showToast('No data yet','err');return}
-  const rows=[['ID','Name','Grade','Gender','Team','Roster','Month','Attendance%','2PT%','3PT%','FT%','Beep Lvl','Shuttle','VO2max (ml/kg/min)','Illinois s','EFF','Coach','Hustle','IQ','Leadership','Month Score','Total Score']];
+  const rows=[['ID','Name','Grade','Gender','Team','Roster','Month','Attendance%','2PT%','3PT%','FT%','Beep Lvl','Shuttle','VO2max (ml/kg/min)','Agility s','EFF','Coach','Hustle','IQ','Leadership','Month Score','Total Score']];
   players.filter(p=>!p.__absSessions).forEach(p=>{
     const tot=totals(p).total;
     p.months.forEach(m=>{

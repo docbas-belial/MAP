@@ -151,7 +151,7 @@ function renderAsmTable(){
     +'<th style="'+hdrColStyle+'">Free Throw<br>Made / Att</th>'
     +'<th style="'+hdrColStyle+';border-left:1px solid rgba(255,255,255,.06)">Beep Lvl<br>+ Shuttle</th>'
     +'<th style="'+hdrColStyle+';color:#3ECFED">VO2max<br><span style=\'font-size:.52rem;opacity:.75\'>ml/kg/min</span></th>'
-    +'<th style="'+hdrColStyle+'">Illinois<br>Seconds</th>'
+    +'<th style="'+hdrColStyle+'">Agility<br>Seconds</th>'
     +'</tr>'
     +'</thead>'
     +'<tbody>'+rows+noData+'</tbody>'
