@@ -97,11 +97,11 @@ function renderCards(){
     const ftavg=ftvals.length?Math.round(ftvals.reduce((a,b)=>a+b,0)/ftvals.length):0;
     const shootAvg=s2avg||s3avg||ftavg?Math.round((s2avg+s3avg+ftavg)/([s2avg,s3avg,ftavg].filter(v=>v>0).length)):0;
     const vo2vals=p.months.map(m=>(m.vo2!==''&&m.vo2!==undefined)?+m.vo2:0).filter(v=>v>15);
-    const vo2=vo2vals.length?vo2vals[vo2vals.length-1]:0;
+    const vo2=vo2vals.length?+(vo2vals.reduce((a,b)=>a+b,0)/vo2vals.length).toFixed(1):0;
     const illVals=p.months.map(m=>m.illinois!==''?+m.illinois:0).filter(v=>v>5);
-    const illLast=illVals.length?illVals[illVals.length-1]:0;
+    const illLast=illVals.length?+(illVals.reduce((a,b)=>a+b,0)/illVals.length).toFixed(1):0;
     const beepVals=p.months.map(m=>m.beep!==''?+m.beep:0).filter(v=>v>0);
-    const beepLast=beepVals.length?beepVals[beepVals.length-1]:0;
+    const beepLast=beepVals.length?+(beepVals.reduce((a,b)=>a+b,0)/beepVals.length).toFixed(1):0;
     const shootMonths=p.months.filter(m=>m.shoot2!==''||m.shoot3!==''||m.shootFT!=='');
     const scoreTotal=totals(p).total;
     const absentCount=attVals.filter(v=>v<30).length;
@@ -224,7 +224,7 @@ function renderCards(){
       const s3a=s3v.length?Math.round(s3v.reduce((a,b)=>a+b,0)/s3v.length):0;
       const fta=ftv.length?Math.round(ftv.reduce((a,b)=>a+b,0)/ftv.length):0;
       const vo2v=p.months.map(m=>(m.vo2!==''&&m.vo2!==undefined)?+m.vo2:0).filter(v=>v>15);
-      const vo2=vo2v.length?vo2v[vo2v.length-1]:0;
+      const vo2=vo2v.length?+(vo2v.reduce((a,b)=>a+b,0)/vo2v.length).toFixed(1):0;
       const vo2Norm=vo2>15?Math.min(Math.round((vo2-10)/55*100),100):0;
       const gc=gradeColorRGB(p.kelas);
       cardCharts[p.id]=new Chart(el,{

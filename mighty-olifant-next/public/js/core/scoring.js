@@ -16,15 +16,44 @@ function scoreMonth(m,g,inR){
   return{att,shoot,phys,scrim,rubric,total:att+shoot+phys+scrim+rubric}
 }
 function totals(p){
-  let att=0,shoot=0,phys=0,scrim=0,rubric=0;
-  p.months.forEach(m=>{const s=scoreMonth(m,p.gender,p.inRoster);att+=s.att;shoot+=s.shoot;phys+=s.phys;scrim+=s.scrim;rubric+=s.rubric});
-  return{att,shoot,phys,scrim,rubric,total:att+shoot+phys+scrim+rubric}
+  const months=p.months||[];
+  const avg=arr=>arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:null;
+
+  // 1. Attendance (max 25)
+  const attVals=months.map(m=>(m.att!==''&&m.att!==undefined&&m.att!==null)?+m.att:null).filter(v=>v!==null&&!isNaN(v));
+  const attAvg=avg(attVals);
+  const att=attAvg!==null?sAtt(attAvg):0;
+
+  // 2. Shooting (max 15: 2PT 5 + 3PT 5 + FT 5)
+  const s2Vals=months.map(m=>m.shoot2!==''?+m.shoot2:0).filter(v=>v>0);
+  const s3Vals=months.map(m=>m.shoot3!==''?+m.shoot3:0).filter(v=>v>0);
+  const ftVals=months.map(m=>m.shootFT!==''?+m.shootFT:0).filter(v=>v>0);
+  const s2Avg=avg(s2Vals), s3Avg=avg(s3Vals), ftAvg=avg(ftVals);
+  const shoot=(s2Avg!==null?s2PT(s2Avg):0)+(s3Avg!==null?s3PT(s3Avg):0)+(ftAvg!==null?sFT(ftAvg):0);
+
+  // 3. Physical (max 15: Beep 10 + Agility 5)
+  const beepVals=months.map(m=>m.beep!==''?+m.beep:0).filter(v=>v>0);
+  const illVals=months.map(m=>m.illinois!==''?+m.illinois:0).filter(v=>v>5);
+  const beepAvg=avg(beepVals), illAvg=avg(illVals);
+  const phys=(beepAvg!==null?sBeep(beepAvg):0)+(illAvg!==null?sIll(illAvg,p.gender):0);
+
+  // 4. Scrimmage (max 25, roster only)
+  const effVals=p.inRoster?months.map(m=>(m.eff!==''&&m.eff!==undefined&&m.eff!==null)?+m.eff:null).filter(v=>v!==null&&!isNaN(v)):[];
+  const effAvg=avg(effVals);
+  const scrim=(p.inRoster&&effAvg!==null)?sEff(effAvg):0;
+
+  // 5. Coach Rubric (max 20, roster only)
+  const rubVals=p.inRoster?months.map(m=>sRub(m)).filter(v=>v>0):[];
+  const rubAvg=avg(rubVals);
+  const rubric=(p.inRoster&&rubAvg!==null)?Math.round(rubAvg):0;
+
+  return{att,shoot,phys,scrim,rubric,total:att+shoot+phys+scrim+rubric};
 }
 function radarAvg(group){
   if(!group.length)return[0,0,0,0,0];
   let sA=0,sS=0,sP=0,sSc=0,sR=0;
   group.forEach(p=>{const t=totals(p);sA+=t.att;sS+=t.shoot;sP+=t.phys;sSc+=t.scrim;sR+=t.rubric});
-  const maxOf=(cat,mx)=>group.reduce((a,p)=>a+p.months.length*mx,0)||1;
+  const maxOf=(cat,mx)=>group.length*mx||1;
   return[sA/maxOf('att',25),sS/maxOf('s',15),sP/maxOf('p',15),sSc/maxOf('sc',25),sR/maxOf('r',20)].map(v=>Math.min(isNaN(v)?0:v,1))
 }
 function monthlyAvg(group,label){

@@ -412,7 +412,7 @@ function updateStrip(p){
   if(p.inRoster){scR.style.display='flex';rbR.style.display='flex';document.getElementById('ts-scrim').textContent=s.scrim+' pts';document.getElementById('ts-rub').textContent=s.rubric+' pts'}
   else{scR.style.display='none';rbR.style.display='none'}
   const bar=document.getElementById('ts-bar');
-  const pct=Math.min((s.total/Math.max(100*p.months.length/3,1))*100,100);
+  const pct=Math.min(s.total,100);
   bar.style.width=pct+'%';
   bar.style.background=pct>=70?'linear-gradient(90deg,#B8750A,#F5C518)':pct>=45?'linear-gradient(90deg,#C04020,#E06030)':'#5E78B8';
   const mb=document.getElementById('ts-monthly');mb.innerHTML='';
