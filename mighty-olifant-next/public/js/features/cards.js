@@ -226,12 +226,28 @@ function renderCards(){
       const vo2v=p.months.map(m=>(m.vo2!==''&&m.vo2!==undefined)?+m.vo2:0).filter(v=>v>15);
       const vo2=vo2v.length?+(vo2v.reduce((a,b)=>a+b,0)/vo2v.length).toFixed(1):0;
       const vo2Norm=vo2>15?Math.min(Math.round((vo2-10)/55*100),100):0;
-      const gc=gradeColorRGB(p.kelas);
+
+      // Sync radar color with card stat numbers (Green / Yellow / Red)
+      const tierOf=(val,hi,mid,hasData)=>{
+        if(!hasData) return null;
+        return val>=hi?2:val>=mid?1:0;
+      };
+      const tierRGB=t=>t===2?'46,204,113':t===1?'245,197,24':t===0?'232,68,90':'122,150,200';
+      const tAgil=tierOf(25-illAvg,8,4,illAvg>5);
+      const t2PT=tierOf(s2a,70,50,s2a>0);
+      const t3PT=tierOf(s3a,55,40,s3a>0);
+      const tFT=tierOf(fta,80,65,fta>0);
+      const tVO2=tierOf(vo2,55,40,vo2>15);
+      const pointColors=[tAgil,t2PT,t3PT,tFT,tVO2].map(t=>`rgba(${tierRGB(t)},1)`);
+      const validTiers=[tAgil,t2PT,t3PT,tFT,tVO2].filter(t=>t!==null);
+      const avgTier=validTiers.length?validTiers.reduce((a,b)=>a+b,0)/validTiers.length:null;
+      const radarRGB=avgTier===null?'122,150,200':avgTier>=1.5?'46,204,113':avgTier>=0.75?'245,197,24':'232,68,90';
+
       cardCharts[p.id]=new Chart(el,{
         type:'radar',
         data:{
           labels:['Agility','2PT','3PT','Free Throw','VO2max'],
-          datasets:[{data:[agilityNorm,s2a,s3a,fta,vo2Norm],borderColor:`rgba(${gc},0.9)`,backgroundColor:`rgba(${gc},0.12)`,pointBackgroundColor:`rgba(${gc},1)`,borderWidth:1.5,pointRadius:3}]
+          datasets:[{data:[agilityNorm,s2a,s3a,fta,vo2Norm],borderColor:`rgba(${radarRGB},0.9)`,backgroundColor:`rgba(${radarRGB},0.14)`,pointBackgroundColor:pointColors,pointBorderColor:pointColors,borderWidth:1.8,pointRadius:3.5}]
         },
         options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{const lbs=['Agility (avg)','2PT %','3PT %','FT %','VO2 (norm)'];if(ctx.dataIndex===0&&illAvg>5)return` ${lbs[0]}: ${ctx.raw} (${illAvg.toFixed(1)}s)`;return` ${lbs[ctx.dataIndex]}: ${ctx.raw}`}}}},scales:{r:{min:0,max:100,grid:{color:'rgba(255,255,255,0.07)'},angleLines:{color:'rgba(255,255,255,0.07)'},pointLabels:{color:'#7A96C8',font:{size:9,family:"'Barlow Condensed',sans-serif"}},ticks:{display:false}}}}
       });

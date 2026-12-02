@@ -1,9 +1,10 @@
 /* ── Layout ── */
-#app{display:block;min-height:100vh}
-#sidebar{width:100%;height:52px;background:#09112A;border-bottom:1px solid rgba(245,197,24,0.12);display:flex;flex-direction:row;align-items:center;padding:0 10px;gap:2px;position:fixed;top:0;left:0;z-index:50}
-#content{margin-left:0;margin-top:52px;flex:1;display:flex;flex-direction:column;min-height:100vh}
-#topbar{height:56px;background:#0E1A3A;border-bottom:1px solid rgba(245,197,24,0.1);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:52px;z-index:40;backdrop-filter:blur(8px)}
-.view{display:none;padding:20px}
+#app{display:block;min-height:100vh;width:100%;max-width:100vw;overflow-x:hidden}
+#sidebar{width:100%;height:52px;background:#09112A;border-bottom:1px solid rgba(245,197,24,0.12);display:flex;flex-direction:row;align-items:center;padding:0 10px;gap:2px;position:fixed;top:0;left:0;z-index:50;overflow-x:auto;scrollbar-width:none}
+#sidebar::-webkit-scrollbar{display:none}
+#content{margin-left:0;margin-top:52px;flex:1;min-width:0;width:100%;max-width:100%;display:flex;flex-direction:column;min-height:100vh}
+#topbar{min-height:56px;background:#0E1A3A;border-bottom:1px solid rgba(245,197,24,0.1);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 20px;position:sticky;top:52px;z-index:40;backdrop-filter:blur(8px);min-width:0;max-width:100%}
+.view{display:none;padding:20px;min-width:0;max-width:100%;overflow-x:hidden}
 .view.active{display:block}
 
 /* ── Sidebar ── */
@@ -23,8 +24,8 @@
 .nb:hover .nb-tooltip{opacity:0}
 
 /* ── Topbar ── */
-.tb-title{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.15rem;letter-spacing:.08em;text-transform:uppercase;color:#D4E0F7}
-.tb-right{display:flex;align-items:center;gap:8px}
+.tb-title{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.15rem;letter-spacing:.08em;text-transform:uppercase;color:#D4E0F7;white-space:nowrap}
+.tb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .season-chip{background:rgba(245,197,24,0.12);border:1px solid rgba(245,197,24,0.28);color:#E8B800;font-size:.68rem;font-weight:700;letter-spacing:.08em;padding:3px 10px;border-radius:99px;text-transform:uppercase}
 .roster-chip{font-size:.68rem;font-weight:600;padding:3px 10px;border-radius:99px;border:1px solid rgba(255,255,255,0.1);color:#8899CC}
 
