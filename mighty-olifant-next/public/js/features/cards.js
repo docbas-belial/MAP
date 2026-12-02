@@ -156,13 +156,13 @@ function renderCards(){
         const ft=m.shootFT!==''?m.shootFT+'%':'—';
         return '<div class="shoot-pill">'
           +'<div class="shoot-pill-month">'+m.label.slice(0,3)+'</div>'
-          +'<div class="shoot-pill-row"><span class="spl">2PT</span><span class="spv" style="color:'+colorBar(+m.shoot2||0,70,50)+'">'+s2+'</span></div>'
-          +'<div class="shoot-pill-row"><span class="spl">3PT</span><span class="spv" style="color:'+colorBar(+m.shoot3||0,50,35)+'">'+s3+'</span></div>'
-          +'<div class="shoot-pill-row"><span class="spl">FT</span><span class="spv" style="color:'+colorBar(+m.shootFT||0,80,65)+'">'+ft+'</span></div>'
+          +'<div class="shoot-pill-row"><span class="spl">2PT</span><span class="spv" style="color:'+colorBar(+m.shoot2||0,60,45)+'">'+s2+'</span></div>'
+          +'<div class="shoot-pill-row"><span class="spl">3PT</span><span class="spv" style="color:'+colorBar(+m.shoot3||0,40,30)+'">'+s3+'</span></div>'
+          +'<div class="shoot-pill-row"><span class="spl">FT</span><span class="spv" style="color:'+colorBar(+m.shootFT||0,80,60)+'">'+ft+'</span></div>'
           +'</div>';
       }).join(''):'<div style="font-size:11px;color:#C4D4EF;padding:8px 0;letter-spacing:1px">No data yet</div>'}
     </div>
-    ${[['2PT avg',s2avg,70,50],['3PT avg',s3avg,55,40],['FT avg',ftavg,80,65]].map(([label,val,hi,mid])=>`
+    ${[['2PT avg',s2avg,60,45],['3PT avg',s3avg,40,30],['FT avg',ftavg,80,60]].map(([label,val,hi,mid])=>`
     <div class="stat-row">
       <div class="stat-label">${label}</div>
       <div class="stat-bar-wrap">
@@ -238,9 +238,9 @@ function renderCards(){
       };
       const tierRGB=t=>t===2?'46,204,113':t===1?'245,197,24':t===0?'232,68,90':'122,150,200';
       const tAgil=tierOf(25-illAvg,8,4,illAvg>5);
-      const t2PT=tierOf(s2a,70,50,s2a>0);
-      const t3PT=tierOf(s3a,55,40,s3a>0);
-      const tFT=tierOf(fta,80,65,fta>0);
+      const t2PT=tierOf(s2a,60,45,s2a>0);
+      const t3PT=tierOf(s3a,40,30,s3a>0);
+      const tFT=tierOf(fta,80,60,fta>0);
       const tVO2=tierOf(vo2,55,40,vo2>15);
       const pointColors=[tAgil,t2PT,t3PT,tFT,tVO2].map(t=>`rgba(${tierRGB(t)},1)`);
       const validTiers=[tAgil,t2PT,t3PT,tFT,tVO2].filter(t=>t!==null);
