@@ -188,7 +188,7 @@ function renderCards(){
         <div class="player-name">${escHtml(p.nama)}</div>
         ${canEditCard ? `<button class="btn-edit-name" title="Edit Player Info & Coach Note" onclick="openEditCardModal('${p.id}')" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#9FB4DC;border-radius:5px;padding:2px 6px;font-size:.65rem;cursor:pointer;flex-shrink:0;line-height:1.2" onmouseover="this.style.color='#E8B800';this.style.borderColor='rgba(245,197,24,0.4)'" onmouseout="this.style.color='#9FB4DC';this.style.borderColor='rgba(255,255,255,0.12)'">✎</button>` : ''}
       </div>
-      <div class="player-meta">${escHtml(p.kelas)} &nbsp;·&nbsp; ${p.team} &nbsp;·&nbsp; ${p.gender}${p.school_name ? ' &nbsp;·&nbsp; ' + escHtml(p.school_name) : ''}</div>
+      <div class="player-meta" style="white-space:normal;line-height:1.35">${escHtml(p.kelas)} &nbsp;·&nbsp; ${p.gender === 'Putri' ? 'Girls' : 'Boys'}${p.school_name ? ' &nbsp;·&nbsp; ' + escHtml(p.school_name) : ''}</div>
     </div>
     <div class="status-dot" style="background:${attAvg>=70?'#2ECC71':attAvg>=50?'#E8B800':'#E8445A'};box-shadow:0 0 8px ${attAvg>=70?'#2ECC71':attAvg>=50?'#E8B800':'#E8445A'}55"></div>
   </div>
@@ -278,10 +278,6 @@ function renderCards(){
   <div class="pcard-chart">
     <div class="radar-wrap"><canvas id="${canvasId}"></canvas></div>
   </div>
-  ${p.coach_note ? `<div style="margin:0 16px 12px;padding:9px 12px;border-radius:8px;background:rgba(245,197,24,0.08);border:1px solid rgba(245,197,24,0.24)">
-    <div style="font-family:'Barlow Condensed',sans-serif;font-size:.6rem;font-weight:700;letter-spacing:2px;color:#F5C518;text-transform:uppercase;margin-bottom:3px">Coach Evaluation</div>
-    <div style="font-size:.75rem;color:#FAF0E6;line-height:1.45;white-space:pre-wrap">${escHtml(p.coach_note)}</div>
-  </div>` : ''}
   <div class="ptags">
     <span class="ptag ${aC}">Att: ${aL}</span>
     <span class="ptag ${sC}">Shoot: ${sL}</span>
@@ -289,8 +285,12 @@ function renderCards(){
     ${p.inRoster?'<span class="ptag tag-a">★ Roster</span>':''}
     ${absentCount>=3?'<span class="ptag tag-c">⚠ Frequent Absences</span>':''}
   </div>
-  <div class="pcard-footer">
-    <button class="btn-download-card" data-pid="${p.id}" data-pname="${escHtml(p.nama)}" onclick="downloadCard(this.dataset.pid, this.dataset.pname)">
+  <div class="pcard-footer" style="align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap">
+    ${p.coach_note ? `<div style="flex:1;min-width:150px;padding:7px 10px;border-radius:7px;background:rgba(245,197,24,0.08);border:1px solid rgba(245,197,24,0.24)">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:.58rem;font-weight:700;letter-spacing:1.8px;color:#F5C518;text-transform:uppercase;margin-bottom:2px">Coach Note</div>
+      <div style="font-size:.72rem;color:#FAF0E6;line-height:1.4;white-space:pre-wrap;word-break:break-word">${escHtml(p.coach_note)}</div>
+    </div>` : '<div></div>'}
+    <button class="btn-download-card" style="flex-shrink:0" data-pid="${p.id}" data-pname="${escHtml(p.nama)}" onclick="downloadCard(this.dataset.pid, this.dataset.pname)">
       <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       Download Card
     </button>
