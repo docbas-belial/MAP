@@ -213,22 +213,22 @@
     if(role === "pelatih"){
       field.style.display = "block";
       label.textContent = "Coached Team";
-      input.outerHTML = '<select id="rg-tim" class="lg-input" onchange="window.updateCoachKuOptions && window.updateCoachKuOptions()"><option value="SMA-Putra">Senior Boys</option><option value="SMA-Putri">Senior Girls</option><option value="SMP">Junior Boys</option><option value="SMP-Putri">Junior Girls</option><option value="UNIV-Putra">Univ Putra</option><option value="UNIV-Putri">Univ Putri</option><option value="KU-Putra">KU Putra</option><option value="KU-Putri">KU Putri</option></select>';
+      input.outerHTML = '<select id="rg-tim" class="lg-input" onchange="window.updateCoachKuOptions && window.updateCoachKuOptions()"><option value="SMA-Putra">Senior Boys</option><option value="SMA-Putri">Senior Girls</option><option value="SMP">Junior Boys</option><option value="SMP-Putri">Junior Girls</option><option value="UNIV-Putra">Univ Boys</option><option value="UNIV-Putri">Univ Girls</option><option value="KU-Putra">Club Boys (KU)</option><option value="KU-Putri">Club Girls (KU)</option></select>';
       var coachDiv = document.createElement("div");
       coachDiv.id = "rg-pemain-extra";
       coachDiv.style.cssText = "display:flex;flex-direction:column;gap:10px;margin-top:12px";
       coachDiv.innerHTML =
-        '<div><label class="lg-label">Asal Club</label><input type="text" id="rg-coach-club" class="lg-input" style="padding-left:12px" placeholder="e.g. Olifant Basketball Club"/></div>' +
-        '<div><label class="lg-label">Asal Sekolah</label><input type="text" id="rg-coach-sekolah" class="lg-input" style="padding-left:12px" placeholder="e.g. SMA Olifant"/></div>' +
-        '<div id="rg-coach-ku-wrap" style="display:none"><label class="lg-label">Kelompok Umur (KU12 - KU18)</label><select id="rg-coach-ku" class="lg-input">' +
-          '<option value="all">Semua KU (U12 - U18)</option>' +
+        '<div><label class="lg-label">Club Name</label><input type="text" id="rg-coach-club" class="lg-input" style="padding-left:12px" placeholder="e.g. Olifant Basketball Club"/></div>' +
+        '<div><label class="lg-label">School Name</label><input type="text" id="rg-coach-sekolah" class="lg-input" style="padding-left:12px" placeholder="e.g. SMA Olifant"/></div>' +
+        '<div id="rg-coach-ku-wrap" style="display:none"><label class="lg-label">Age Group (U12 - U18)</label><select id="rg-coach-ku" class="lg-input">' +
+          '<option value="all">All Ages (U12 - U18)</option>' +
           ['U12','U13','U14','U15','U16','U17','U18'].map(function(u){return '<option value="'+u+'">'+u+'</option>';}).join('') +
         '</select></div>';
       field.appendChild(coachDiv);
       window.updateCoachKuOptions();
     } else if(role === "guru"){
       field.style.display = "block";
-      label.textContent = "Asal Sekolah";
+      label.textContent = "School Name";
       if(input.tagName === "SELECT"){
         input.outerHTML = '<input type="text" id="rg-tim" class="lg-input" placeholder="e.g. SMA Olifant"/>';
       } else {
@@ -247,18 +247,18 @@
       extraDiv.id = "rg-pemain-extra";
       extraDiv.style.cssText = "display:flex;flex-direction:column;gap:10px;margin-top:12px";
       extraDiv.innerHTML =
-        '<div><label class="lg-label">Asal Sekolah / Universitas / Klub</label><input type="text" id="rg-pemain-sekolah" class="lg-input" style="padding-left:12px" placeholder="e.g. SMA Olifant"/></div>' +
+        '<div><label class="lg-label">School / University / Club</label><input type="text" id="rg-pemain-sekolah" class="lg-input" style="padding-left:12px" placeholder="e.g. SMA Olifant"/></div>' +
         '<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px">' +
-          '<div><label class="lg-label">Kategori</label><select id="rg-pemain-kat" class="lg-input" onchange="window.updateRegGradeOptions && window.updateRegGradeOptions()"><option value="SMA">Senior High School</option><option value="SMP">Junior High School</option><option value="UNIV">University</option><option value="KU">Kelompok Umur</option></select></div>' +
-          '<div><label class="lg-label">Putra / Putri</label><select id="rg-pemain-gender" class="lg-input"><option value="Putra">Putra</option><option value="Putri">Putri</option></select></div>' +
+          '<div><label class="lg-label">Category</label><select id="rg-pemain-kat" class="lg-input" onchange="window.updateRegGradeOptions && window.updateRegGradeOptions()"><option value="SMA">Senior High School</option><option value="SMP">Junior High School</option><option value="UNIV">University</option><option value="KU">Club / Age Group</option></select></div>' +
+          '<div><label class="lg-label">Division</label><select id="rg-pemain-gender" class="lg-input"><option value="Putra">Boys</option><option value="Putri">Girls</option></select></div>' +
         '</div>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-          '<div><label class="lg-label" id="rg-kelas-lbl">Kelas / Grade</label><select id="rg-pemain-kelas" class="lg-input"><option value="XII">XII</option><option value="XI">XI</option><option value="X" selected>X</option></select></div>' +
-          '<div><label class="lg-label">Tanggal Lahir</label><input type="date" id="rg-pemain-dob" class="lg-input" style="padding-left:10px"/></div>' +
+          '<div><label class="lg-label" id="rg-kelas-lbl">Grade</label><select id="rg-pemain-kelas" class="lg-input"><option value="XII">XII</option><option value="XI">XI</option><option value="X" selected>X</option></select></div>' +
+          '<div><label class="lg-label">Date of Birth</label><input type="date" id="rg-pemain-dob" class="lg-input" style="padding-left:10px"/></div>' +
         '</div>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-          '<div><label class="lg-label">Tinggi Badan (cm)</label><input type="number" id="rg-pemain-tinggi" class="lg-input" style="padding-left:12px" placeholder="e.g. 175"/></div>' +
-          '<div><label class="lg-label">Berat Badan (kg)</label><input type="number" id="rg-pemain-berat" class="lg-input" style="padding-left:12px" placeholder="e.g. 68"/></div>' +
+          '<div><label class="lg-label">Height (cm)</label><input type="number" id="rg-pemain-tinggi" class="lg-input" style="padding-left:12px" placeholder="e.g. 175"/></div>' +
+          '<div><label class="lg-label">Weight (kg)</label><input type="number" id="rg-pemain-berat" class="lg-input" style="padding-left:12px" placeholder="e.g. 68"/></div>' +
         '</div>';
       field.appendChild(extraDiv);
     } else {

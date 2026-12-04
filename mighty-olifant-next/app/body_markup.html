@@ -425,11 +425,11 @@
   <div class="asmt-view-header">
     <div>
       <div class="asmt-view-title">ASSESSMENT</div>
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:.7rem;letter-spacing:3px;color:#EAD7CE;text-transform:uppercase;margin-top:2px">Shooting Test &amp; Physical Test — input data seluruh pemain</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:.7rem;letter-spacing:3px;color:#EAD7CE;text-transform:uppercase;margin-top:2px">Shooting Test &amp; Physical Test — bulk player data entry</div>
     </div>
     <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
       <span id="asmt-save-info" style="font-size:.65rem;color:#D8B8BD"></span>
-      <button class="btn-add" id="bulk-month-btn" onclick="openBulkMonthModal()" style="white-space:nowrap;font-size:.72rem">⚙ Kelola Bulan</button>
+      <button class="btn-add" id="bulk-month-btn" onclick="openBulkMonthModal()" style="white-space:nowrap;font-size:.72rem">⚙ Manage Months</button>
       <button class="export-btn" onclick="saveAllAssessment()" id="asmt-save-btn">💾 Save All</button>
     </div>
   </div>
@@ -468,12 +468,12 @@
 
   <!-- Table area -->
   <div id="asmt-table-area">
-    <div class="asmt-no-month">← Pilih bulan di atas untuk mulai input data assessment</div>
+    <div class="asmt-no-month">← Select a month above to start entering assessment data</div>
   </div>
 
   <!-- Save bar -->
   <div class="asmt-save-bar" id="asmt-save-bar" style="display:none">
-    <button class="btn-save" onclick="saveAllAssessment()" style="padding:9px 20px;font-size:.8rem">💾 Simpan Data Assessment</button>
+    <button class="btn-save" onclick="saveAllAssessment()" style="padding:9px 20px;font-size:.8rem">💾 Save Assessment Data</button>
     <span style="font-size:.65rem;color:#D8B8BD" id="asmt-save-count"></span>
   </div>
 </div>
@@ -484,21 +484,21 @@
   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
     <div>
       <div style="font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:4px;background:linear-gradient(135deg,#FAF0E6 30%,#F5C518);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1">ACCOUNT CENTER</div>
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:.7rem;letter-spacing:2.5px;color:#EAD7CE;text-transform:uppercase;margin-top:2px">Kelola akun Player, Coach, &amp; Teacher · <span id="ac-total-count" style="color:#F5C518">0 akun</span></div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:.7rem;letter-spacing:2.5px;color:#EAD7CE;text-transform:uppercase;margin-top:2px">Manage Player, Coach &amp; Teacher Accounts · <span id="ac-total-count" style="color:#F5C518">0 accounts</span></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn-add" onclick="openAccountModal()">+ Tambah Akun</button>
+      <button class="btn-add" onclick="openAccountModal()">+ Add Account</button>
       <button class="btn-ghost" onclick="openModal()">+ Quick Player Data</button>
     </div>
   </div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
     <div class="tab-bar" id="ac-role-tabs" style="margin-bottom:0;flex:1;min-width:260px">
-      <button class="tab-btn active" onclick="setAccountRoleFilter('all',this)">Semua</button>
+      <button class="tab-btn active" onclick="setAccountRoleFilter('all',this)">All</button>
       <button class="tab-btn" onclick="setAccountRoleFilter('pemain',this)">Player</button>
       <button class="tab-btn" onclick="setAccountRoleFilter('pelatih',this)">Coach</button>
       <button class="tab-btn" onclick="setAccountRoleFilter('guru',this)">Teacher</button>
     </div>
-    <input class="search-box" type="text" id="ac-search" placeholder="Cari nama, username, sekolah…" oninput="renderAccountsList()" style="max-width:280px"/>
+    <input class="search-box" type="text" id="ac-search" placeholder="Search name, username, school…" oninput="renderAccountsList()" style="max-width:280px"/>
   </div>
   <div class="kard" style="padding:12px" id="accounts-list"></div>
 </div>
@@ -549,7 +549,7 @@
 <!-- Account Center Modal -->
 <div id="ac-modal-bg" style="position:fixed;inset:0;background:rgba(12,3,6,.92);z-index:210;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto" class="ac-modal-overlay">
   <div style="background:#38101A;border:1px solid rgba(245,197,24,0.3);border-radius:16px;padding:22px;width:100%;max-width:440px;margin:auto">
-    <div class="modal-ttl" id="ac-modal-title">Tambah Akun Baru</div>
+    <div class="modal-ttl" id="ac-modal-title">Add New Account</div>
     <form id="ac-form" onsubmit="return saveAccountModal(event)">
       <input type="hidden" id="ac-id" value=""/>
       <label class="fl">Role</label>
@@ -558,28 +558,28 @@
         <option value="pelatih">Coach</option>
         <option value="guru">Teacher</option>
       </select>
-      <label class="fl">Nama Lengkap</label>
-      <input class="fi" id="ac-nama" type="text" placeholder="Nama lengkap" required/>
+      <label class="fl">Full Name</label>
+      <input class="fi" id="ac-nama" type="text" placeholder="Full name" required/>
       <label class="fl">Username</label>
-      <input class="fi" id="ac-username" type="text" placeholder="Username login" required/>
+      <input class="fi" id="ac-username" type="text" placeholder="Login username" required/>
       <label class="fl" id="ac-pass-lbl">Password</label>
-      <input class="fi" id="ac-password" type="password" placeholder="Masukkan password"/>
+      <input class="fi" id="ac-password" type="password" placeholder="Enter password"/>
 
       <div id="ac-fields-pemain">
         <label class="fl">Player Name (Nickname / Card Name)</label>
         <input class="fi" id="ac-p-nick" type="text" placeholder="e.g. Adesta"/>
         <div id="ac-pemain-create-only">
           <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px">
-            <div><label class="fl">Kategori</label><select class="fi" id="ac-p-kat" onchange="updateAcPlayerGradeOptions()"><option value="SMA">Senior High School</option><option value="SMP">Junior High School</option><option value="UNIV">University</option><option value="KU">Kelompok Umur</option></select></div>
-            <div><label class="fl">Putra / Putri</label><select class="fi" id="ac-p-gender"><option value="Putra">Putra</option><option value="Putri">Putri</option></select></div>
+            <div><label class="fl">Category</label><select class="fi" id="ac-p-kat" onchange="updateAcPlayerGradeOptions()"><option value="SMA">Senior High School</option><option value="SMP">Junior High School</option><option value="UNIV">University</option><option value="KU">Club / Age Group</option></select></div>
+            <div><label class="fl">Division</label><select class="fi" id="ac-p-gender"><option value="Putra">Boys</option><option value="Putri">Girls</option></select></div>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <div><label class="fl">Kelas / KU / Sem</label><select class="fi" id="ac-p-kelas"><option value="XII">XII</option><option value="XI">XI</option><option value="X" selected>X</option></select></div>
-            <div><label class="fl">Tanggal Lahir</label><input class="fi" id="ac-p-dob" type="date"/></div>
+            <div><label class="fl">Grade / Age / Sem</label><select class="fi" id="ac-p-kelas"><option value="XII">XII</option><option value="XI">XI</option><option value="X" selected>X</option></select></div>
+            <div><label class="fl">Date of Birth</label><input class="fi" id="ac-p-dob" type="date"/></div>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <div><label class="fl">Tinggi (cm)</label><input class="fi" id="ac-p-tinggi" type="number" placeholder="175"/></div>
-            <div><label class="fl">Berat (kg)</label><input class="fi" id="ac-p-berat" type="number" placeholder="68"/></div>
+            <div><label class="fl">Height (cm)</label><input class="fi" id="ac-p-tinggi" type="number" placeholder="175"/></div>
+            <div><label class="fl">Weight (kg)</label><input class="fi" id="ac-p-berat" type="number" placeholder="68"/></div>
           </div>
         </div>
       </div>
@@ -589,29 +589,29 @@
         <select class="fi" id="ac-coach-tim" onchange="updateAcCoachKuVisibility()">
           <option value="SMA-Putra">Senior Boys</option><option value="SMA-Putri">Senior Girls</option>
           <option value="SMP">Junior Boys</option><option value="SMP-Putri">Junior Girls</option>
-          <option value="UNIV-Putra">Univ Putra</option><option value="UNIV-Putri">Univ Putri</option>
-          <option value="KU-Putra">KU Putra</option><option value="KU-Putri">KU Putri</option>
+          <option value="UNIV-Putra">Univ Boys</option><option value="UNIV-Putri">Univ Girls</option>
+          <option value="KU-Putra">Club Boys (KU)</option><option value="KU-Putri">Club Girls (KU)</option>
         </select>
         <div id="ac-coach-ku-wrap" style="display:none">
-          <label class="fl">Kelompok Umur (KU12 - KU18)</label>
+          <label class="fl">Age Group (U12 - U18)</label>
           <select class="fi" id="ac-coach-ku">
-            <option value="all">Semua KU (U12 - U18)</option>
+            <option value="all">All Ages (U12 - U18)</option>
             <option value="U12">U12</option><option value="U13">U13</option><option value="U14">U14</option>
             <option value="U15">U15</option><option value="U16">U16</option><option value="U17">U17</option><option value="U18">U18</option>
           </select>
         </div>
-        <label class="fl">Asal Club</label>
+        <label class="fl">Club Name</label>
         <input class="fi" id="ac-coach-club" type="text" placeholder="e.g. Olifant Basketball Club"/>
       </div>
 
       <div id="ac-school-wrap">
-        <label class="fl">Asal Sekolah / Universitas</label>
+        <label class="fl">School / University / Club</label>
         <input class="fi" id="ac-school" type="text" placeholder="e.g. SMA Olifant"/>
       </div>
 
       <div style="display:flex;gap:8px;margin-top:6px">
-        <button type="submit" class="btn-save" style="flex:1">Simpan Akun</button>
-        <button type="button" class="btn-ghost" onclick="closeAccountModal()">Batal</button>
+        <button type="submit" class="btn-save" style="flex:1">Save Account</button>
+        <button type="button" class="btn-ghost" onclick="closeAccountModal()">Cancel</button>
       </div>
     </form>
   </div>

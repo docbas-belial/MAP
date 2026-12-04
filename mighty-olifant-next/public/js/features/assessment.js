@@ -1,6 +1,6 @@
 // ════════════ ASSESSMENT VIEW ════════════
 var _asmTeam='SMA-Putra',_asmYear=new Date().getFullYear(),_asmMonth=null;
-var _asmCat='SMA',_asmGender='Putra',_asmAge='all';
+var _asmCat='none',_asmGender='Putra',_asmAge='all',_asmSchool='all';
 
 function renderAsmCatBar(){
   var role=sessionStorage.getItem('mo_role')||'admin';
@@ -8,14 +8,15 @@ function renderAsmCatBar(){
   var scoped=(role==='pelatih'&&myTim);
   renderCatFilterBar({
     containerId:'asmt-cat-bar',
-    cat:_asmCat, gender:_asmGender, age:_asmAge,
-    includeAllCat:false, includeAllGender:false, showAgeForKU:true,
+    cat:_asmCat, gender:_asmGender, age:_asmAge, school:_asmSchool,
+    includePlaceholderCat:!scoped, includeAllCat:false, includeAllGender:false, showAgeForKU:true,
     scopedTeam:scoped,
-    onCatChange:'onAsmCatChange', onGenderChange:'onAsmGenderChange', onAgeChange:'onAsmAgeChange'
+    onCatChange:'onAsmCatChange', onGenderChange:'onAsmGenderChange', onAgeChange:'onAsmAgeChange', onSchoolChange:'onAsmSchoolChange'
   });
 }
 window.onAsmCatChange=function(v){
-  _asmCat=v; _asmAge='all';
+  _asmCat=v; _asmAge='all'; _asmSchool='all';
+  if(v==='none'){ renderAsmCatBar(); renderAsmTable(); return; }
   var tObj=TEAMS.find(function(t){return t.team===_asmCat&&t.gender===_asmGender;});
   if(tObj) setAsmTeam(tObj.key);
   else renderAsmCatBar();
@@ -28,6 +29,11 @@ window.onAsmGenderChange=function(g){
 };
 window.onAsmAgeChange=function(a){
   _asmAge=a;
+  renderAsmTable();
+};
+window.onAsmSchoolChange=function(s){
+  _asmSchool=s||'all';
+  renderAsmCatBar();
   renderAsmTable();
 };
 
@@ -68,7 +74,7 @@ function setAsmTeam(team,btn){
   _asmMonth=null;
   document.querySelectorAll('.asmt-month-chip').forEach(function(b){b.classList.remove('active')});
   var area=document.getElementById('asmt-table-area');
-  if(area) area.innerHTML='<div class="asmt-no-month">← Pilih bulan di atas</div>';
+  if(area) area.innerHTML='<div class="asmt-no-month">← Select a month above</div>';
 }
 
 function changeAsmYear(d){
@@ -89,6 +95,8 @@ function _asmTeamPlayers(){
   var tim=parts[0],gen=parts[1]||(tim==='SMP'?'Putra':null);
   return players.filter(function(p){
     if(p.__absSessions) return false;
+    if(!matchSchool(p, _asmSchool)) return false;
+    if(_asmCat === 'none') return _asmSchool !== 'all';
     if(p.team!==tim) return false;
     if(gen && p.gender!==gen) return false;
     if(tim==='KU' && _asmAge!=='all' && !matchAgeGrade(p.kelas,_asmAge)) return false;
@@ -118,7 +126,12 @@ function renderAsmTable(){
   var role=sessionStorage.getItem('mo_role')||'admin';
   var readOnly=role==='pelatih';
 
-  if(!_asmMonth){area.innerHTML='<div class="asmt-no-month">← Pilih bulan di atas</div>';return;}
+  if(role!=='pelatih' && _asmCat==='none' && _asmSchool==='all'){
+    if(saveBar) saveBar.style.display='none';
+    area.innerHTML='<div class="asmt-no-month">Please select a Category or School / Club filter above to view assessment.</div>';
+    return;
+  }
+  if(!_asmMonth){area.innerHTML='<div class="asmt-no-month">← Select a month above</div>';return;}
 
   var mLabel=_asmMonth+' '+_asmYear;
   var hdrColStyle='padding:6px 4px;font-size:.6rem;color:#D8B8BD;text-transform:uppercase;letter-spacing:.07em;text-align:center;font-weight:600;border-bottom:1px solid rgba(255,255,255,.06)';

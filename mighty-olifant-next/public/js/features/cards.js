@@ -17,7 +17,7 @@ function perfLabel(v,type){
 const KELAS_SMA = ['XII','XI','X'];
 const KELAS_SMP = ['IX','VIII','VII'];
 const KELAS_ALL = ['XII','XI','X','IX','VIII','VII'];
-let _cardCat = 'all', _cardGender = 'all';
+let _cardCat = 'none', _cardGender = 'all', _cardSchool = 'all';
 
 function renderCardsCatBar(){
   const role=sessionStorage.getItem('mo_role')||'admin';
@@ -25,14 +25,14 @@ function renderCardsCatBar(){
   const scoped=(role==='pelatih'&&myTim);
   renderCatFilterBar({
     containerId:'cards-cat-bar',
-    cat:_cardCat, gender:_cardGender, age:'all',
-    includeAllCat:true, includeAllGender:true, showAgeForKU:false,
+    cat:_cardCat, gender:_cardGender, age:'all', school:_cardSchool,
+    includePlaceholderCat:!scoped, includeAllCat:false, includeAllGender:true, showAgeForKU:false,
     scopedTeam:scoped,
-    onCatChange:'onCardCatChange', onGenderChange:'onCardGenderChange', onAgeChange:'onCardAgeChange'
+    onCatChange:'onCardCatChange', onGenderChange:'onCardGenderChange', onAgeChange:'onCardAgeChange', onSchoolChange:'onCardSchoolChange'
   });
 }
 window.onCardCatChange=function(v){
-  _cardCat=v; _cardGender='all'; kelasFilter='all';
+  _cardCat=v; _cardGender='all'; _cardSchool='all'; kelasFilter='all';
   renderCardsCatBar(); renderCards();
 };
 window.onCardGenderChange=function(g){
@@ -40,6 +40,10 @@ window.onCardGenderChange=function(g){
   renderCardsCatBar(); renderCards();
 };
 window.onCardAgeChange=function(){};
+window.onCardSchoolChange=function(s){
+  _cardSchool=s||'all';
+  renderCardsCatBar(); renderCards();
+};
 
 function renderKelasButtons(){
   const row = document.getElementById('kelas-filter-row');
@@ -53,7 +57,7 @@ function renderKelasButtons(){
     grades = [...new Set([...SEMESTERS, ...existing])];
   }
   else if(_cardCat==='KU'){
-    rowLabel = 'Umur:';
+    rowLabel = 'Age Group:';
     grades = KU_AGES;
   }
   else {
@@ -92,6 +96,7 @@ function setKelasFilter(g,btn){
 }
 
 function renderCards(){
+  const role=sessionStorage.getItem('mo_role')||'admin';
   renderCardsCatBar();
   renderKelasButtons();
   const grid=document.getElementById('playerGrid');
@@ -100,13 +105,25 @@ function renderCards(){
   Object.keys(cardCharts).forEach(k=>{try{cardCharts[k].destroy()}catch(e){}delete cardCharts[k]});
   const q=(document.getElementById('searchInput')||{}).value||'';
   const ql=q.trim().toLowerCase();
+
+  const kRow=document.getElementById('kelas-filter-row');
+  if(role!=='pemain' && role!=='pelatih' && _cardCat==='none' && _cardSchool==='all' && !ql){
+    if(kRow) kRow.style.display='none';
+    const realCount=players.filter(p=>!p.__absSessions).length;
+    const cc=document.getElementById('cards-count');if(cc)cc.textContent=realCount;
+    grid.innerHTML='<div class="cards-empty">Select a Category, School / Club filter, or search player name to view player cards</div>';
+    return;
+  }
+  if(kRow && role!=='pemain' && role!=='pelatih') kRow.style.display='';
+
   let shown=0;
   const filtered=players.filter(p=>{
     if(p.__absSessions) return false; // skip sentinel
-    if(_cardCat!=='all'){
+    if(_cardCat!=='all' && _cardCat!=='none'){
       if(p.team!==_cardCat) return false;
       if(_cardGender!=='all' && p.gender!==_cardGender) return false;
     }
+    if(!matchSchool(p,_cardSchool)) return false;
     if(kelasFilter!=='all'){
       const pk=(p.kelas||'').trim();
       if(_cardCat==='KU' || KU_AGES.includes(kelasFilter)){
@@ -122,8 +139,7 @@ function renderCards(){
     .map(t => `${t.short} ${realPlayers.filter(p=>p.inRoster&&p.team===t.team&&p.gender===t.gender).length}/12`);
   document.getElementById('rb-chip').textContent=chipParts.slice(0,4).join(' · ');
   if(!filtered.length){
-    var role=sessionStorage.getItem('mo_role')||'admin';
-  var emptyMsg = players.length ? 'No players found' : (role==='pemain' ? 'Your player card was not found. Ask the admin to verify your name in the Users sheet (column F "Player Name") matches exactly with your player name.' : 'No players yet — add them using the + Add Player button');
+  var emptyMsg = players.length ? 'No players found' : (role==='pemain' ? 'Your player card was not found. Ask the admin to verify your Player Name matches.' : 'No players yet — add them in Account Center');
   grid.innerHTML='<div class="cards-empty">'+emptyMsg+'</div>';
     return;
   }

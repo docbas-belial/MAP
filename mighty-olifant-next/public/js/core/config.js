@@ -12,18 +12,18 @@ const TEAMS=[
   {key:'SMA-Putri',  team:'SMA',  gender:'Putri', label:'Senior Girls', short:'SF', color:'#B82538', rgba:'rgba(184,37,56,',   tab:'sma-f',  radar:'radar-sma-f',  icon:'🟠', pill:'pill-sma'},
   {key:'SMP',        team:'SMP',  gender:'Putra', label:'Junior Boys',  short:'JM', color:'#8B5CF6', rgba:'rgba(139,92,246,',  tab:'smp-m',  radar:'radar-smp-m',  icon:'🟣', pill:'pill-smp'},
   {key:'SMP-Putri',  team:'SMP',  gender:'Putri', label:'Junior Girls', short:'JF', color:'#EC4899', rgba:'rgba(236,72,153,',  tab:'smp-f',  radar:'radar-smp-f',  icon:'🩷', pill:'pill-smp'},
-  {key:'UNIV-Putra', team:'UNIV', gender:'Putra', label:'Univ Putra',   short:'UM', color:'#06B6D4', rgba:'rgba(6,182,212,',   tab:'univ-m', radar:'radar-univ-m', icon:'🔷', pill:'pill-sma'},
-  {key:'UNIV-Putri', team:'UNIV', gender:'Putri', label:'Univ Putri',   short:'UF', color:'#F59E0B', rgba:'rgba(245,158,11,',  tab:'univ-f', radar:'radar-univ-f', icon:'🟡', pill:'pill-sma'},
-  {key:'KU-Putra',   team:'KU',   gender:'Putra', label:'KU Putra',     short:'KM', color:'#10B981', rgba:'rgba(16,185,129,',  tab:'ku-m',   radar:'radar-ku-m',   icon:'🟢', pill:'pill-smp'},
-  {key:'KU-Putri',   team:'KU',   gender:'Putri', label:'KU Putri',     short:'KF', color:'#F43F5E', rgba:'rgba(244,63,94,',   tab:'ku-f',   radar:'radar-ku-f',   icon:'🔴', pill:'pill-smp'},
+  {key:'UNIV-Putra', team:'UNIV', gender:'Putra', label:'Univ Boys',    short:'UM', color:'#06B6D4', rgba:'rgba(6,182,212,',   tab:'univ-m', radar:'radar-univ-m', icon:'🔷', pill:'pill-sma'},
+  {key:'UNIV-Putri', team:'UNIV', gender:'Putri', label:'Univ Girls',   short:'UF', color:'#F59E0B', rgba:'rgba(245,158,11,',  tab:'univ-f', radar:'radar-univ-f', icon:'🟡', pill:'pill-sma'},
+  {key:'KU-Putra',   team:'KU',   gender:'Putra', label:'Club Boys',    short:'KM', color:'#10B981', rgba:'rgba(16,185,129,',  tab:'ku-m',   radar:'radar-ku-m',   icon:'🟢', pill:'pill-smp'},
+  {key:'KU-Putri',   team:'KU',   gender:'Putri', label:'Club Girls',   short:'KF', color:'#F43F5E', rgba:'rgba(244,63,94,',   tab:'ku-f',   radar:'radar-ku-f',   icon:'🔴', pill:'pill-smp'},
 ];
 const KU_AGES=['U12','U13','U14','U15','U16','U17','U18'];
 const SEMESTERS=['Sem 1','Sem 2','Sem 3','Sem 4','Sem 5','Sem 6','Sem 7','Sem 8'];
 const CAT_OPTIONS=[
   {val:'SMA',  label:'🏀 Senior High School'},
   {val:'SMP',  label:'⚡ Junior High School'},
-  {val:'UNIV', label:'🎓 Universitas'},
-  {val:'KU',   label:'🏆 Kelompok Umur (U12–U18)'},
+  {val:'UNIV', label:'🎓 University'},
+  {val:'KU',   label:'🏆 Club / Age Group (U12–U18)'},
 ];
 function matchAgeGrade(kelas, age){
   if(!age || age==='all') return true;
@@ -31,33 +31,62 @@ function matchAgeGrade(kelas, age){
   const num=age.replace(/[^0-9]/g,'');
   return k===age || k==='KU'+num || k.includes('U'+num) || k===num;
 }
+function getSchoolList(catFilter, genderFilter){
+  const set = new Set();
+  players.forEach(p => {
+    if(p.__absSessions) return;
+    if(catFilter && catFilter !== 'all' && catFilter !== 'none'){
+      if(catFilter === 'SEKOLAH'){ if(p.team !== 'SMA' && p.team !== 'SMP') return; }
+      else if(p.team !== catFilter) return;
+    }
+    if(genderFilter && genderFilter !== 'all' && p.gender !== genderFilter) return;
+    const sn = (p.school_name || '').trim();
+    if(sn) set.add(sn);
+  });
+  return [...set].sort((a,b) => a.localeCompare(b));
+}
+function matchSchool(p, schoolVal){
+  if(!schoolVal || schoolVal === 'all') return true;
+  return (p.school_name || '').trim().toLowerCase() === schoolVal.trim().toLowerCase();
+}
 function renderCatFilterBar(opts){
   const el=document.getElementById(opts.containerId);
   if(!el) return;
-  const {cat, gender, age, includeAllCat, includeAllGender, showAgeForKU=true, scopedTeam} = opts;
+  const {cat, gender, age, school='all', includeAllCat, includePlaceholderCat, includeAllGender, showAgeForKU=true, scopedTeam, onSchoolChange} = opts;
 
   let html = '';
   if(!scopedTeam){
     html += `<select class="cat-sel" onchange="${opts.onCatChange}(this.value)">`;
-    if(includeAllCat) html += `<option value="all" ${cat==='all'?'selected':''}>🌐 All Kategori</option>`;
+    if(includePlaceholderCat) html += `<option value="none" ${cat==='none'?'selected':''}>— Select Category —</option>`;
+    if(includeAllCat) html += `<option value="all" ${cat==='all'?'selected':''}>🌐 All Categories</option>`;
     CAT_OPTIONS.forEach(c => {
       html += `<option value="${c.val}" ${cat===c.val?'selected':''}>${c.label}</option>`;
     });
     html += `</select>`;
   }
 
-  if(cat !== 'all'){
+  if(onSchoolChange && !scopedTeam){
+    const schools = getSchoolList(cat, gender);
+    html += `<select class="cat-age-sel" style="border-color:rgba(245,197,24,0.35);color:#FAF0E6" onchange="${onSchoolChange}(this.value)">`;
+    html += `<option value="all" ${school==='all'?'selected':''}>🏫 All Schools / Univ / Clubs</option>`;
+    schools.forEach(s => {
+      html += `<option value="${escHtml(s)}" ${school===s?'selected':''}>${escHtml(s)}</option>`;
+    });
+    html += `</select>`;
+  }
+
+  if(cat !== 'all' && cat !== 'none'){
     html += `<div class="cat-sub-group">`;
     if(!scopedTeam){
       if(includeAllGender){
         html += `<button class="cat-sub-btn ${gender==='all'?'active':''}" onclick="${opts.onGenderChange}('all')">All</button>`;
       }
-      html += `<button class="cat-sub-btn ${gender==='Putra'?'active':''}" onclick="${opts.onGenderChange}('Putra')">Putra</button>`;
-      html += `<button class="cat-sub-btn ${gender==='Putri'?'active':''}" onclick="${opts.onGenderChange}('Putri')">Putri</button>`;
+      html += `<button class="cat-sub-btn ${gender==='Putra'?'active':''}" onclick="${opts.onGenderChange}('Putra')">Boys</button>`;
+      html += `<button class="cat-sub-btn ${gender==='Putri'?'active':''}" onclick="${opts.onGenderChange}('Putri')">Girls</button>`;
     }
     if(showAgeForKU && cat === 'KU'){
       html += `<select class="cat-age-sel" onchange="${opts.onAgeChange}(this.value)">`;
-      html += `<option value="all" ${age==='all'?'selected':''}>All Umur (U12–U18)</option>`;
+      html += `<option value="all" ${age==='all'?'selected':''}>All Ages (U12–U18)</option>`;
       KU_AGES.forEach(u => {
         html += `<option value="${u}" ${age===u?'selected':''}>${u}</option>`;
       });

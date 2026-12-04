@@ -5,20 +5,24 @@ const ROSTER_GROUPS=TEAMS.map(t=>({
   key:t.tab, team:t.team, gender:t.gender, label:`${t.icon} ${t.label}`, color:t.color,
   filter:p=>!p.__absSessions&&p.team===t.team&&p.gender===t.gender
 }));
-let _rosterCat='SMA', _rosterGender='all', _rosterAge='all';
+let _rosterCat='none', _rosterGender='all', _rosterAge='all', _rosterSchool='all';
 
 function renderRosterCatBar(){
+  const role=sessionStorage.getItem('mo_role')||'admin';
+  const myTim=sessionStorage.getItem('mo_tim')||'';
+  const scoped=(role==='pelatih'&&myTim);
   renderCatFilterBar({
     containerId:'roster-cat-bar',
-    cat:_rosterCat, gender:_rosterGender, age:_rosterAge,
-    includeAllCat:true, includeAllGender:true, showAgeForKU:true,
-    scopedTeam:false,
-    onCatChange:'onRosterCatChange', onGenderChange:'onRosterGenderChange', onAgeChange:'onRosterAgeChange'
+    cat:_rosterCat, gender:_rosterGender, age:_rosterAge, school:_rosterSchool,
+    includePlaceholderCat:!scoped, includeAllCat:false, includeAllGender:true, showAgeForKU:true,
+    scopedTeam:scoped,
+    onCatChange:'onRosterCatChange', onGenderChange:'onRosterGenderChange', onAgeChange:'onRosterAgeChange', onSchoolChange:'onRosterSchoolChange'
   });
 }
-window.onRosterCatChange=function(v){_rosterCat=v;_rosterGender='all';_rosterAge='all';renderRosterView();};
+window.onRosterCatChange=function(v){_rosterCat=v;_rosterGender='all';_rosterAge='all';_rosterSchool='all';renderRosterView();};
 window.onRosterGenderChange=function(g){_rosterGender=g;renderRosterView();};
 window.onRosterAgeChange=function(a){_rosterAge=a;renderRosterView();};
+window.onRosterSchoolChange=function(s){_rosterSchool=s||'all';renderRosterView();};
 
 function rosterGroupOf(p){
   return ROSTER_GROUPS.find(g=>g.filter(p))||null;
@@ -30,13 +34,24 @@ function rosterCountForGroup(groupKey){
 }
 
 function renderRosterView(){
+  const role=sessionStorage.getItem('mo_role')||'admin';
+  if(role==='pelatih'){
+    const tm=sessionStorage.getItem('mo_tim')||'';
+    const tObj=TEAMS.find(t=>t.key===tm||(tm==='SMP-Putra'&&t.key==='SMP'));
+    if(tObj){ _rosterCat=tObj.team; _rosterGender=tObj.gender; }
+  }
   renderRosterCatBar();
+  const grid=document.getElementById('roster-tables-grid');
+  if(role!=='pelatih' && _rosterCat==='none' && _rosterSchool==='all'){
+    if(grid) grid.innerHTML=`<div class="kard" style="padding:40px;text-align:center;color:#D8B8BD;font-size:.85rem;grid-column:1/-1">Please select a Category or School / Club filter above to view the roster.</div>`;
+    const rci=document.getElementById('roster-count-in');if(rci)rci.textContent='—';
+    return;
+  }
   const visibleGroups=ROSTER_GROUPS.filter(g=>{
-    if(_rosterCat!=='all' && g.team!==_rosterCat) return false;
-    if(_rosterCat!=='all' && _rosterGender!=='all' && g.gender!==_rosterGender) return false;
+    if(_rosterCat!=='all' && _rosterCat!=='none' && g.team!==_rosterCat) return false;
+    if(_rosterCat!=='all' && _rosterCat!=='none' && _rosterGender!=='all' && g.gender!==_rosterGender) return false;
     return true;
   });
-  const grid=document.getElementById('roster-tables-grid');
   if(grid){
     grid.innerHTML=visibleGroups.map(g=>`
       <div class="kard" style="padding:14px">
@@ -61,8 +76,8 @@ function renderRosterView(){
 
   visibleGroups.forEach(({key,team,filter})=>{
     const ageFilter=p=>(team==='KU'&&_rosterAge!=='all')?matchAgeGrade(p.kelas,_rosterAge):true;
-    const inP=players.filter(p=>p.inRoster&&filter(p)&&ageFilter(p)).sort((a,b)=>totals(b).total-totals(a).total);
-    const outP=players.filter(p=>!p.inRoster&&filter(p)&&ageFilter(p)).sort((a,b)=>totals(b).total-totals(a).total);
+    const inP=players.filter(p=>p.inRoster&&filter(p)&&ageFilter(p)&&matchSchool(p,_rosterSchool)).sort((a,b)=>totals(b).total-totals(a).total);
+    const outP=players.filter(p=>!p.inRoster&&filter(p)&&ageFilter(p)&&matchSchool(p,_rosterSchool)).sort((a,b)=>totals(b).total-totals(a).total);
     const n=inP.length;
     const cnt=document.getElementById('roster-count-'+key);
     if(cnt)cnt.textContent=n+'/12';

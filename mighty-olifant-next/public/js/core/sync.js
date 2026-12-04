@@ -67,7 +67,7 @@ function renderSeasonDropdown() {
     <select id="season-selector" onchange="switchSeason(this.value)" style="background:rgba(245,197,24,0.12);border:1px solid rgba(245,197,24,0.35);color:#E8B800;font-size:.72rem;font-weight:700;padding:4px 8px;border-radius:7px;cursor:pointer;outline:none;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;text-transform:uppercase">
       ${allSeasons.map(s => `
         <option value="${s.id}" ${s.id === currentSeasonId ? 'selected' : ''} style="background:#1B070B;color:#FAF0E6">
-          ${s.name} ${s.status === 'archived' ? '(Arsip)' : '(Aktif)'}
+          ${s.name} ${s.status === 'archived' ? '(Archived)' : '(Active)'}
         </option>
       `).join('')}
     </select>

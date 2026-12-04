@@ -5,13 +5,13 @@ let _acRoleFilter = 'all';
 function loadAccountsCenter() {
   const token = sessionStorage.getItem('mo_token') || '';
   const listEl = document.getElementById('accounts-list');
-  if (listEl) listEl.innerHTML = '<div style="padding:28px;text-align:center;color:#D8B8BD;font-size:.82rem">Memuat data akun...</div>';
+  if (listEl) listEl.innerHTML = '<div style="padding:28px;text-align:center;color:#D8B8BD;font-size:.82rem">Loading accounts...</div>';
 
   fetch('/api/admin/accounts?token=' + encodeURIComponent(token))
     .then(r => r.json())
     .then(res => {
       if (!res || !res.success) {
-        if (listEl) listEl.innerHTML = `<div style="padding:28px;text-align:center;color:#FCA5A5;font-size:.82rem">${escHtml(res?.message || 'Gagal memuat akun.')}</div>`;
+        if (listEl) listEl.innerHTML = `<div style="padding:28px;text-align:center;color:#FCA5A5;font-size:.82rem">${escHtml(res?.message || 'Failed to load accounts.')}</div>`;
         return;
       }
       _accountsCache = (res.accounts || []).filter(a => a.role !== 'admin');
@@ -44,10 +44,10 @@ function renderAccountsList() {
   });
 
   const cntEl = document.getElementById('ac-total-count');
-  if (cntEl) cntEl.textContent = filtered.length + ' akun';
+  if (cntEl) cntEl.textContent = filtered.length + ' accounts';
 
   if (!filtered.length) {
-    listEl.innerHTML = '<div style="padding:36px;text-align:center;color:#D8B8BD;font-size:.82rem">Belum ada akun yang sesuai filter.</div>';
+    listEl.innerHTML = '<div style="padding:36px;text-align:center;color:#D8B8BD;font-size:.82rem">No accounts match the current filter.</div>';
     return;
   }
 
@@ -59,11 +59,11 @@ function renderAccountsList() {
 
   let html = `<div style="overflow-x:auto"><table class="lb-table" style="min-width:680px">
     <thead><tr>
-      <th>Nama Lengkap</th>
+      <th>Full Name</th>
       <th>Username</th>
       <th>Role</th>
-      <th>Detail (Tim / Sekolah / Club)</th>
-      <th style="text-align:right">Aksi</th>
+      <th>Details (Team / School / Club)</th>
+      <th style="text-align:right">Actions</th>
     </tr></thead><tbody>`;
 
   filtered.forEach(a => {
@@ -75,12 +75,12 @@ function renderAccountsList() {
       if (a.players?.grade) details.push(a.players.grade);
       if (a.school_name || a.players?.school_name) details.push(a.school_name || a.players.school_name);
     } else if (a.role === 'pelatih') {
-      if (a.team) details.push('Tim: ' + a.team);
+      if (a.team) details.push('Team: ' + a.team);
       if (a.ku_age && a.ku_age !== 'all') details.push(a.ku_age);
       if (a.club_name) details.push('Club: ' + a.club_name);
-      if (a.school_name) details.push('Sekolah: ' + a.school_name);
+      if (a.school_name) details.push('School: ' + a.school_name);
     } else if (a.role === 'guru') {
-      if (a.school_name) details.push('Sekolah: ' + a.school_name);
+      if (a.school_name) details.push('School: ' + a.school_name);
     }
 
     html += `<tr class="lb-row" style="cursor:default">
@@ -90,7 +90,7 @@ function renderAccountsList() {
       <td style="font-size:.75rem;color:#EAD7CE;white-space:normal;max-width:300px">${escHtml(details.join(' · ') || '—')}</td>
       <td style="text-align:right;white-space:nowrap">
         <button class="btn-ghost" style="padding:5px 10px;font-size:.7rem;margin-right:4px" onclick="openAccountModal('${a.id}')">✎ Edit / Password</button>
-        <button class="btn-del" style="padding:5px 10px;font-size:.7rem" onclick="deleteAccountItem('${a.id}')">🗑 Hapus</button>
+        <button class="btn-del" style="padding:5px 10px;font-size:.7rem" onclick="deleteAccountItem('${a.id}')">🗑 Delete</button>
       </td>
     </tr>`;
   });
@@ -145,14 +145,14 @@ function openAccountModal(accountId) {
     const acc = _accountsCache.find(a => String(a.id) === String(accountId));
     if (!acc) return;
     idEl.value = acc.id;
-    titleEl.textContent = 'Edit Akun (' + (acc.name || acc.username) + ')';
+    titleEl.textContent = 'Edit Account (' + (acc.name || acc.username) + ')';
     roleEl.value = acc.role;
     roleEl.disabled = true;
     document.getElementById('ac-nama').value = acc.name || '';
     document.getElementById('ac-username').value = acc.username || '';
     passEl.required = false;
-    passEl.placeholder = 'Kosongkan jika tidak ganti password';
-    if (passLbl) passLbl.textContent = 'Password Baru (Opsional)';
+    passEl.placeholder = 'Leave blank to keep current password';
+    if (passLbl) passLbl.textContent = 'New Password (Optional)';
     document.getElementById('ac-school').value = acc.school_name || acc.players?.school_name || '';
     document.getElementById('ac-p-nick').value = acc.players?.name || '';
     if (acc.role === 'pelatih') {
@@ -162,11 +162,11 @@ function openAccountModal(accountId) {
     }
   } else {
     idEl.value = '';
-    titleEl.textContent = 'Tambah Akun Baru';
+    titleEl.textContent = 'Add New Account';
     roleEl.disabled = false;
     roleEl.value = 'pemain';
     passEl.required = true;
-    passEl.placeholder = 'Masukkan password';
+    passEl.placeholder = 'Enter password';
     if (passLbl) passLbl.textContent = 'Password';
   }
 
@@ -218,11 +218,11 @@ function saveAccountModal(evt) {
   .then(r => r.json())
   .then(res => {
     if (!res || !res.success) {
-      showToast(res?.message || 'Gagal menyimpan akun.', 'err');
+      showToast(res?.message || 'Failed to save account.', 'err');
       return;
     }
     closeAccountModal();
-    showToast(res.message || 'Akun disimpan!');
+    showToast(res.message || 'Account saved!');
     loadAccountsCenter();
     if (typeof loadPlayers === 'function') loadPlayers();
   })
@@ -234,11 +234,11 @@ function saveAccountModal(evt) {
 function deleteAccountItem(id) {
   const acc = _accountsCache.find(a => String(a.id) === String(id));
   if (!acc) return;
-  if (!confirm(`Hapus akun "${acc.name || acc.username}" (${acc.role})?`)) return;
+  if (!confirm(`Delete account "${acc.name || acc.username}" (${acc.role})?`)) return;
 
   let deletePlayerRecord = false;
   if (acc.role === 'pemain' && acc.player_id) {
-    deletePlayerRecord = confirm('Hapus juga data Player Card & statistik pemain ini dari sistem?\n\nOK = Hapus akun + data pemain\nCancel = Hapus akun login saja');
+    deletePlayerRecord = confirm('Also delete this player\'s Player Card & stats data?\n\nOK = Delete account + player data\nCancel = Delete login account only');
   }
 
   const token = sessionStorage.getItem('mo_token') || '';
@@ -250,10 +250,10 @@ function deleteAccountItem(id) {
   .then(r => r.json())
   .then(res => {
     if (!res || !res.success) {
-      showToast(res?.message || 'Gagal menghapus akun.', 'err');
+      showToast(res?.message || 'Failed to delete account.', 'err');
       return;
     }
-    showToast(res.message || 'Akun dihapus.');
+    showToast(res.message || 'Account deleted.');
     loadAccountsCenter();
     if (deletePlayerRecord && typeof loadPlayers === 'function') loadPlayers();
   })

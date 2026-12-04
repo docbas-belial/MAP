@@ -50,13 +50,13 @@ function showAbsSaveStatus(state){
     el.style.background='rgba(245,197,24,0.15)';
     el.style.border='1px solid rgba(245,197,24,0.35)';
     el.style.color='#E8B800';
-    el.textContent='● Menyimpan...';
+    el.textContent='● Saving...';
   } else {
     el.style.display='inline-block';
     el.style.background='rgba(46,204,113,0.15)';
     el.style.border='1px solid rgba(46,204,113,0.35)';
     el.style.color='#2ECC71';
-    el.textContent='✓ Tersimpan';
+    el.textContent='✓ Saved';
     el._fadeTimer=setTimeout(function(){el.style.display='none';},3500);
   }
 }
@@ -82,7 +82,7 @@ function updateAbsSessionCount(){
   el.textContent = cnt;
 }
 
-let _absCat = 'SMA', _absGender = 'Putra', _absAge = 'all';
+let _absCat = 'none', _absGender = 'Putra', _absAge = 'all', _absSchool = 'all';
 
 function renderAbsCatBar(){
   const role=sessionStorage.getItem('mo_role')||'admin';
@@ -90,14 +90,15 @@ function renderAbsCatBar(){
   const scoped=(role==='pelatih'&&myTim);
   renderCatFilterBar({
     containerId:'abs-cat-bar',
-    cat:_absCat, gender:_absGender, age:_absAge,
-    includeAllCat:false, includeAllGender:false, showAgeForKU:true,
+    cat:_absCat, gender:_absGender, age:_absAge, school:_absSchool,
+    includePlaceholderCat:!scoped, includeAllCat:false, includeAllGender:false, showAgeForKU:true,
     scopedTeam:scoped,
-    onCatChange:'onAbsCatChange', onGenderChange:'onAbsGenderChange', onAgeChange:'onAbsAgeChange'
+    onCatChange:'onAbsCatChange', onGenderChange:'onAbsGenderChange', onAgeChange:'onAbsAgeChange', onSchoolChange:'onAbsSchoolChange'
   });
 }
 window.onAbsCatChange=function(v){
-  _absCat=v; _absAge='all';
+  _absCat=v; _absAge='all'; _absSchool='all';
+  if(v==='none'){ absTeamFilter='none'; renderAbsCatBar(); renderAbsensiTable(); return; }
   const tObj=TEAMS.find(t=>t.team===_absCat&&t.gender===_absGender);
   if(tObj) setAbsTeam(tObj.key);
   else renderAbsCatBar();
@@ -110,6 +111,11 @@ window.onAbsGenderChange=function(g){
 };
 window.onAbsAgeChange=function(a){
   _absAge=a;
+  renderAbsensiTable();
+};
+window.onAbsSchoolChange=function(s){
+  _absSchool=s||'all';
+  renderAbsCatBar();
   renderAbsensiTable();
 };
 
@@ -400,6 +406,8 @@ function syncAttFromAbsensi(){
 function getAbsFilteredPlayers(){
   return players.filter(p => {
     if(p.__absSessions) return false; // skip sentinel
+    if(!matchSchool(p, _absSchool)) return false;
+    if(_absCat === 'none' || absTeamFilter === 'none') return _absSchool !== 'all';
     if(absTeamFilter === 'all') return true;
     if(playerTeamKey(p) !== absTeamFilter) return false;
     if(_absCat === 'KU' && _absAge !== 'all' && !matchAgeGrade(p.kelas, _absAge)) return false;
@@ -416,6 +424,12 @@ function renderAbsensiTable(){
   var role = sessionStorage.getItem("mo_role") || "admin";
   var isPelatih = (role === "pelatih");
   var isReadOnly = (role !== "admin" && role !== "pelatih");
+
+  if(!isPelatih && _absCat === 'none' && _absSchool === 'all'){
+    thead.innerHTML = '';
+    tbody.innerHTML = `<tr><td colspan="100" style="padding:36px;text-align:center;color:#D8B8BD;font-size:.85rem">Please select a Category or School / Club filter above to view attendance.</td></tr>`;
+    return;
+  }
 
   if(absTeamFilter === 'all'){
     // Mode "Semua": tampilkan 3 blok tim masing-masing dengan sesinya sendiri

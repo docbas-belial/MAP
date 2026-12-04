@@ -2,6 +2,7 @@
 let _dashCat = 'all'; // all | SEKOLAH | UNIV | KU
 let _dashGender = 'all'; // all | Putra | Putri
 let _dashKu = 'all'; // all | U12..U18
+let _dashSchool = 'all';
 
 function dashMatchKu(kelas, target) {
   if (!target || target === 'all') return true;
@@ -14,6 +15,9 @@ function getDashGroup(t) {
   let grp = getGroup(t.team, t.gender);
   if (_dashCat === 'KU' && _dashKu !== 'all') {
     grp = grp.filter(p => dashMatchKu(p.kelas, _dashKu));
+  }
+  if (_dashSchool !== 'all') {
+    grp = grp.filter(p => matchSchool(p, _dashSchool));
   }
   return grp;
 }
@@ -29,6 +33,7 @@ function dashTeamMatches(t) {
 function setDashCat(val) {
   _dashCat = val || 'all';
   if (_dashCat !== 'KU') _dashKu = 'all';
+  _dashSchool = 'all';
   renderDashboard();
 }
 
@@ -39,6 +44,11 @@ function setDashGender(g) {
 
 function setDashKu(ku) {
   _dashKu = ku || 'all';
+  renderDashboard();
+}
+
+function setDashSchool(s) {
+  _dashSchool = s || 'all';
   renderDashboard();
 }
 
@@ -53,22 +63,30 @@ function renderDashCatBar() {
   bar.style.display = 'flex';
   const kuSelect = _dashCat === 'KU' ? `
     <select class="cat-age-sel" onchange="setDashKu(this.value)">
-      <option value="all" ${_dashKu==='all'?'selected':''}>Semua KU (U12 - U18)</option>
+      <option value="all" ${_dashKu==='all'?'selected':''}>All Ages (U12 - U18)</option>
       ${['U12','U13','U14','U15','U16','U17','U18'].map(u => `<option value="${u}" ${_dashKu===u?'selected':''}>${u}</option>`).join('')}
     </select>
   ` : '';
+  const schools = getSchoolList(_dashCat, _dashGender);
+  const schoolSelect = `
+    <select class="cat-age-sel" style="border-color:rgba(245,197,24,0.35);color:#FAF0E6" onchange="setDashSchool(this.value)">
+      <option value="all" ${_dashSchool==='all'?'selected':''}>🏫 All Schools / Univ / Clubs</option>
+      ${schools.map(s => `<option value="${escHtml(s)}" ${_dashSchool===s?'selected':''}>${escHtml(s)}</option>`).join('')}
+    </select>
+  `;
   bar.innerHTML = `
     <select class="cat-sel" onchange="setDashCat(this.value)">
-      <option value="all" ${_dashCat==='all'?'selected':''}>Semua Kategori</option>
-      <option value="SEKOLAH" ${_dashCat==='SEKOLAH'?'selected':''}>🏫 Sekolah (SMA & SMP)</option>
-      <option value="UNIV" ${_dashCat==='UNIV'?'selected':''}>🎓 Universitas</option>
-      <option value="KU" ${_dashCat==='KU'?'selected':''}>🏀 Club (KU 12–18)</option>
+      <option value="all" ${_dashCat==='all'?'selected':''}>All Categories</option>
+      <option value="SEKOLAH" ${_dashCat==='SEKOLAH'?'selected':''}>🏫 School (High & Junior High)</option>
+      <option value="UNIV" ${_dashCat==='UNIV'?'selected':''}>🎓 University</option>
+      <option value="KU" ${_dashCat==='KU'?'selected':''}>🏆 Club (U12–18)</option>
     </select>
+    ${schoolSelect}
     ${kuSelect}
     <div class="cat-sub-group">
-      <button class="cat-sub-btn ${_dashGender==='all'?'active':''}" onclick="setDashGender('all')">Semua</button>
-      <button class="cat-sub-btn ${_dashGender==='Putra'?'active':''}" onclick="setDashGender('Putra')">Putra</button>
-      <button class="cat-sub-btn ${_dashGender==='Putri'?'active':''}" onclick="setDashGender('Putri')">Putri</button>
+      <button class="cat-sub-btn ${_dashGender==='all'?'active':''}" onclick="setDashGender('all')">All</button>
+      <button class="cat-sub-btn ${_dashGender==='Putra'?'active':''}" onclick="setDashGender('Putra')">Boys</button>
+      <button class="cat-sub-btn ${_dashGender==='Putri'?'active':''}" onclick="setDashGender('Putri')">Girls</button>
     </div>
   `;
 }
@@ -208,7 +226,7 @@ function drawLineChart(){
 
 // ════════════ RANKINGS ════════════
 let curRankTab='sma-m';
-let _rankCat='SMA', _rankGender='Putra', _rankAge='all';
+let _rankCat='none', _rankGender='Putra', _rankAge='all', _rankSchool='all';
 
 function renderRankCatBar(){
   const role=sessionStorage.getItem('mo_role')||'admin';
@@ -216,14 +234,14 @@ function renderRankCatBar(){
   const scoped=(role==='pelatih'&&myTim);
   renderCatFilterBar({
     containerId:'rank-cat-bar',
-    cat:_rankCat, gender:_rankGender, age:_rankAge,
-    includeAllCat:false, includeAllGender:false, showAgeForKU:true,
+    cat:_rankCat, gender:_rankGender, age:_rankAge, school:_rankSchool,
+    includePlaceholderCat:!scoped, includeAllCat:false, includeAllGender:false, showAgeForKU:true,
     scopedTeam:scoped,
-    onCatChange:'onRankCatChange', onGenderChange:'onRankGenderChange', onAgeChange:'onRankAgeChange'
+    onCatChange:'onRankCatChange', onGenderChange:'onRankGenderChange', onAgeChange:'onRankAgeChange', onSchoolChange:'onRankSchoolChange'
   });
 }
 window.onRankCatChange=function(v){
-  _rankCat=v; _rankAge='all';
+  _rankCat=v; _rankAge='all'; _rankSchool='all';
   const tObj=TEAMS.find(t=>t.team===_rankCat&&t.gender===_rankGender);
   if(tObj) curRankTab=tObj.tab;
   renderRankCatBar(); renderRankTable(curRankTab);
@@ -237,6 +255,10 @@ window.onRankGenderChange=function(g){
 window.onRankAgeChange=function(a){
   _rankAge=a;
   renderRankTable(curRankTab);
+};
+window.onRankSchoolChange=function(s){
+  _rankSchool=s||'all';
+  renderRankCatBar(); renderRankTable(curRankTab);
 };
 
 function switchRankTab(tab){
@@ -256,14 +278,21 @@ function renderRankings(){
   renderRankTable(curRankTab);
 }
 function renderRankTable(tab){
+  const wrap=document.getElementById('rank-table-wrap');
+  const role=sessionStorage.getItem('mo_role')||'admin';
+  if(role!=='pelatih' && _rankCat==='none' && _rankSchool==='all'){
+    wrap.innerHTML=`<div class="kard" style="padding:40px;text-align:center;color:#D8B8BD;font-size:.85rem">Please select a Category or School / Club filter above to view player rankings.</div>`;
+    return;
+  }
   const tObj=TEAMS.find(t=>t.tab===tab)||TEAMS[0];
   const team=tObj.team, gRaw=tObj.gender;
-  let group=getGroup(team,gRaw);
-  if(team==='KU'&&_rankAge!=='all'){group=group.filter(p=>matchAgeGrade(p.kelas,_rankAge));}
+  let group = (_rankCat==='none')
+    ? players.filter(p=>!p.__absSessions && matchSchool(p,_rankSchool))
+    : getGroup(team,gRaw).filter(p=>matchSchool(p,_rankSchool));
+  if(_rankCat!=='none' && team==='KU' && _rankAge!=='all'){group=group.filter(p=>matchAgeGrade(p.kelas,_rankAge));}
   group=group.map(p=>({p,s:totals(p)})).sort((a,b)=>b.s.total-a.s.total);
-  const wrap=document.getElementById('rank-table-wrap');
   if(!group.length){
-    wrap.innerHTML=`<div class="kard" style="padding:40px;text-align:center;color:#D8B8BD;font-size:.85rem">No players found for ${team} ${gRaw}.<br><br><button class="btn-add" onclick="openModal()">+ Add Player</button></div>`;
+    wrap.innerHTML=`<div class="kard" style="padding:40px;text-align:center;color:#D8B8BD;font-size:.85rem">No players found for this filter.</div>`;
     return;
   }
   wrap.innerHTML=`<div class="kard" style="overflow:hidden"><div class="lb-wrap">
