@@ -137,9 +137,9 @@
     <span class="nb-label">Tracking</span>
   </button>
   <div class="nb-div"></div>
-  <button class="nb" onclick="openModal()">
-    <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-    <span class="nb-label">Add Player</span>
+  <button class="nb" data-view="accounts" onclick="switchView('accounts')">
+    <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span class="nb-label">Account Center</span>
   </button>
 </nav>
 
@@ -517,6 +517,103 @@
     </div>
   </div>
 </div>
+
+<!-- ════════════════════════ ACCOUNT CENTER (ADMIN) -->
+<div id="view-accounts" class="view">
+  <div class="accent-line"></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+    <div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:4px;background:linear-gradient(135deg,#FAF0E6 30%,#F5C518);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1">ACCOUNT CENTER</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:.7rem;letter-spacing:2.5px;color:#EAD7CE;text-transform:uppercase;margin-top:2px">Kelola akun Player, Coach, &amp; Teacher · <span id="ac-total-count" style="color:#F5C518">0 akun</span></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn-add" onclick="openAccountModal()">+ Tambah Akun</button>
+      <button class="btn-ghost" onclick="openModal()">+ Quick Player Data</button>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+    <div class="tab-bar" id="ac-role-tabs" style="margin-bottom:0;flex:1;min-width:260px">
+      <button class="tab-btn active" onclick="setAccountRoleFilter('all',this)">Semua</button>
+      <button class="tab-btn" onclick="setAccountRoleFilter('pemain',this)">Player</button>
+      <button class="tab-btn" onclick="setAccountRoleFilter('pelatih',this)">Coach</button>
+      <button class="tab-btn" onclick="setAccountRoleFilter('guru',this)">Teacher</button>
+    </div>
+    <input class="search-box" type="text" id="ac-search" placeholder="Cari nama, username, sekolah…" oninput="renderAccountsList()" style="max-width:280px"/>
+  </div>
+  <div class="kard" style="padding:12px" id="accounts-list"></div>
+</div>
+
+<!-- Account Center Modal -->
+<div id="ac-modal-bg" style="position:fixed;inset:0;background:rgba(12,3,6,.92);z-index:210;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto" class="ac-modal-overlay">
+  <div style="background:#38101A;border:1px solid rgba(245,197,24,0.3);border-radius:16px;padding:22px;width:100%;max-width:440px;margin:auto">
+    <div class="modal-ttl" id="ac-modal-title">Tambah Akun Baru</div>
+    <form id="ac-form" onsubmit="return saveAccountModal(event)">
+      <input type="hidden" id="ac-id" value=""/>
+      <label class="fl">Role</label>
+      <select class="fi" id="ac-role" onchange="toggleAcModalRoleFields()">
+        <option value="pemain">Player</option>
+        <option value="pelatih">Coach</option>
+        <option value="guru">Teacher</option>
+      </select>
+      <label class="fl">Nama Lengkap</label>
+      <input class="fi" id="ac-nama" type="text" placeholder="Nama lengkap" required/>
+      <label class="fl">Username</label>
+      <input class="fi" id="ac-username" type="text" placeholder="Username login" required/>
+      <label class="fl" id="ac-pass-lbl">Password</label>
+      <input class="fi" id="ac-password" type="password" placeholder="Masukkan password"/>
+
+      <div id="ac-fields-pemain">
+        <label class="fl">Player Name (Nickname / Card Name)</label>
+        <input class="fi" id="ac-p-nick" type="text" placeholder="e.g. Adesta"/>
+        <div id="ac-pemain-create-only">
+          <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px">
+            <div><label class="fl">Kategori</label><select class="fi" id="ac-p-kat" onchange="updateAcPlayerGradeOptions()"><option value="SMA">Senior High School</option><option value="SMP">Junior High School</option><option value="UNIV">University</option><option value="KU">Kelompok Umur</option></select></div>
+            <div><label class="fl">Putra / Putri</label><select class="fi" id="ac-p-gender"><option value="Putra">Putra</option><option value="Putri">Putri</option></select></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div><label class="fl">Kelas / KU / Sem</label><select class="fi" id="ac-p-kelas"><option value="XII">XII</option><option value="XI">XI</option><option value="X" selected>X</option></select></div>
+            <div><label class="fl">Tanggal Lahir</label><input class="fi" id="ac-p-dob" type="date"/></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div><label class="fl">Tinggi (cm)</label><input class="fi" id="ac-p-tinggi" type="number" placeholder="175"/></div>
+            <div><label class="fl">Berat (kg)</label><input class="fi" id="ac-p-berat" type="number" placeholder="68"/></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="ac-fields-pelatih" style="display:none">
+        <label class="fl">Coached Team</label>
+        <select class="fi" id="ac-coach-tim" onchange="updateAcCoachKuVisibility()">
+          <option value="SMA-Putra">Senior Boys</option><option value="SMA-Putri">Senior Girls</option>
+          <option value="SMP">Junior Boys</option><option value="SMP-Putri">Junior Girls</option>
+          <option value="UNIV-Putra">Univ Putra</option><option value="UNIV-Putri">Univ Putri</option>
+          <option value="KU-Putra">KU Putra</option><option value="KU-Putri">KU Putri</option>
+        </select>
+        <div id="ac-coach-ku-wrap" style="display:none">
+          <label class="fl">Kelompok Umur (KU12 - KU18)</label>
+          <select class="fi" id="ac-coach-ku">
+            <option value="all">Semua KU (U12 - U18)</option>
+            <option value="U12">U12</option><option value="U13">U13</option><option value="U14">U14</option>
+            <option value="U15">U15</option><option value="U16">U16</option><option value="U17">U17</option><option value="U18">U18</option>
+          </select>
+        </div>
+        <label class="fl">Asal Club</label>
+        <input class="fi" id="ac-coach-club" type="text" placeholder="e.g. Olifant Basketball Club"/>
+      </div>
+
+      <div id="ac-school-wrap">
+        <label class="fl">Asal Sekolah / Universitas</label>
+        <input class="fi" id="ac-school" type="text" placeholder="e.g. SMA Olifant"/>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <button type="submit" class="btn-save" style="flex:1">Simpan Akun</button>
+        <button type="button" class="btn-ghost" onclick="closeAccountModal()">Batal</button>
+      </div>
+    </form>
+  </div>
+</div>
+<style>#ac-modal-bg.open{display:flex!important}</style>
 
 <!-- Modal -->
 <div id="modal-bg">

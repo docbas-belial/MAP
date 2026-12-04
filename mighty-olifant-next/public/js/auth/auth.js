@@ -29,7 +29,7 @@
   function applyRolePermissions(){
     var role = sessionStorage.getItem("mo_role") || "admin";
     var VIEWS_PER_ROLE = {
-      admin:   ["dashboard","rankings","roster","cards","absensi","assessment"],
+      admin:   ["dashboard","rankings","roster","cards","absensi","assessment","accounts"],
       pelatih: ["dashboard","rankings","roster","absensi"],
       guru:    ["dashboard","rankings","roster","absensi"],
       pemain:  ["cards"]

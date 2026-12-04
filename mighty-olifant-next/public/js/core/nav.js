@@ -1,5 +1,5 @@
 // ════════════ NAV ════════════
-const TITLES={dashboard:'📊 Dashboard',rankings:'🏆 Player Rankings',input:'✏️ Input Data',roster:'⭐ Roster 12',cards:'🃏 Player Cards',absensi:'✅ Training Attendance',assessment:'📋 Assessment'};
+const TITLES={dashboard:'📊 Dashboard',rankings:'🏆 Player Rankings',input:'✏️ Input Data',roster:'⭐ Roster 12',cards:'🃏 Player Cards',absensi:'✅ Training Attendance',assessment:'📋 Assessment',accounts:'👥 Account Center'};
 function toggleAbsAdd(){
   var panel = document.querySelector('.abs-add-session');
   if(!panel) return;
@@ -25,5 +25,6 @@ function switchView(name){
   if(name==='cards')renderCards();
   if(name==='absensi'){loadAbsSessions();renderAbsensiTable();initAbsYearLabel();}
   if(name==='assessment')renderAssessmentView();
+  if(name==='accounts' && typeof loadAccountsCenter==='function')loadAccountsCenter();
 }
 
