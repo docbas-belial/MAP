@@ -8,10 +8,11 @@
   background:radial-gradient(circle at 20% 15%, rgba(45,60,142,0.35), transparent 45%),
              radial-gradient(circle at 85% 85%, rgba(224,96,48,0.18), transparent 50%),
              #0E1A3A;
-  display:flex;align-items:center;justify-content:center;padding:20px;
+  display:flex;align-items:flex-start;justify-content:center;padding:20px;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
 }
 #login-gate.hidden{display:none}
-.lg-wrap{width:100%;max-width:380px}
+.lg-wrap{width:100%;max-width:380px;margin:auto}
 .lg-brand{text-align:center;margin-bottom:26px}
 .lg-badge{width:150px;height:150px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center}
 .lg-badge svg{width:32px;height:32px;stroke:#F5C518;fill:none;stroke-width:1.8}

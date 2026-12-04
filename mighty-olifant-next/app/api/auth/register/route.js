@@ -10,6 +10,9 @@ export async function POST(request) {
     const role = (data.role || '').trim().toLowerCase();
     const tim = (data.tim || '').trim();
     const pemain = (data.pemain || '').trim();
+    const asalClub = (data.asalClub || '').trim();
+    const asalSekolah = (data.asalSekolah || '').trim();
+    const kuAge = (data.kuAge || '').trim();
 
     if (!username || !password || !nama) {
       return NextResponse.json({ success: false, message: 'Username, Nama, dan Password wajib diisi.' }, { status: 400 });
@@ -22,6 +25,12 @@ export async function POST(request) {
 
     if (role === 'pelatih' && !tim) {
       return NextResponse.json({ success: false, message: 'Pelatih wajib memilih Tim yang dilatih.' }, { status: 400 });
+    }
+    if (role === 'pelatih' && !asalClub && !asalSekolah) {
+      return NextResponse.json({ success: false, message: 'Coach wajib mengisi Asal Club atau Asal Sekolah.' }, { status: 400 });
+    }
+    if (role === 'guru' && !asalSekolah) {
+      return NextResponse.json({ success: false, message: 'Teacher wajib mengisi Asal Sekolah.' }, { status: 400 });
     }
 
     if (role === 'pemain' && !pemain) {
@@ -110,7 +119,10 @@ export async function POST(request) {
       name: nama,
       role,
       team: tim,
-      player_id: playerId
+      player_id: playerId,
+      school_name: asalSekolah || null,
+      club_name: asalClub || null,
+      ku_age: kuAge || null
     });
 
     if (insertErr) {

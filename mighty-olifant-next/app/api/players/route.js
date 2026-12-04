@@ -134,6 +134,7 @@ export async function GET(request) {
         gender: p.gender,
         team: p.team,
         kelas: p.grade,
+        school_name: p.school_name || '',
         status: p.status,
         inRoster: inRoster,
         months: pMonths.length > 0 ? pMonths : [{
@@ -145,8 +146,34 @@ export async function GET(request) {
     });
 
     // Filter by role
-    if (session.role === 'pelatih' && session.team) {
-      playerList = playerList.filter(p => timCocok(p, session.team));
+    const matchOrg = (playerSchool, targetOrg) => {
+      const ps = (playerSchool || '').toLowerCase().trim();
+      const tg = (targetOrg || '').toLowerCase().trim();
+      if (!ps || !tg) return false;
+      return ps === tg || ps.includes(tg) || tg.includes(ps);
+    };
+
+    if (session.role === 'pelatih') {
+      if (session.team) {
+        playerList = playerList.filter(p => timCocok(p, session.team));
+      }
+      if (session.kuAge && session.kuAge !== 'all') {
+        const targetKu = session.kuAge.toUpperCase().replace(/^KU-?/, 'U');
+        playerList = playerList.filter(p => {
+          const pk = String(p.kelas || '').toUpperCase().trim().replace(/^KU-?/, 'U');
+          return pk === targetKu || pk === targetKu.replace(/^U/, '');
+        });
+      }
+      if (session.schoolName || session.clubName) {
+        playerList = playerList.filter(p =>
+          (session.schoolName && matchOrg(p.school_name, session.schoolName)) ||
+          (session.clubName && matchOrg(p.school_name, session.clubName))
+        );
+      }
+    } else if (session.role === 'guru') {
+      if (session.schoolName) {
+        playerList = playerList.filter(p => matchOrg(p.school_name, session.schoolName));
+      }
     } else if (session.role === 'pemain') {
       if (session.playerId) {
         playerList = playerList.filter(p => p.id === session.playerId);

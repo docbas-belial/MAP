@@ -209,7 +209,28 @@
     if(role === "pelatih"){
       field.style.display = "block";
       label.textContent = "Coached Team";
-      input.outerHTML = '<select id="rg-tim" class="lg-input"><option value="SMA-Putra">Senior Boys</option><option value="SMA-Putri">Senior Girls</option><option value="SMP">Junior Boys</option><option value="SMP-Putri">Junior Girls</option><option value="UNIV-Putra">Univ Putra</option><option value="UNIV-Putri">Univ Putri</option><option value="KU-Putra">KU Putra</option><option value="KU-Putri">KU Putri</option></select>';
+      input.outerHTML = '<select id="rg-tim" class="lg-input" onchange="window.updateCoachKuOptions && window.updateCoachKuOptions()"><option value="SMA-Putra">Senior Boys</option><option value="SMA-Putri">Senior Girls</option><option value="SMP">Junior Boys</option><option value="SMP-Putri">Junior Girls</option><option value="UNIV-Putra">Univ Putra</option><option value="UNIV-Putri">Univ Putri</option><option value="KU-Putra">KU Putra</option><option value="KU-Putri">KU Putri</option></select>';
+      var coachDiv = document.createElement("div");
+      coachDiv.id = "rg-pemain-extra";
+      coachDiv.style.cssText = "display:flex;flex-direction:column;gap:10px;margin-top:12px";
+      coachDiv.innerHTML =
+        '<div><label class="lg-label">Asal Club</label><input type="text" id="rg-coach-club" class="lg-input" style="padding-left:12px" placeholder="e.g. Olifant Basketball Club"/></div>' +
+        '<div><label class="lg-label">Asal Sekolah</label><input type="text" id="rg-coach-sekolah" class="lg-input" style="padding-left:12px" placeholder="e.g. SMA Olifant"/></div>' +
+        '<div id="rg-coach-ku-wrap" style="display:none"><label class="lg-label">Kelompok Umur (KU12 - KU18)</label><select id="rg-coach-ku" class="lg-input">' +
+          '<option value="all">Semua KU (U12 - U18)</option>' +
+          ['U12','U13','U14','U15','U16','U17','U18'].map(function(u){return '<option value="'+u+'">'+u+'</option>';}).join('') +
+        '</select></div>';
+      field.appendChild(coachDiv);
+      window.updateCoachKuOptions();
+    } else if(role === "guru"){
+      field.style.display = "block";
+      label.textContent = "Asal Sekolah";
+      if(input.tagName === "SELECT"){
+        input.outerHTML = '<input type="text" id="rg-tim" class="lg-input" placeholder="e.g. SMA Olifant"/>';
+      } else {
+        input.value = "";
+        input.placeholder = "e.g. SMA Olifant";
+      }
     } else if(role === "pemain"){
       field.style.display = "block";
       label.textContent = "Player Name (Nickname / Card Name)";
@@ -239,6 +260,13 @@
     } else {
       field.style.display = "none";
     }
+  };
+
+  window.updateCoachKuOptions = function(){
+    var tim = (document.getElementById("rg-tim") || {}).value || "";
+    var wrap = document.getElementById("rg-coach-ku-wrap");
+    if(!wrap) return;
+    wrap.style.display = tim.indexOf("KU-") === 0 ? "block" : "none";
   };
 
   window.updateRegGradeOptions = function(){
@@ -278,7 +306,25 @@
     }
 
     var payload = { nama: nama, username: username, password: password, role: role, tim: "", pemain: "" };
-    if(role === "pelatih") payload.tim = timVal;
+    if(role === "pelatih") {
+      payload.tim = timVal;
+      payload.asalClub = ((document.getElementById("rg-coach-club") || {}).value || "").trim();
+      payload.asalSekolah = ((document.getElementById("rg-coach-sekolah") || {}).value || "").trim();
+      if(timVal.indexOf("KU-") === 0){
+        payload.kuAge = (document.getElementById("rg-coach-ku") || {}).value || "all";
+      }
+      if(!payload.asalClub && !payload.asalSekolah){
+        showGateError("Asal Club atau Asal Sekolah wajib diisi untuk Coach.");
+        return false;
+      }
+    }
+    if(role === "guru") {
+      payload.asalSekolah = timVal;
+      if(!payload.asalSekolah){
+        showGateError("Asal Sekolah wajib diisi untuk Teacher.");
+        return false;
+      }
+    }
     if(role === "pemain") {
       payload.pemain = timVal;
       var kat = (document.getElementById("rg-pemain-kat") || {}).value || "SMA";

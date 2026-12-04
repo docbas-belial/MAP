@@ -39,7 +39,10 @@ export async function POST(request) {
       role: user.role,
       team: user.team,
       playerId: user.player_id,
-      playerName: user.players?.name || ''
+      playerName: user.players?.name || '',
+      schoolName: user.school_name || '',
+      clubName: user.club_name || '',
+      kuAge: user.ku_age || ''
     });
 
     return NextResponse.json({
@@ -48,7 +51,10 @@ export async function POST(request) {
       name: user.name,
       role: user.role,
       tim: user.team,
-      pemain: user.players?.name || ''
+      pemain: user.players?.name || '',
+      schoolName: user.school_name || '',
+      clubName: user.club_name || '',
+      kuAge: user.ku_age || ''
     });
   } catch (err) {
     console.error('Login error:', err);
