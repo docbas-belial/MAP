@@ -13,28 +13,58 @@ function perfLabel(v,type){
   return['—','tag-x'];
 }
 
-// Kelas options per team context
+// Kelas / Semester / Umur options per team context
 const KELAS_SMA = ['XII','XI','X'];
 const KELAS_SMP = ['IX','VIII','VII'];
 const KELAS_ALL = ['XII','XI','X','IX','VIII','VII'];
+let _cardCat = 'all', _cardGender = 'all';
+
+function renderCardsCatBar(){
+  const role=sessionStorage.getItem('mo_role')||'admin';
+  const myTim=sessionStorage.getItem('mo_tim')||'';
+  const scoped=(role==='pelatih'&&myTim);
+  renderCatFilterBar({
+    containerId:'cards-cat-bar',
+    cat:_cardCat, gender:_cardGender, age:'all',
+    includeAllCat:true, includeAllGender:true, showAgeForKU:false,
+    scopedTeam:scoped,
+    onCatChange:'onCardCatChange', onGenderChange:'onCardGenderChange', onAgeChange:'onCardAgeChange'
+  });
+}
+window.onCardCatChange=function(v){
+  _cardCat=v; _cardGender='all'; kelasFilter='all';
+  renderCardsCatBar(); renderCards();
+};
+window.onCardGenderChange=function(g){
+  _cardGender=g; kelasFilter='all';
+  renderCardsCatBar(); renderCards();
+};
+window.onCardAgeChange=function(){};
 
 function renderKelasButtons(){
   const row = document.getElementById('kelas-filter-row');
   if(!row) return;
-  let grades;
-  if(teamFilter==='SMA-Putra'||teamFilter==='SMA-Putri') grades = KELAS_SMA;
-  else if(teamFilter==='SMP'||teamFilter==='SMP-Putri') grades = KELAS_SMP;
-  else if(teamFilter==='all') grades = [...new Set([...KELAS_ALL, ...players.filter(p=>!p.__absSessions&&p.kelas).map(p=>p.kelas.trim())])];
+  let grades, rowLabel = 'Grade:';
+  if(_cardCat==='SMA'){ grades = KELAS_SMA; rowLabel = 'Grade:'; }
+  else if(_cardCat==='SMP'){ grades = KELAS_SMP; rowLabel = 'Grade:'; }
+  else if(_cardCat==='UNIV'){
+    rowLabel = 'Semester:';
+    const existing = players.filter(p=>!p.__absSessions&&p.team==='UNIV'&&p.kelas).map(p=>p.kelas.trim());
+    grades = [...new Set([...SEMESTERS, ...existing])];
+  }
+  else if(_cardCat==='KU'){
+    rowLabel = 'Umur:';
+    grades = KU_AGES;
+  }
   else {
-    const tObj = TEAMS.find(t=>t.key===teamFilter);
-    const matching = tObj ? players.filter(p=>!p.__absSessions&&p.team===tObj.team&&p.gender===tObj.gender&&p.kelas).map(p=>p.kelas.trim()) : [];
-    grades = [...new Set(matching)];
+    rowLabel = 'Grade:';
+    grades = [...new Set([...KELAS_ALL, ...players.filter(p=>!p.__absSessions&&p.kelas).map(p=>p.kelas.trim())])];
   }
 
   // If current kelasFilter not valid for this team, reset to 'all'
   if(kelasFilter!=='all' && !grades.includes(kelasFilter)) kelasFilter='all';
 
-  let html = '<span class="grade-label" style="min-width:32px">Grade:</span>';
+  let html = `<span class="grade-label" style="min-width:48px">${rowLabel}</span>`;
   html += `<button class="filter-btn ${kelasFilter==='all'?'active':''}" onclick="setKelasFilter('all',this)">All</button>`;
   grades.forEach(g => {
     html += `<button class="filter-btn ${kelasFilter===g?'active':''}" onclick="setKelasFilter('${escHtml(g)}',this)">${escHtml(g)}</button>`;
@@ -44,9 +74,13 @@ function renderKelasButtons(){
 
 function setTeamFilter(t,btn){
   teamFilter=t;
+  if(t==='all'){ _cardCat='all'; _cardGender='all'; }
+  else {
+    const tObj=TEAMS.find(x=>x.key===t);
+    if(tObj){ _cardCat=tObj.team; _cardGender=tObj.gender; }
+  }
   kelasFilter='all'; // reset kelas when switching team
-  document.querySelectorAll('.filter-btn-team').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
+  renderCardsCatBar();
   renderKelasButtons();
   renderCards();
 }
@@ -58,6 +92,7 @@ function setKelasFilter(g,btn){
 }
 
 function renderCards(){
+  renderCardsCatBar();
   renderKelasButtons();
   const grid=document.getElementById('playerGrid');
   if(!grid)return;
@@ -68,13 +103,15 @@ function renderCards(){
   let shown=0;
   const filtered=players.filter(p=>{
     if(p.__absSessions) return false; // skip sentinel
-    if(teamFilter!=='all'){
-      const tObj=TEAMS.find(t=>t.key===teamFilter);
-      if(tObj && !(p.team===tObj.team&&p.gender===tObj.gender)) return false;
+    if(_cardCat!=='all'){
+      if(p.team!==_cardCat) return false;
+      if(_cardGender!=='all' && p.gender!==_cardGender) return false;
     }
     if(kelasFilter!=='all'){
       const pk=(p.kelas||'').trim();
-      if(pk!==kelasFilter && gradeLabel(pk)!==kelasFilter) return false;
+      if(_cardCat==='KU' || KU_AGES.includes(kelasFilter)){
+        if(!matchAgeGrade(pk, kelasFilter)) return false;
+      } else if(pk!==kelasFilter && gradeLabel(pk)!==kelasFilter) return false;
     }
     if(ql&&!p.nama.toLowerCase().includes(ql))return false;
     return true;

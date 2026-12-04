@@ -126,24 +126,59 @@ function drawLineChart(){
 
 // ════════════ RANKINGS ════════════
 let curRankTab='sma-m';
+let _rankCat='SMA', _rankGender='Putra', _rankAge='all';
+
+function renderRankCatBar(){
+  const role=sessionStorage.getItem('mo_role')||'admin';
+  const myTim=sessionStorage.getItem('mo_tim')||'';
+  const scoped=(role==='pelatih'&&myTim);
+  renderCatFilterBar({
+    containerId:'rank-cat-bar',
+    cat:_rankCat, gender:_rankGender, age:_rankAge,
+    includeAllCat:false, includeAllGender:false, showAgeForKU:true,
+    scopedTeam:scoped,
+    onCatChange:'onRankCatChange', onGenderChange:'onRankGenderChange', onAgeChange:'onRankAgeChange'
+  });
+}
+window.onRankCatChange=function(v){
+  _rankCat=v; _rankAge='all';
+  const tObj=TEAMS.find(t=>t.team===_rankCat&&t.gender===_rankGender);
+  if(tObj) curRankTab=tObj.tab;
+  renderRankCatBar(); renderRankTable(curRankTab);
+};
+window.onRankGenderChange=function(g){
+  _rankGender=g;
+  const tObj=TEAMS.find(t=>t.team===_rankCat&&t.gender===_rankGender);
+  if(tObj) curRankTab=tObj.tab;
+  renderRankCatBar(); renderRankTable(curRankTab);
+};
+window.onRankAgeChange=function(a){
+  _rankAge=a;
+  renderRankTable(curRankTab);
+};
+
 function switchRankTab(tab){
   curRankTab=tab;
-  document.querySelectorAll('[data-rtab]').forEach(b=>b.classList.toggle('active',b.dataset.rtab===tab));
+  const tObj=TEAMS.find(t=>t.tab===tab);
+  if(tObj){_rankCat=tObj.team;_rankGender=tObj.gender;}
+  renderRankCatBar();
   renderRankTable(tab);
 }
 function renderRankings(){
   if(sessionStorage.getItem('mo_role')==='pelatih'){
     var __tm=sessionStorage.getItem('mo_tim')||'';
     var __tObj=TEAMS.find(function(t){return t.key===__tm||(__tm==='SMP-Putra'&&t.key==='SMP');});
-    if(__tObj) curRankTab=__tObj.tab;
-    document.querySelectorAll('[data-rtab]').forEach(function(b){b.classList.toggle('active',b.dataset.rtab===curRankTab);});
+    if(__tObj){ curRankTab=__tObj.tab; _rankCat=__tObj.team; _rankGender=__tObj.gender; }
   }
+  renderRankCatBar();
   renderRankTable(curRankTab);
 }
 function renderRankTable(tab){
   const tObj=TEAMS.find(t=>t.tab===tab)||TEAMS[0];
   const team=tObj.team, gRaw=tObj.gender;
-  const group=getGroup(team,gRaw).map(p=>({p,s:totals(p)})).sort((a,b)=>b.s.total-a.s.total);
+  let group=getGroup(team,gRaw);
+  if(team==='KU'&&_rankAge!=='all'){group=group.filter(p=>matchAgeGrade(p.kelas,_rankAge));}
+  group=group.map(p=>({p,s:totals(p)})).sort((a,b)=>b.s.total-a.s.total);
   const wrap=document.getElementById('rank-table-wrap');
   if(!group.length){
     wrap.innerHTML=`<div class="kard" style="padding:40px;text-align:center;color:#7A9BC8;font-size:.85rem">No players found for ${team} ${gRaw}.<br><br><button class="btn-add" onclick="openModal()">+ Add Player</button></div>`;

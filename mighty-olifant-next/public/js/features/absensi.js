@@ -82,10 +82,43 @@ function updateAbsSessionCount(){
   el.textContent = cnt;
 }
 
+let _absCat = 'SMA', _absGender = 'Putra', _absAge = 'all';
+
+function renderAbsCatBar(){
+  const role=sessionStorage.getItem('mo_role')||'admin';
+  const myTim=sessionStorage.getItem('mo_tim')||'';
+  const scoped=(role==='pelatih'&&myTim);
+  renderCatFilterBar({
+    containerId:'abs-cat-bar',
+    cat:_absCat, gender:_absGender, age:_absAge,
+    includeAllCat:false, includeAllGender:false, showAgeForKU:true,
+    scopedTeam:scoped,
+    onCatChange:'onAbsCatChange', onGenderChange:'onAbsGenderChange', onAgeChange:'onAbsAgeChange'
+  });
+}
+window.onAbsCatChange=function(v){
+  _absCat=v; _absAge='all';
+  const tObj=TEAMS.find(t=>t.team===_absCat&&t.gender===_absGender);
+  if(tObj) setAbsTeam(tObj.key);
+  else renderAbsCatBar();
+};
+window.onAbsGenderChange=function(g){
+  _absGender=g;
+  const tObj=TEAMS.find(t=>t.team===_absCat&&t.gender===_absGender);
+  if(tObj) setAbsTeam(tObj.key);
+  else renderAbsCatBar();
+};
+window.onAbsAgeChange=function(a){
+  _absAge=a;
+  renderAbsensiTable();
+};
+
 function setAbsTeam(team, btn){
   absTeamFilter = team;
   _absPickTeam  = team; // form tambah sesi ikut tab aktif
-  document.querySelectorAll('[data-absteam]').forEach(b=>b.classList.toggle('active', b.dataset.absteam===team));
+  const tObj = TEAMS.find(t=>t.key===team);
+  if(tObj){ _absCat=tObj.team; _absGender=tObj.gender; }
+  renderAbsCatBar();
   // Update label di form
   const lbl = document.getElementById('abs-active-team-label');
   if(lbl) lbl.textContent = TEAM_LABEL[team]||'';
@@ -368,11 +401,14 @@ function getAbsFilteredPlayers(){
   return players.filter(p => {
     if(p.__absSessions) return false; // skip sentinel
     if(absTeamFilter === 'all') return true;
-    return playerTeamKey(p) === absTeamFilter;
+    if(playerTeamKey(p) !== absTeamFilter) return false;
+    if(_absCat === 'KU' && _absAge !== 'all' && !matchAgeGrade(p.kelas, _absAge)) return false;
+    return true;
   });
 }
 
 function renderAbsensiTable(){
+  renderAbsCatBar();
   ensureAttendance();
   const thead = document.getElementById('abs-thead');
   const tbody = document.getElementById('abs-tbody');

@@ -1,7 +1,38 @@
 // ════════════ ASSESSMENT VIEW ════════════
 var _asmTeam='SMA-Putra',_asmYear=new Date().getFullYear(),_asmMonth=null;
+var _asmCat='SMA',_asmGender='Putra',_asmAge='all';
+
+function renderAsmCatBar(){
+  var role=sessionStorage.getItem('mo_role')||'admin';
+  var myTim=sessionStorage.getItem('mo_tim')||'';
+  var scoped=(role==='pelatih'&&myTim);
+  renderCatFilterBar({
+    containerId:'asmt-cat-bar',
+    cat:_asmCat, gender:_asmGender, age:_asmAge,
+    includeAllCat:false, includeAllGender:false, showAgeForKU:true,
+    scopedTeam:scoped,
+    onCatChange:'onAsmCatChange', onGenderChange:'onAsmGenderChange', onAgeChange:'onAsmAgeChange'
+  });
+}
+window.onAsmCatChange=function(v){
+  _asmCat=v; _asmAge='all';
+  var tObj=TEAMS.find(function(t){return t.team===_asmCat&&t.gender===_asmGender;});
+  if(tObj) setAsmTeam(tObj.key);
+  else renderAsmCatBar();
+};
+window.onAsmGenderChange=function(g){
+  _asmGender=g;
+  var tObj=TEAMS.find(function(t){return t.team===_asmCat&&t.gender===_asmGender;});
+  if(tObj) setAsmTeam(tObj.key);
+  else renderAsmCatBar();
+};
+window.onAsmAgeChange=function(a){
+  _asmAge=a;
+  renderAsmTable();
+};
 
 function renderAssessmentView(){
+  renderAsmCatBar();
   document.getElementById('asmt-year-label').textContent=_asmYear;
   // Re-activate saved month chip if any
   document.querySelectorAll('.asmt-month-chip').forEach(function(b){
@@ -30,8 +61,9 @@ function renderAssessmentView(){
 
 function setAsmTeam(team,btn){
   _asmTeam=team;
-  document.querySelectorAll('[data-ateam]').forEach(function(b){b.classList.remove('active')});
-  if(btn) btn.classList.add('active');
+  var tObj=TEAMS.find(function(t){return t.key===team;});
+  if(tObj){_asmCat=tObj.team;_asmGender=tObj.gender;}
+  renderAsmCatBar();
   // Reset bulan saat ganti kategori — user harus pilih bulan secara eksplisit per kategori
   _asmMonth=null;
   document.querySelectorAll('.asmt-month-chip').forEach(function(b){b.classList.remove('active')});
@@ -59,6 +91,7 @@ function _asmTeamPlayers(){
     if(p.__absSessions) return false;
     if(p.team!==tim) return false;
     if(gen && p.gender!==gen) return false;
+    if(tim==='KU' && _asmAge!=='all' && !matchAgeGrade(p.kelas,_asmAge)) return false;
     return true;
   }).sort(function(a,b){return a.nama.localeCompare(b.nama)});
 }

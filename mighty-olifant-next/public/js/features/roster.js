@@ -2,9 +2,24 @@
 
 // Helper: kuota roster per tim (max 12 per tim)
 const ROSTER_GROUPS=TEAMS.map(t=>({
-  key:t.tab, label:`${t.icon} ${t.label}`, color:t.color,
+  key:t.tab, team:t.team, gender:t.gender, label:`${t.icon} ${t.label}`, color:t.color,
   filter:p=>!p.__absSessions&&p.team===t.team&&p.gender===t.gender
 }));
+let _rosterCat='SMA', _rosterGender='all', _rosterAge='all';
+
+function renderRosterCatBar(){
+  renderCatFilterBar({
+    containerId:'roster-cat-bar',
+    cat:_rosterCat, gender:_rosterGender, age:_rosterAge,
+    includeAllCat:true, includeAllGender:true, showAgeForKU:true,
+    scopedTeam:false,
+    onCatChange:'onRosterCatChange', onGenderChange:'onRosterGenderChange', onAgeChange:'onRosterAgeChange'
+  });
+}
+window.onRosterCatChange=function(v){_rosterCat=v;_rosterGender='all';_rosterAge='all';renderRosterView();};
+window.onRosterGenderChange=function(g){_rosterGender=g;renderRosterView();};
+window.onRosterAgeChange=function(a){_rosterAge=a;renderRosterView();};
+
 function rosterGroupOf(p){
   return ROSTER_GROUPS.find(g=>g.filter(p))||null;
 }
@@ -15,9 +30,15 @@ function rosterCountForGroup(groupKey){
 }
 
 function renderRosterView(){
+  renderRosterCatBar();
+  const visibleGroups=ROSTER_GROUPS.filter(g=>{
+    if(_rosterCat!=='all' && g.team!==_rosterCat) return false;
+    if(_rosterCat!=='all' && _rosterGender!=='all' && g.gender!==_rosterGender) return false;
+    return true;
+  });
   const grid=document.getElementById('roster-tables-grid');
   if(grid){
-    grid.innerHTML=ROSTER_GROUPS.map(g=>`
+    grid.innerHTML=visibleGroups.map(g=>`
       <div class="kard" style="padding:14px">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
           <div>
@@ -32,15 +53,16 @@ function renderRosterView(){
       </div>`).join('');
   }
   // Update header chip
-  const chipParts=ROSTER_GROUPS.map(g=>{
+  const chipParts=visibleGroups.map(g=>{
     const n=rosterCountForGroup(g.key);
     return `${g.label.replace(/^[^ ]+ /,'').replace(' ','\u00A0')}\u00A0${n}/12`;
   });
   document.getElementById('roster-count-in').textContent=chipParts.join(' · ');
 
-  ROSTER_GROUPS.forEach(({key,filter})=>{
-    const inP=players.filter(p=>p.inRoster&&filter(p)).sort((a,b)=>totals(b).total-totals(a).total);
-    const outP=players.filter(p=>!p.inRoster&&filter(p)).sort((a,b)=>totals(b).total-totals(a).total);
+  visibleGroups.forEach(({key,team,filter})=>{
+    const ageFilter=p=>(team==='KU'&&_rosterAge!=='all')?matchAgeGrade(p.kelas,_rosterAge):true;
+    const inP=players.filter(p=>p.inRoster&&filter(p)&&ageFilter(p)).sort((a,b)=>totals(b).total-totals(a).total);
+    const outP=players.filter(p=>!p.inRoster&&filter(p)&&ageFilter(p)).sort((a,b)=>totals(b).total-totals(a).total);
     const n=inP.length;
     const cnt=document.getElementById('roster-count-'+key);
     if(cnt)cnt.textContent=n+'/12';

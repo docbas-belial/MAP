@@ -199,16 +199,7 @@
 <!-- ════════════════════════ RANKINGS -->
 <div id="view-rankings" class="view">
   <div class="accent-line"></div>
-  <div class="tab-bar" id="rank-tabs" style="flex-wrap:wrap">
-    <button class="tab-btn active" data-rtab="sma-m" onclick="switchRankTab('sma-m')">🔵 Senior Boys</button>
-    <button class="tab-btn" data-rtab="sma-f" onclick="switchRankTab('sma-f')">🟠 Senior Girls</button>
-    <button class="tab-btn" data-rtab="smp-m" onclick="switchRankTab('smp-m')">🟣 Junior Boys</button>
-    <button class="tab-btn" data-rtab="smp-f" onclick="switchRankTab('smp-f')">🩷 Junior Girls</button>
-    <button class="tab-btn" data-rtab="univ-m" onclick="switchRankTab('univ-m')">🔷 Univ Putra</button>
-    <button class="tab-btn" data-rtab="univ-f" onclick="switchRankTab('univ-f')">🟡 Univ Putri</button>
-    <button class="tab-btn" data-rtab="ku-m" onclick="switchRankTab('ku-m')">🟢 KU Putra</button>
-    <button class="tab-btn" data-rtab="ku-f" onclick="switchRankTab('ku-f')">🔴 KU Putri</button>
-  </div>
+  <div class="cat-filter-bar" id="rank-cat-bar"></div>
   <div id="rank-table-wrap"></div>
 </div>
 
@@ -288,6 +279,7 @@
   </div>
 
   <!-- 4 Roster Tables side by side -->
+  <div class="cat-filter-bar" id="roster-cat-bar"></div>
   <div id="roster-tables-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px"></div>
 </div>
 
@@ -300,18 +292,9 @@
       <div style="font-family:'Barlow Condensed',sans-serif;font-size:.7rem;letter-spacing:3px;color:#C4D4EF;text-transform:uppercase;margin-top:2px"><span id="cards-count">0</span> registered players · click Input Data to add</div>
     </div>
   </div>
-  <div class="cards-controls">
+  <div class="cards-controls" style="flex-wrap:wrap">
     <input class="search-box" type="text" id="searchInput" placeholder="Search player name…" oninput="renderCards()">
-    <span class="grade-label">Team:</span>
-    <button class="filter-btn-team active" data-team="all" onclick="setTeamFilter('all',this)">All</button>
-    <button class="filter-btn-team" data-team="SMA-Putra" onclick="setTeamFilter('SMA-Putra',this)">Senior Boys</button>
-    <button class="filter-btn-team" data-team="SMA-Putri" onclick="setTeamFilter('SMA-Putri',this)">Senior Girls</button>
-    <button class="filter-btn-team" data-team="SMP" onclick="setTeamFilter('SMP',this)">Junior Boys</button>
-    <button class="filter-btn-team" data-team="SMP-Putri" onclick="setTeamFilter('SMP-Putri',this)">Junior Girls</button>
-    <button class="filter-btn-team" data-team="UNIV-Putra" onclick="setTeamFilter('UNIV-Putra',this)">Univ Putra</button>
-    <button class="filter-btn-team" data-team="UNIV-Putri" onclick="setTeamFilter('UNIV-Putri',this)">Univ Putri</button>
-    <button class="filter-btn-team" data-team="KU-Putra" onclick="setTeamFilter('KU-Putra',this)">KU Putra</button>
-    <button class="filter-btn-team" data-team="KU-Putri" onclick="setTeamFilter('KU-Putri',this)">KU Putri</button>
+    <div class="cat-filter-bar" id="cards-cat-bar" style="margin-bottom:0;flex:1;min-width:260px"></div>
   </div>
   <div class="cards-controls" style="margin-top:-14px" id="kelas-filter-row">
     <!-- rendered by renderKelasButtons() -->
@@ -339,16 +322,7 @@
 
 
   <!-- Team Filter -->
-  <div class="abs-team-tabs" id="abs-team-tabs">
-    <button class="abs-team-btn active" data-absteam="SMA-Putra" onclick="setAbsTeam('SMA-Putra',this)">🔵 Senior Boys</button>
-    <button class="abs-team-btn" data-absteam="SMA-Putri" onclick="setAbsTeam('SMA-Putri',this)">🟠 Senior Girls</button>
-    <button class="abs-team-btn" data-absteam="SMP" onclick="setAbsTeam('SMP',this)">🟣 Junior Boys</button>
-    <button class="abs-team-btn" data-absteam="SMP-Putri" onclick="setAbsTeam('SMP-Putri',this)">🩷 Junior Girls</button>
-    <button class="abs-team-btn" data-absteam="UNIV-Putra" onclick="setAbsTeam('UNIV-Putra',this)">🔷 Univ Putra</button>
-    <button class="abs-team-btn" data-absteam="UNIV-Putri" onclick="setAbsTeam('UNIV-Putri',this)">🟡 Univ Putri</button>
-    <button class="abs-team-btn" data-absteam="KU-Putra" onclick="setAbsTeam('KU-Putra',this)">🟢 KU Putra</button>
-    <button class="abs-team-btn" data-absteam="KU-Putri" onclick="setAbsTeam('KU-Putri',this)">🔴 KU Putri</button>
-  </div>
+  <div class="cat-filter-bar" id="abs-cat-bar"></div>
 
   <!-- Add Session -->
   <div class="abs-add-session">
@@ -458,16 +432,7 @@
   </div>
 
   <!-- Team sub-tabs -->
-  <div class="abs-team-tabs" id="asmt-team-tabs">
-    <button class="abs-team-btn active" data-ateam="SMA-Putra" onclick="setAsmTeam('SMA-Putra',this)">🔵 Senior Boys</button>
-    <button class="abs-team-btn" data-ateam="SMA-Putri" onclick="setAsmTeam('SMA-Putri',this)">🟠 Senior Girls</button>
-    <button class="abs-team-btn" data-ateam="SMP" onclick="setAsmTeam('SMP',this)">🟣 Junior Boys</button>
-    <button class="abs-team-btn" data-ateam="SMP-Putri" onclick="setAsmTeam('SMP-Putri',this)">🩷 Junior Girls</button>
-    <button class="abs-team-btn" data-ateam="UNIV-Putra" onclick="setAsmTeam('UNIV-Putra',this)">🔷 Univ Putra</button>
-    <button class="abs-team-btn" data-ateam="UNIV-Putri" onclick="setAsmTeam('UNIV-Putri',this)">🟡 Univ Putri</button>
-    <button class="abs-team-btn" data-ateam="KU-Putra" onclick="setAsmTeam('KU-Putra',this)">🟢 KU Putra</button>
-    <button class="abs-team-btn" data-ateam="KU-Putri" onclick="setAsmTeam('KU-Putri',this)">🔴 KU Putri</button>
-  </div>
+  <div class="cat-filter-bar" id="asmt-cat-bar"></div>
 
   <!-- Month/Year selector -->
   <div class="asmt-month-sel">

@@ -17,6 +17,56 @@ const TEAMS=[
   {key:'KU-Putra',   team:'KU',   gender:'Putra', label:'KU Putra',     short:'KM', color:'#10B981', rgba:'rgba(16,185,129,',  tab:'ku-m',   radar:'radar-ku-m',   icon:'🟢', pill:'pill-smp'},
   {key:'KU-Putri',   team:'KU',   gender:'Putri', label:'KU Putri',     short:'KF', color:'#F43F5E', rgba:'rgba(244,63,94,',   tab:'ku-f',   radar:'radar-ku-f',   icon:'🔴', pill:'pill-smp'},
 ];
+const KU_AGES=['U12','U13','U14','U15','U16','U17','U18'];
+const SEMESTERS=['Sem 1','Sem 2','Sem 3','Sem 4','Sem 5','Sem 6','Sem 7','Sem 8'];
+const CAT_OPTIONS=[
+  {val:'SMA',  label:'🏀 Senior High School'},
+  {val:'SMP',  label:'⚡ Junior High School'},
+  {val:'UNIV', label:'🎓 Universitas'},
+  {val:'KU',   label:'🏆 Kelompok Umur (U12–U18)'},
+];
+function matchAgeGrade(kelas, age){
+  if(!age || age==='all') return true;
+  const k=String(kelas||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const num=age.replace(/[^0-9]/g,'');
+  return k===age || k==='KU'+num || k.includes('U'+num) || k===num;
+}
+function renderCatFilterBar(opts){
+  const el=document.getElementById(opts.containerId);
+  if(!el) return;
+  const {cat, gender, age, includeAllCat, includeAllGender, showAgeForKU=true, scopedTeam} = opts;
+
+  let html = '';
+  if(!scopedTeam){
+    html += `<select class="cat-sel" onchange="${opts.onCatChange}(this.value)">`;
+    if(includeAllCat) html += `<option value="all" ${cat==='all'?'selected':''}>🌐 All Kategori</option>`;
+    CAT_OPTIONS.forEach(c => {
+      html += `<option value="${c.val}" ${cat===c.val?'selected':''}>${c.label}</option>`;
+    });
+    html += `</select>`;
+  }
+
+  if(cat !== 'all'){
+    html += `<div class="cat-sub-group">`;
+    if(!scopedTeam){
+      if(includeAllGender){
+        html += `<button class="cat-sub-btn ${gender==='all'?'active':''}" onclick="${opts.onGenderChange}('all')">All</button>`;
+      }
+      html += `<button class="cat-sub-btn ${gender==='Putra'?'active':''}" onclick="${opts.onGenderChange}('Putra')">Putra</button>`;
+      html += `<button class="cat-sub-btn ${gender==='Putri'?'active':''}" onclick="${opts.onGenderChange}('Putri')">Putri</button>`;
+    }
+    if(showAgeForKU && cat === 'KU'){
+      html += `<select class="cat-age-sel" onchange="${opts.onAgeChange}(this.value)">`;
+      html += `<option value="all" ${age==='all'?'selected':''}>All Umur (U12–U18)</option>`;
+      KU_AGES.forEach(u => {
+        html += `<option value="${u}" ${age===u?'selected':''}>${u}</option>`;
+      });
+      html += `</select>`;
+    }
+    html += `</div>`;
+  }
+  el.innerHTML = html;
+}
 function teamKeyOf(p){
   const t = TEAMS.find(x => x.team === p.team && x.gender === p.gender);
   return t ? t.key : 'SMP';

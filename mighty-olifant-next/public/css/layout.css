@@ -45,4 +45,13 @@
 }
 .season-chip{background:rgba(245,197,24,0.12);border:1px solid rgba(245,197,24,0.28);color:#E8B800;font-size:.68rem;font-weight:700;letter-spacing:.08em;padding:3px 10px;border-radius:99px;text-transform:uppercase}
 .roster-chip{font-size:.68rem;font-weight:600;padding:3px 10px;border-radius:99px;border:1px solid rgba(255,255,255,0.1);color:#8899CC}
+.cat-filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:10px;margin-bottom:14px}
+.cat-sel{background:#172860;border:1px solid rgba(245,197,24,0.3);color:#E8B800;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:7px;cursor:pointer;outline:none}
+.cat-sel option{background:#0E1A3A;color:#D4E0F7}
+.cat-sub-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.cat-sub-btn{padding:6px 12px;border-radius:7px;border:1px solid rgba(255,255,255,0.12);background:#172860;color:#C4D4EF;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:all .15s}
+.cat-sub-btn:hover{border-color:rgba(245,197,24,0.4);color:#E8B800}
+.cat-sub-btn.active{background:#E06030;border-color:#E06030;color:#fff}
+.cat-age-sel{background:#172860;border:1px solid rgba(16,185,129,0.4);color:#6EE7B7;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.82rem;letter-spacing:.05em;padding:6px 10px;border-radius:7px;cursor:pointer;outline:none}
+.cat-age-sel option{background:#0E1A3A;color:#D4E0F7}
 
