@@ -153,6 +153,7 @@ function renderCards(){
       return MONTHS.indexOf(a.label)-MONTHS.indexOf(b.label);
     });
     const shootMonths=sortMonths(p.months.filter(m=>m.shoot2!==''||m.shoot3!==''||m.shootFT!==''));
+    const physMonths=sortMonths(p.months.filter(m=>(m.beep!==''&&m.beep!==undefined&&m.beep!==null)||(m.vo2!==''&&m.vo2!==undefined&&m.vo2!==null)||(m.illinois!==''&&m.illinois!==undefined&&m.illinois!==null)));
     const scoreTotal=totals(p).total;
     const absentCount=attVals.filter(v=>v<30).length;
     const [aL,aC]=perfLabel(attAvg,'att');
@@ -222,6 +223,19 @@ function renderCards(){
     </div>`).join('')}
     <div class="card-divider"></div>
     <div class="pstat-section">Physical Test</div>
+    <div class="att-months" style="margin-bottom:6px">
+      ${physMonths.length?physMonths.map(m=>{
+        const bp=(m.beep!==''&&m.beep!==undefined&&m.beep!==null)?'Lvl '+m.beep:'—';
+        const v2=(m.vo2!==''&&m.vo2!==undefined&&m.vo2!==null)?(+m.vo2).toFixed(1):'—';
+        const ag=(m.illinois!==''&&m.illinois!==undefined&&m.illinois!==null)?(+m.illinois).toFixed(1)+'s':'—';
+        return '<div class="shoot-pill">'
+          +'<div class="shoot-pill-month">'+m.label.slice(0,3)+'</div>'
+          +'<div class="shoot-pill-row"><span class="spl">Beep</span><span class="spv" style="color:'+(bp!=='—'?colorBar(+m.beep||0,10,8):'#D4B4B9')+'">'+bp+'</span></div>'
+          +'<div class="shoot-pill-row"><span class="spl">VO2</span><span class="spv" style="color:'+(v2!=='—'?colorBar(+m.vo2||0,55,40):'#D4B4B9')+'">'+v2+'</span></div>'
+          +'<div class="shoot-pill-row"><span class="spl">Agil</span><span class="spv" style="color:'+(ag!=='—'?colorBar(25-(+m.illinois||0),8,4):'#D4B4B9')+'">'+ag+'</span></div>'
+          +'</div>';
+      }).join(''):'<div style="font-size:11px;color:#EAD7CE;padding:8px 0;letter-spacing:1px">No data yet</div>'}
+    </div>
     <div class="stat-row">
       <div class="stat-label">Beep Test</div>
       <div class="stat-bar-wrap">
@@ -245,7 +259,6 @@ function renderCards(){
     </div>
   </div>
   <div class="pcard-chart">
-    <div class="chart-label">Performance Profile · Total ${scoreTotal} pts${p.inRoster?' · ★ Roster':''}</div>
     <div class="radar-wrap"><canvas id="${canvasId}"></canvas></div>
   </div>
   <div class="ptags">
