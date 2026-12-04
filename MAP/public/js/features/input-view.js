@@ -416,6 +416,15 @@ function updateStrip(p){
   bar.style.width=pct+'%';
   bar.style.background=pct>=70?'linear-gradient(90deg,#B8750A,#F5C518)':pct>=45?'linear-gradient(90deg,#8C162A,#B82538)':'#A66D76';
   const mb=document.getElementById('ts-monthly');mb.innerHTML='';
-  p.months.forEach(m=>{const ms=scoreMonth(m,p.gender,p.inRoster);const row=document.createElement('div');row.className='mb-row';row.innerHTML=`<span class="mb-month">${m.label}</span><span class="mb-score">${ms.total} pts</span>`;mb.appendChild(row)});
+  const sorted=[...p.months].sort((a,b)=>{const ya=a.year||new Date().getFullYear(),yb=b.year||new Date().getFullYear();return ya!==yb?ya-yb:MONTHS.indexOf(a.label)-MONTHS.indexOf(b.label);});
+  const mScores=sorted.map(m=>({m,ms:scoreMonth(m,p.gender,p.inRoster)}));
+  mScores.forEach(({m,ms},idx)=>{
+    let dHtml='';
+    if(idx>0){
+      const d=ms.total-mScores[idx-1].ms.total;
+      if(d!==0) dHtml=` <span style="font-size:.7rem;color:${d>0?'#2ECC71':'#E8445A'};font-weight:700">(${d>0?'↑ +':'↓ '}${d})</span>`;
+    }
+    const row=document.createElement('div');row.className='mb-row';row.innerHTML=`<span class="mb-month">${m.label}</span><span class="mb-score">${ms.total} pts${dHtml}</span>`;mb.appendChild(row);
+  });
 }
 

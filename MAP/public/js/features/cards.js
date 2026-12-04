@@ -4,6 +4,19 @@ function gradeLabel(kelas){const k=(kelas||'').toUpperCase();if(k.includes('XII'
 function gradeColorRGB(kelas){const g=gradeClass(kelas);return g==='gXII'?'245,197,24':g==='gXI'?'62,207,237':g==='gX'?'46,204,113':g==='gIX'?'139,92,246':g==='gVIII'?'236,72,153':g==='gVII'?'251,146,60':'148,163,184'}
 function colorBar(v,hi,mid){if(!v&&v!==0)return'#333';if(v===0)return'#333';return v>=hi?'#2ECC71':v>=mid?'#E8B800':'#E8445A'}
 function statColor(v,hi,mid){if(!v)return'#D4B4B9';return v>=hi?'#2ECC71':v>=mid?'#E8B800':'#E8445A'}
+function momDeltaBadge(sortedMonths, getter, unit, lowerIsBetter, decimals){
+  const vals = sortedMonths.map(getter).filter(v => v !== null && v !== undefined && !isNaN(v));
+  if(vals.length < 2) return '';
+  const prev = vals[vals.length - 2], curr = vals[vals.length - 1];
+  const rawDiff = curr - prev;
+  const diff = decimals ? +rawDiff.toFixed(decimals) : Math.round(rawDiff);
+  if(diff === 0) return `<span style="font-size:10px;color:#D4B4B9;margin-left:5px;font-weight:600" title="vs previous month">• 0${unit}</span>`;
+  const improved = lowerIsBetter ? diff < 0 : diff > 0;
+  const col = improved ? '#2ECC71' : '#E8445A';
+  const arrow = improved ? '↑' : '↓';
+  const sign = diff > 0 ? '+' : '';
+  return `<span style="font-size:10px;color:${col};margin-left:5px;font-weight:700" title="vs previous month">${arrow} ${sign}${diff}${unit}</span>`;
+}
 function attColor(v){return v>=80?'rgba(46,204,113,0.75)':v>=60?'rgba(245,197,24,0.75)':v>=30?'rgba(232,68,90,0.65)':'rgba(80,80,100,0.4)'}
 function attTextColor(v){return '#FFFFFF'}
 function perfLabel(v,type){
@@ -212,7 +225,7 @@ function renderCards(){
       <div class="stat-label">Avg Attendance</div>
       <div class="stat-bar-wrap">
         <div class="bar-bg"><div class="bar-fill" style="width:${attAvg}%;background:${colorBar(attAvg,80,60)}"></div></div>
-        <div class="stat-val" style="color:${colorBar(attAvg,80,60)}">${attAvg?attAvg+'%':'—'}</div>
+        <div class="stat-val" style="color:${colorBar(attAvg,80,60)}">${attAvg?attAvg+'%':'—'}${momDeltaBadge(attMonths, m=>m.att!==''?+m.att:null, '%', false, 0)}</div>
       </div>
     </div>
     <div class="card-divider"></div>
@@ -230,12 +243,16 @@ function renderCards(){
           +'</div>';
       }).join(''):'<div style="font-size:11px;color:#EAD7CE;padding:8px 0;letter-spacing:1px">No data yet</div>'}
     </div>
-    ${[['2PT avg',s2avg,60,45],['3PT avg',s3avg,40,30],['FT avg',ftavg,80,60]].map(([label,val,hi,mid])=>`
+    ${[
+      ['2PT avg',s2avg,60,45,momDeltaBadge(shootMonths, m=>m.shoot2!==''&&+m.shoot2>0?+m.shoot2:null, '%', false, 0)],
+      ['3PT avg',s3avg,40,30,momDeltaBadge(shootMonths, m=>m.shoot3!==''&&+m.shoot3>0?+m.shoot3:null, '%', false, 0)],
+      ['FT avg',ftavg,80,60,momDeltaBadge(shootMonths, m=>m.shootFT!==''&&+m.shootFT>0?+m.shootFT:null, '%', false, 0)]
+    ].map(([label,val,hi,mid,delta])=>`
     <div class="stat-row">
       <div class="stat-label">${label}</div>
       <div class="stat-bar-wrap">
         <div class="bar-bg"><div class="bar-fill" style="width:${val}%;background:${colorBar(val,hi,mid)}"></div></div>
-        <div class="stat-val" style="color:${statColor(val,hi,mid)}">${val?val+'%':'—'}</div>
+        <div class="stat-val" style="color:${statColor(val,hi,mid)};white-space:nowrap">${val?val+'%':'—'}${delta}</div>
       </div>
     </div>`).join('')}
     <div class="card-divider"></div>
@@ -257,21 +274,21 @@ function renderCards(){
       <div class="stat-label">Beep Test</div>
       <div class="stat-bar-wrap">
         <div class="bar-bg"><div class="bar-fill" style="width:${beepLast>0?Math.min(beepLast/16*100,100):0}%;background:${beepLast>0?colorBar(beepLast,10,8):'#333'}"></div></div>
-        <div class="stat-val" style="color:${beepLast>0?statColor(beepLast,10,8):'#D4B4B9'}">${beepLast>0?'Lvl '+beepLast:'—'}</div>
+        <div class="stat-val" style="color:${beepLast>0?statColor(beepLast,10,8):'#D4B4B9'};white-space:nowrap">${beepLast>0?'Lvl '+beepLast:'—'}${momDeltaBadge(physMonths, m=>m.beep!==''&&+m.beep>0?+m.beep:null, '', false, 1)}</div>
       </div>
     </div>
     <div class="stat-row">
       <div class="stat-label">VO2max</div>
       <div class="stat-bar-wrap">
         <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(vo2/65*100,100)}%;background:${colorBar(vo2,55,40)}"></div></div>
-        <div class="stat-val" style="color:${statColor(vo2,55,40)}">${vo2>15?vo2.toFixed(1):'—'}</div>
+        <div class="stat-val" style="color:${statColor(vo2,55,40)};white-space:nowrap">${vo2>15?vo2.toFixed(1):'—'}${momDeltaBadge(physMonths, m=>m.vo2!==''&&+m.vo2>15?+m.vo2:null, '', false, 1)}</div>
       </div>
     </div>
     <div class="stat-row" style="margin-bottom:4px">
       <div class="stat-label">Agility</div>
       <div class="stat-bar-wrap">
         <div class="bar-bg"><div class="bar-fill" style="width:${illLast>0?Math.min((25-illLast)/12*100,100):0}%;background:${illLast>0?colorBar(25-illLast,8,4):'#333'}"></div></div>
-        <div class="stat-val" style="color:${illLast>0?statColor(25-illLast,8,4):'#D4B4B9'}">${illLast>5?illLast.toFixed(1)+'s':'—'}</div>
+        <div class="stat-val" style="color:${illLast>0?statColor(25-illLast,8,4):'#D4B4B9'};white-space:nowrap">${illLast>5?illLast.toFixed(1)+'s':'—'}${momDeltaBadge(physMonths, m=>m.illinois!==''&&+m.illinois>5?+m.illinois:null, 's', true, 1)}</div>
       </div>
     </div>
   </div>
@@ -302,9 +319,26 @@ function renderCards(){
       const pct=Math.min(s.total,100);
       const barBg=pct>=70?'linear-gradient(90deg,#B8750A,#F5C518)':pct>=45?'linear-gradient(90deg,#8C162A,#B82538)':'#A66D76';
       const sortedM=sortMonths(p.months);
-      const monthlyHtml=sortedM.map(m=>{
-        const ms=scoreMonth(m,p.gender,p.inRoster);
-        return `<div class="mb-row"><span class="mb-month">${escHtml(m.label)}</span><span class="mb-score">${ms.total} pts</span></div>`;
+      const mScores=sortedM.map(m=>({m, ms:scoreMonth(m,p.gender,p.inRoster)}));
+      let topDeltaHtml='';
+      if(mScores.length>=2){
+        const prevT=mScores[mScores.length-2].ms.total, currT=mScores[mScores.length-1].ms.total;
+        const d=currT-prevT;
+        if(d!==0){
+          const col=d>0?'#2ECC71':'#E8445A';
+          topDeltaHtml=`<span style="margin-left:auto;font-family:'Barlow Condensed',sans-serif;font-size:.82rem;font-weight:700;color:${col};padding-bottom:5px" title="vs previous month">${d>0?'↑ +':'↓ '}${d} pts</span>`;
+        }
+      }
+      const monthlyHtml=mScores.map(({m,ms},idx)=>{
+        let mDelta='';
+        if(idx>0){
+          const d=ms.total-mScores[idx-1].ms.total;
+          if(d!==0){
+            const col=d>0?'#2ECC71':'#E8445A';
+            mDelta=` <span style="font-size:.7rem;color:${col};font-weight:700">(${d>0?'↑ +':'↓ '}${d})</span>`;
+          }
+        }
+        return `<div class="mb-row"><span class="mb-month">${escHtml(m.label)}</span><span class="mb-score">${ms.total} pts${mDelta}</span></div>`;
       }).join('');
       const scoreCardHtml=`
 <div class="total-strip" style="align-self:start;animation:pcFadeUp .35s ease both;animation-delay:.06s">
@@ -313,6 +347,7 @@ function renderCards(){
     <div style="display:flex;align-items:flex-end;gap:3px">
       <span class="ts-main">${s.total}</span>
       <span style="font-family:'Barlow Condensed',sans-serif;font-size:.95rem;color:#D8B8BD;padding-bottom:5px">pts</span>
+      ${topDeltaHtml}
     </div>
     <div style="height:4px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;margin-top:5px">
       <div style="height:100%;border-radius:99px;background:${barBg};transition:width .6s ease;width:${pct}%"></div>
