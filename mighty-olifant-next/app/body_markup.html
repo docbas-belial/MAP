@@ -475,6 +475,31 @@
   </div>
 </div>
 
+<!-- ════════════════════════ ACCOUNT CENTER (ADMIN) -->
+<div id="view-accounts" class="view">
+  <div class="accent-line"></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+    <div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:4px;background:linear-gradient(135deg,#FAF0E6 30%,#F5C518);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1">ACCOUNT CENTER</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:.7rem;letter-spacing:2.5px;color:#EAD7CE;text-transform:uppercase;margin-top:2px">Kelola akun Player, Coach, &amp; Teacher · <span id="ac-total-count" style="color:#F5C518">0 akun</span></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn-add" onclick="openAccountModal()">+ Tambah Akun</button>
+      <button class="btn-ghost" onclick="openModal()">+ Quick Player Data</button>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+    <div class="tab-bar" id="ac-role-tabs" style="margin-bottom:0;flex:1;min-width:260px">
+      <button class="tab-btn active" onclick="setAccountRoleFilter('all',this)">Semua</button>
+      <button class="tab-btn" onclick="setAccountRoleFilter('pemain',this)">Player</button>
+      <button class="tab-btn" onclick="setAccountRoleFilter('pelatih',this)">Coach</button>
+      <button class="tab-btn" onclick="setAccountRoleFilter('guru',this)">Teacher</button>
+    </div>
+    <input class="search-box" type="text" id="ac-search" placeholder="Cari nama, username, sekolah…" oninput="renderAccountsList()" style="max-width:280px"/>
+  </div>
+  <div class="kard" style="padding:12px" id="accounts-list"></div>
+</div>
+
 </div></div><!-- /content /app -->
 
 <div id="toast"></div>
@@ -516,31 +541,6 @@
       <button class="btn-save" style="width:100%" onclick="bulkAddMonth()">＋ Tambah ke Semua Pemain</button>
     </div>
   </div>
-</div>
-
-<!-- ════════════════════════ ACCOUNT CENTER (ADMIN) -->
-<div id="view-accounts" class="view">
-  <div class="accent-line"></div>
-  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
-    <div>
-      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:4px;background:linear-gradient(135deg,#FAF0E6 30%,#F5C518);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1">ACCOUNT CENTER</div>
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:.7rem;letter-spacing:2.5px;color:#EAD7CE;text-transform:uppercase;margin-top:2px">Kelola akun Player, Coach, &amp; Teacher · <span id="ac-total-count" style="color:#F5C518">0 akun</span></div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn-add" onclick="openAccountModal()">+ Tambah Akun</button>
-      <button class="btn-ghost" onclick="openModal()">+ Quick Player Data</button>
-    </div>
-  </div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
-    <div class="tab-bar" id="ac-role-tabs" style="margin-bottom:0;flex:1;min-width:260px">
-      <button class="tab-btn active" onclick="setAccountRoleFilter('all',this)">Semua</button>
-      <button class="tab-btn" onclick="setAccountRoleFilter('pemain',this)">Player</button>
-      <button class="tab-btn" onclick="setAccountRoleFilter('pelatih',this)">Coach</button>
-      <button class="tab-btn" onclick="setAccountRoleFilter('guru',this)">Teacher</button>
-    </div>
-    <input class="search-box" type="text" id="ac-search" placeholder="Cari nama, username, sekolah…" oninput="renderAccountsList()" style="max-width:280px"/>
-  </div>
-  <div class="kard" style="padding:12px" id="accounts-list"></div>
 </div>
 
 <!-- Account Center Modal -->
