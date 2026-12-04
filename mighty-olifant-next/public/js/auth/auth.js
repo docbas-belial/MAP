@@ -178,6 +178,7 @@
     document.getElementById("lg-switch-to-login").style.display = "block";
     var adminOpt = document.querySelector("#rg-role option[value=admin]");
     if(adminOpt) adminOpt.disabled = true;
+    handleRoleChangeGate();
 
     fetch('/api/auth/admin-exists')
       .then(function(r){ return r.json(); })
@@ -219,13 +220,44 @@
       }
       var extraDiv = document.createElement("div");
       extraDiv.id = "rg-pemain-extra";
-      extraDiv.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px";
+      extraDiv.style.cssText = "display:flex;flex-direction:column;gap:10px;margin-top:12px";
       extraDiv.innerHTML =
-        '<div><label class="lg-label">Team</label><select id="rg-pemain-tim" class="lg-input"><option value="SMA-Putra">Senior Boys</option><option value="SMA-Putri">Senior Girls</option><option value="SMP">Junior Boys</option><option value="SMP-Putri">Junior Girls</option><option value="UNIV-Putra">Univ Putra</option><option value="UNIV-Putri">Univ Putri</option><option value="KU-Putra">KU Putra</option><option value="KU-Putri">KU Putri</option></select></div>' +
-        '<div><label class="lg-label">Grade / Kelas / KU</label><input type="text" id="rg-pemain-kelas" class="lg-input" placeholder="e.g. XI / Sem 3 / KU-14"/></div>';
+        '<div><label class="lg-label">Asal Sekolah / Universitas / Klub</label><input type="text" id="rg-pemain-sekolah" class="lg-input" style="padding-left:12px" placeholder="e.g. SMA Olifant"/></div>' +
+        '<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px">' +
+          '<div><label class="lg-label">Kategori</label><select id="rg-pemain-kat" class="lg-input" onchange="window.updateRegGradeOptions && window.updateRegGradeOptions()"><option value="SMA">Senior High School</option><option value="SMP">Junior High School</option><option value="UNIV">University</option><option value="KU">Kelompok Umur</option></select></div>' +
+          '<div><label class="lg-label">Putra / Putri</label><select id="rg-pemain-gender" class="lg-input"><option value="Putra">Putra</option><option value="Putri">Putri</option></select></div>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+          '<div><label class="lg-label" id="rg-kelas-lbl">Kelas / Grade</label><select id="rg-pemain-kelas" class="lg-input"><option value="XII">XII</option><option value="XI">XI</option><option value="X" selected>X</option></select></div>' +
+          '<div><label class="lg-label">Tanggal Lahir</label><input type="date" id="rg-pemain-dob" class="lg-input" style="padding-left:10px"/></div>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+          '<div><label class="lg-label">Tinggi Badan (cm)</label><input type="number" id="rg-pemain-tinggi" class="lg-input" style="padding-left:12px" placeholder="e.g. 175"/></div>' +
+          '<div><label class="lg-label">Berat Badan (kg)</label><input type="number" id="rg-pemain-berat" class="lg-input" style="padding-left:12px" placeholder="e.g. 68"/></div>' +
+        '</div>';
       field.appendChild(extraDiv);
     } else {
       field.style.display = "none";
+    }
+  };
+
+  window.updateRegGradeOptions = function(){
+    var kat = (document.getElementById("rg-pemain-kat") || {}).value || "SMA";
+    var sel = document.getElementById("rg-pemain-kelas");
+    var lbl = document.getElementById("rg-kelas-lbl");
+    if(!sel) return;
+    if(kat === "SMA"){
+      if(lbl) lbl.textContent = "Kelas / Grade";
+      sel.innerHTML = '<option value="XII">XII</option><option value="XI">XI</option><option value="X" selected>X</option>';
+    } else if(kat === "SMP"){
+      if(lbl) lbl.textContent = "Kelas / Grade";
+      sel.innerHTML = '<option value="IX">IX</option><option value="VIII">VIII</option><option value="VII" selected>VII</option>';
+    } else if(kat === "UNIV"){
+      if(lbl) lbl.textContent = "Semester";
+      sel.innerHTML = [1,2,3,4,5,6,7,8].map(function(n){return '<option value="Sem '+n+'">Sem '+n+'</option>';}).join('');
+    } else if(kat === "KU"){
+      if(lbl) lbl.textContent = "Kelompok Umur";
+      sel.innerHTML = ['U12','U13','U14','U15','U16','U17','U18'].map(function(u){return '<option value="'+u+'">'+u+'</option>';}).join('');
     }
   };
 
@@ -249,10 +281,14 @@
     if(role === "pelatih") payload.tim = timVal;
     if(role === "pemain") {
       payload.pemain = timVal;
-      var pTimEl = document.getElementById("rg-pemain-tim");
-      var pKlsEl = document.getElementById("rg-pemain-kelas");
-      payload.pemainTim = pTimEl ? pTimEl.value : "SMA-Putra";
-      payload.pemainKelas = pKlsEl ? pKlsEl.value : "X";
+      var kat = (document.getElementById("rg-pemain-kat") || {}).value || "SMA";
+      var gen = (document.getElementById("rg-pemain-gender") || {}).value || "Putra";
+      payload.pemainTim = (kat === "SMP" && gen === "Putra") ? "SMP" : (kat + "-" + gen);
+      payload.pemainKelas = (document.getElementById("rg-pemain-kelas") || {}).value || "X";
+      payload.asalSekolah = ((document.getElementById("rg-pemain-sekolah") || {}).value || "").trim();
+      payload.tanggalLahir = (document.getElementById("rg-pemain-dob") || {}).value || "";
+      payload.tinggiBadan = (document.getElementById("rg-pemain-tinggi") || {}).value || "";
+      payload.beratBadan = (document.getElementById("rg-pemain-berat") || {}).value || "";
     }
 
     var btn = document.getElementById("rg-btn");

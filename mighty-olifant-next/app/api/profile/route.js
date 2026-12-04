@@ -24,7 +24,7 @@ export async function GET(request) {
     if (user.role === 'pemain' && user.player_id) {
       const { data: pData } = await supabaseAdmin
         .from('players')
-        .select('id, name, full_name, grade, team, gender, height_cm, weight_kg, photo_url')
+        .select('id, name, full_name, grade, team, gender, school_name, birth_date, height_cm, weight_kg, photo_url')
         .eq('id', user.player_id)
         .single();
       if (pData) player = pData;
@@ -48,6 +48,8 @@ export async function GET(request) {
           grade: player.grade || '',
           team: player.team || '',
           gender: player.gender || '',
+          school_name: player.school_name || '',
+          birth_date: player.birth_date || '',
           height_cm: player.height_cm || '',
           weight_kg: player.weight_kg || ''
         } : null
@@ -96,6 +98,8 @@ export async function POST(request) {
         await supabaseAdmin.from('users').update({ name: playerUpdate.full_name }).eq('id', user.id);
       }
       if (body.grade !== undefined) playerUpdate.grade = String(body.grade).trim();
+      if (body.school_name !== undefined) playerUpdate.school_name = String(body.school_name).trim();
+      if (body.birth_date !== undefined) playerUpdate.birth_date = String(body.birth_date).trim();
       if (body.height_cm !== undefined) playerUpdate.height_cm = Number(body.height_cm) || 0;
       if (body.weight_kg !== undefined) playerUpdate.weight_kg = Number(body.weight_kg) || 0;
       if (body.photo_url !== undefined) playerUpdate.photo_url = String(body.photo_url);

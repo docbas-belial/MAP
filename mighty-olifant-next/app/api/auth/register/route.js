@@ -51,6 +51,16 @@ export async function POST(request) {
 
       if (matchedPlayer) {
         playerId = matchedPlayer.id;
+        // Update profile fields on matched player if provided
+        const patch = {};
+        if (nama) patch.full_name = nama;
+        if (data.asalSekolah) patch.school_name = String(data.asalSekolah).trim();
+        if (data.tanggalLahir) patch.birth_date = String(data.tanggalLahir).trim();
+        if (data.tinggiBadan) patch.height_cm = Number(data.tinggiBadan) || 0;
+        if (data.beratBadan) patch.weight_kg = Number(data.beratBadan) || 0;
+        if (Object.keys(patch).length > 0) {
+          await supabaseAdmin.from('players').update(patch).eq('id', playerId);
+        }
       } else {
         // Auto-create new player in players table
         const TEAM_MAP = {
@@ -78,6 +88,10 @@ export async function POST(request) {
             team,
             gender,
             grade,
+            school_name: String(data.asalSekolah || '').trim(),
+            birth_date: String(data.tanggalLahir || '').trim(),
+            height_cm: Number(data.tinggiBadan) || 0,
+            weight_kg: Number(data.beratBadan) || 0,
             status: 'active'
           })
           .select('id')

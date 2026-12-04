@@ -75,21 +75,25 @@ window.openProfileModal = function() {
         </div>
 
         <div id="prof-fields-player" style="display:none">
-          <div style="margin-bottom:11px">
+          <div id="prof-p-cat-badge" style="font-size:.68rem;font-weight:700;color:#3ECFED;background:rgba(62,207,237,0.1);border:1px solid rgba(62,207,237,0.25);padding:5px 10px;border-radius:7px;margin-bottom:11px;text-align:center"></div>
+          <div style="margin-bottom:10px">
             <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Nama Lengkap</label>
             <input id="prof-p-fullname" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#D4E0F7;font-size:.85rem"/>
           </div>
+          <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-bottom:10px">
+            <div>
+              <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Asal Sekolah / Univ / Klub</label>
+              <input id="prof-p-school" placeholder="e.g. SMA Olifant" style="width:100%;padding:8px 8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#D4E0F7;font-size:.82rem"/>
+            </div>
+            <div>
+              <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Tanggal Lahir</label>
+              <input id="prof-p-dob" type="date" style="width:100%;padding:8px 8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#D4E0F7;font-size:.82rem"/>
+            </div>
+          </div>
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">
             <div>
-              <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Kelas</label>
-              <select id="prof-p-grade" style="width:100%;padding:8px 8px;background:#172860;border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#D4E0F7;font-size:.85rem">
-                <option value="XII">XII</option>
-                <option value="XI">XI</option>
-                <option value="X">X</option>
-                <option value="IX">IX</option>
-                <option value="VIII">VIII</option>
-                <option value="VII">VII</option>
-              </select>
+              <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Kelas / Sem / KU</label>
+              <input id="prof-p-grade" placeholder="XII / Sem 3 / U16" style="width:100%;padding:8px 8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#D4E0F7;font-size:.85rem"/>
             </div>
             <div>
               <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Tinggi (cm)</label>
@@ -141,8 +145,13 @@ window.openProfileModal = function() {
       if (p.role === 'pemain') {
         staffBox.style.display = 'none';
         playerBox.style.display = 'block';
+        const CAT_NAMES = { SMA: 'Senior High School', SMP: 'Junior High School', UNIV: 'University', KU: 'Kelompok Umur' };
+        const catTxt = CAT_NAMES[p.player?.team] || p.player?.team || '';
+        document.getElementById('prof-p-cat-badge').textContent = `${catTxt} · ${p.player?.gender || ''}`;
         document.getElementById('prof-p-fullname').value = p.player?.full_name || p.name || '';
-        document.getElementById('prof-p-grade').value = p.player?.grade || 'X';
+        document.getElementById('prof-p-school').value = p.player?.school_name || '';
+        document.getElementById('prof-p-dob').value = p.player?.birth_date || '';
+        document.getElementById('prof-p-grade').value = p.player?.grade || '';
         document.getElementById('prof-p-height').value = p.player?.height_cm || '';
         document.getElementById('prof-p-weight').value = p.player?.weight_kg || '';
       } else {
@@ -196,7 +205,9 @@ window.saveProfileModal = function() {
 
   if (_currentProfile.role === 'pemain') {
     payload.full_name = document.getElementById('prof-p-fullname').value.trim();
-    payload.grade = document.getElementById('prof-p-grade').value;
+    payload.school_name = document.getElementById('prof-p-school').value.trim();
+    payload.birth_date = document.getElementById('prof-p-dob').value;
+    payload.grade = document.getElementById('prof-p-grade').value.trim();
     payload.height_cm = document.getElementById('prof-p-height').value;
     payload.weight_kg = document.getElementById('prof-p-weight').value;
   } else {
@@ -218,6 +229,8 @@ window.saveProfileModal = function() {
       if (_pendingPhotoDataUrl !== null) _currentProfile.photo_url = _pendingPhotoDataUrl;
       if (_currentProfile.role === 'pemain' && _currentProfile.player) {
         _currentProfile.player.full_name = payload.full_name;
+        _currentProfile.player.school_name = payload.school_name;
+        _currentProfile.player.birth_date = payload.birth_date;
         _currentProfile.player.grade = payload.grade;
         _currentProfile.player.height_cm = payload.height_cm;
         _currentProfile.player.weight_kg = payload.weight_kg;
