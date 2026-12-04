@@ -90,3 +90,56 @@ export async function POST(request) {
     return NextResponse.json({ success: false, message: err.message }, { status: 500 });
   }
 }
+
+export async function DELETE(request) {
+  try {
+    const { season_id: seasonId, token } = await request.json();
+    const session = verifyToken(token);
+
+    if (!session || session.role !== 'admin') {
+      return NextResponse.json({ success: false, message: 'Hanya Admin yang dapat menghapus Season.' }, { status: 403 });
+    }
+
+    if (!seasonId) {
+      return NextResponse.json({ success: false, message: 'Season ID wajib diisi.' }, { status: 400 });
+    }
+
+    const { data: allSeasons, error: listErr } = await supabaseAdmin
+      .from('seasons')
+      .select('id, status, year')
+      .order('year', { ascending: false });
+
+    if (listErr) throw listErr;
+    if (!allSeasons || allSeasons.length <= 1) {
+      return NextResponse.json({ success: false, message: 'Minimal harus ada 1 season yang tersisa.' }, { status: 400 });
+    }
+
+    const target = allSeasons.find(s => s.id === seasonId);
+    if (!target) {
+      return NextResponse.json({ success: false, message: 'Season tidak ditemukan.' }, { status: 404 });
+    }
+
+    const { error: delErr } = await supabaseAdmin
+      .from('seasons')
+      .delete()
+      .eq('id', seasonId);
+
+    if (delErr) throw delErr;
+
+    // If deleted season was active, activate the latest remaining season
+    if (target.status === 'active') {
+      const remaining = allSeasons.filter(s => s.id !== seasonId);
+      if (remaining.length > 0) {
+        await supabaseAdmin
+          .from('seasons')
+          .update({ status: 'active', end_date: null })
+          .eq('id', remaining[0].id);
+      }
+    }
+
+    return NextResponse.json({ success: true, message: 'Season berhasil dihapus!' });
+  } catch (err) {
+    console.error('Delete season error:', err);
+    return NextResponse.json({ success: false, message: err.message }, { status: 500 });
+  }
+}

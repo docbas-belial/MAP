@@ -29,7 +29,7 @@ function calcVO2max(level,shuttle){
 
 // ════════════ TOAST ════════════
 let _tt;
-function showToast(msg, type='ok'){
+function showToast(msg, type='ok', duration){
   clearTimeout(_tt);
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -40,8 +40,8 @@ function showToast(msg, type='ok'){
   t.style.lineHeight = '1.4';
   t.style.padding = '10px 20px';
   t.className = 'show';
-  // Error pesan lebih lama (4 detik), sukses singkat (2.5 detik)
-  const dur = type === 'err' ? 4500 : 2800;
+  // Error pesan lebih lama (4.5 detik), sukses singkat (2.8 detik)
+  const dur = duration || (type === 'err' ? 4500 : 2800);
   _tt = setTimeout(() => t.className = '', dur);
 }
 

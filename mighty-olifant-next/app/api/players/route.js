@@ -22,15 +22,24 @@ export async function GET(request) {
       return NextResponse.json({ success: false, message: 'Tidak terotentikasi.' }, { status: 401 });
     }
 
-    // 1. Determine target season
+    // 1. Determine target season and its status
     let seasonId = seasonParam;
+    let seasonStatus = 'active';
     if (!seasonId) {
       const { data: activeSeason } = await supabaseAdmin
         .from('seasons')
-        .select('id')
+        .select('id, status')
         .eq('status', 'active')
         .single();
       seasonId = activeSeason?.id;
+      seasonStatus = activeSeason?.status || 'active';
+    } else {
+      const { data: targetSeason } = await supabaseAdmin
+        .from('seasons')
+        .select('id, status')
+        .eq('id', seasonId)
+        .single();
+      if (targetSeason) seasonStatus = targetSeason.status;
     }
 
     if (!seasonId) {
@@ -100,7 +109,16 @@ export async function GET(request) {
     });
 
     // Reconstruct player objects
-    let playerList = (playersRes.data || []).map(p => {
+    // In active season: hide graduated players (alumni). In archived season: keep players who have records in that season.
+    const filteredRawPlayers = (playersRes.data || []).filter(p => {
+      const hasSeasonData = monthsByPlayer.has(p.id) || Object.keys(attendanceByPlayer.get(p.id) || {}).length > 0;
+      if (seasonStatus === 'active') {
+        return p.status !== 'graduated' || hasSeasonData;
+      }
+      return p.status !== 'graduated' || hasSeasonData;
+    });
+
+    let playerList = filteredRawPlayers.map(p => {
       const pMonths = monthsByPlayer.get(p.id) || [];
       const pAtt = attendanceByPlayer.get(p.id) || {};
       const inRoster = pMonths.some(m => m.in_roster);

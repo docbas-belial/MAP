@@ -75,6 +75,11 @@ function renderSeasonDropdown() {
     html += `
       <button onclick="openNewSeasonModal()" title="Buat Season Baru" style="background:rgba(224,96,48,0.2);border:1px solid rgba(224,96,48,0.5);color:#FDBA74;border-radius:6px;padding:3px 7px;font-size:.68rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif">+ Season</button>
     `;
+    if (allSeasons.length > 1) {
+      html += `
+        <button onclick="deleteCurrentSeason()" title="Hapus Season Ini" style="background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.4);color:#FCA5A5;border-radius:6px;padding:3px 7px;font-size:.68rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif">🗑</button>
+      `;
+    }
   }
 
   if (isArchived) {
@@ -334,17 +339,23 @@ window.submitNewSeason = function() {
   }
 
   const playerTransitions = [];
+  let promoteCnt = 0, gradCnt = 0;
   if (carry) {
     document.querySelectorAll('.ns-trans-sel').forEach(sel => {
       const pid = sel.getAttribute('data-pid');
       const val = sel.value;
       if (val === 'graduated') {
+        gradCnt++;
         playerTransitions.push({ id: pid, action: 'graduated' });
       } else if (val.startsWith('promote:')) {
+        promoteCnt++;
         playerTransitions.push({ id: pid, action: 'promote', newGrade: val.split(':')[1] });
       }
     });
   }
+
+  const saveBtn = document.querySelector('#season-modal button[onclick="submitNewSeason()"]');
+  if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'Menyimpan...'; }
 
   fetch('/api/seasons', {
     method: 'POST',
@@ -359,14 +370,52 @@ window.submitNewSeason = function() {
   })
   .then(r => r.json())
   .then(res => {
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Simpan Season'; }
     if (res && res.success) {
-      showToast('Season baru berhasil dibuat!', 'ok');
       closeNewSeasonModal();
       currentSeasonId = res.season.id;
       loadSeasonsUI();
       loadPlayers(currentSeasonId);
+      const summaryTxt = carry ? ` (${promoteCnt} naik kelas, ${gradCnt} lulus)` : '';
+      showToast(`✅ Season "${name}" berhasil dibuat!${summaryTxt}`, 'ok', 5000);
     } else {
-      showToast(res.message || 'Gagal membuat season', 'err');
+      showToast((res && res.message) || 'Gagal membuat season', 'err');
+    }
+  })
+  .catch(err => {
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Simpan Season'; }
+    showToast('Error: ' + err.message, 'err');
+  });
+};
+
+window.deleteCurrentSeason = function() {
+  const s = allSeasons.find(x => x.id === currentSeasonId);
+  if (!s) return;
+  if (allSeasons.length <= 1) {
+    showToast('Minimal harus ada 1 season yang tersisa.', 'err');
+    return;
+  }
+  if (!confirm(`Yakin ingin menghapus "${s.name}"?\nSemua data nilai & absensi di season ini akan ikut terhapus permanen.`)) {
+    return;
+  }
+
+  fetch('/api/seasons', {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      season_id: s.id,
+      token: sessionStorage.getItem('mo_token')
+    })
+  })
+  .then(r => r.json())
+  .then(res => {
+    if (res && res.success) {
+      showToast(`🗑 Season "${s.name}" berhasil dihapus!`, 'ok', 4000);
+      currentSeasonId = null;
+      loadSeasonsUI();
+      loadPlayers();
+    } else {
+      showToast((res && res.message) || 'Gagal menghapus season', 'err');
     }
   })
   .catch(err => {
