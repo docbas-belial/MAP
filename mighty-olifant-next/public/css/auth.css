@@ -14,7 +14,7 @@
 #login-gate.hidden{display:none}
 .lg-wrap{width:100%;max-width:380px;margin:auto}
 .lg-brand{text-align:center;margin-bottom:26px}
-.lg-badge{width:150px;height:150px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center}
+.lg-badge{width:220px;height:95px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center}
 .lg-badge svg{width:32px;height:32px;stroke:#F5C518;fill:none;stroke-width:1.8}
 .lg-title{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;letter-spacing:.08em;color:#D4E0F7;line-height:1}
 .lg-sub{font-size:.72rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#E8B800;margin-top:6px}

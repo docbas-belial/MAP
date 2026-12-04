@@ -1,12 +1,13 @@
 export const metadata = {
-  title: "Mighty Olifant — Basketball Tracker",
-  description: "Track performance, attendance, and analytics for Mighty Olifant Basketball",
+  title: "My Assessment Performance",
+  description: "My Assessment Performance — Basketball Athlete Tracker",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
+        <link rel="icon" href="/assets/logo.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
