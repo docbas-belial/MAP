@@ -177,6 +177,8 @@
   window.switchToRegisterGate = function(){
     hideGateError();
     hideGateSuccess();
+    var fg = document.getElementById("lg-form-forgot"); if(fg) fg.style.display = "none";
+    var fl = document.getElementById("lg-form-login"); if(fl) fl.style.display = "";
     document.getElementById("login-gate").classList.add("mode-register");
     document.getElementById("lg-switch-to-register").style.display = "none";
     document.getElementById("lg-switch-to-login").style.display = "block";
@@ -197,9 +199,57 @@
   window.switchToLoginGate = function(){
     hideGateError();
     hideGateSuccess();
+    var fg = document.getElementById("lg-form-forgot"); if(fg) fg.style.display = "none";
+    var fl = document.getElementById("lg-form-login"); if(fl) fl.style.display = "";
     document.getElementById("login-gate").classList.remove("mode-register");
     document.getElementById("lg-switch-to-register").style.display = "block";
     document.getElementById("lg-switch-to-login").style.display = "none";
+  };
+
+  window.switchToForgotGate = function(){
+    hideGateError();
+    hideGateSuccess();
+    document.getElementById("login-gate").classList.remove("mode-register");
+    var fl = document.getElementById("lg-form-login"); if(fl) fl.style.display = "none";
+    var fg = document.getElementById("lg-form-forgot"); if(fg) fg.style.display = "block";
+    document.getElementById("lg-switch-to-register").style.display = "none";
+    document.getElementById("lg-switch-to-login").style.display = "block";
+  };
+
+  window.handleForgotPasswordGate = function(evt){
+    evt.preventDefault();
+    hideGateError();
+    hideGateSuccess();
+    var username = (document.getElementById("fg-username") || {}).value || "";
+    var note = (document.getElementById("fg-note") || {}).value || "";
+    var btn = document.getElementById("fg-btn");
+    var btnText = document.getElementById("fg-btn-text");
+    if(btn) btn.disabled = true;
+    if(btnText) btnText.textContent = "Sending...";
+
+    fetch('/api/auth/forgot-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: username.trim(), note: note.trim() })
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      if(btn) btn.disabled = false;
+      if(btnText) btnText.textContent = "Send Reset Request";
+      if(res && res.success){
+        document.getElementById("lg-form-forgot").reset();
+        showGateSuccess(res.message || "Reset request sent!");
+        setTimeout(function(){ switchToLoginGate(); }, 1800);
+      } else {
+        showGateError((res && res.message) || "Failed to send request.");
+      }
+    })
+    .catch(function(err){
+      if(btn) btn.disabled = false;
+      if(btnText) btnText.textContent = "Send Reset Request";
+      showGateError("Server error: " + err.message);
+    });
+    return false;
   };
 
   window.handleRoleChangeGate = function(){

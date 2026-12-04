@@ -33,9 +33,14 @@ function renderAccountsList() {
   const listEl = document.getElementById('accounts-list');
   if (!listEl) return;
 
+  const resetCount = _accountsCache.filter(a => a.reset_requested).length;
+  const resetTab = document.getElementById('ac-reset-tab');
+  if (resetTab) resetTab.textContent = resetCount > 0 ? `🔔 Reset Requests (${resetCount})` : '🔔 Reset Requests';
+
   const q = ((document.getElementById('ac-search') || {}).value || '').toLowerCase().trim();
   const filtered = _accountsCache.filter(a => {
-    if (_acRoleFilter !== 'all' && a.role !== _acRoleFilter) return false;
+    if (_acRoleFilter === 'reset') { if (!a.reset_requested) return false; }
+    else if (_acRoleFilter !== 'all' && a.role !== _acRoleFilter) return false;
     if (q) {
       const hay = [a.name, a.username, a.team, a.school_name, a.club_name, a.ku_age, a.players?.name].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
@@ -83,8 +88,12 @@ function renderAccountsList() {
       if (a.school_name) details.push('School: ' + a.school_name);
     }
 
+    const resetBadge = a.reset_requested
+      ? `<div style="margin-top:4px"><span class="pill" style="background:rgba(239,68,68,0.2);color:#FCA5A5;border:1px solid rgba(239,68,68,0.45)">🔔 Reset Requested</span>${a.reset_note ? ` <span style="font-size:.68rem;color:#F5C518">${escHtml(a.reset_note)}</span>` : ''}</div>`
+      : '';
+
     html += `<tr class="lb-row" style="cursor:default">
-      <td style="font-weight:700;color:#FAF0E6">${escHtml(a.name || '—')}</td>
+      <td style="font-weight:700;color:#FAF0E6">${escHtml(a.name || '—')}${resetBadge}</td>
       <td style="color:#EAD7CE;font-family:monospace;font-size:.78rem">${escHtml(a.username)}</td>
       <td><span class="pill" style="background:${rb.bg};color:${rb.color};border:1px solid ${rb.border}">${rb.label}</span></td>
       <td style="font-size:.75rem;color:#EAD7CE;white-space:normal;max-width:300px">${escHtml(details.join(' · ') || '—')}</td>

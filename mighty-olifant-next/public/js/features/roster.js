@@ -152,13 +152,22 @@ function clearRoster(){
 }
 
 // ════════════ CRUD ════════════
-function openModal(){document.getElementById('m-name').value='';document.getElementById('m-class').value='';document.getElementById('modal-bg').classList.add('open')}
+function openModal(){
+  document.getElementById('m-name').value='';
+  document.getElementById('m-class').value='';
+  ['m-school','m-dob','m-height','m-weight'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('modal-bg').classList.add('open');
+}
 function closeModal(){document.getElementById('modal-bg').classList.remove('open')}
 function confirmAdd(){
   const nama=document.getElementById('m-name').value.trim(),kelas=document.getElementById('m-class').value.trim();
   const [team,gender]=(document.getElementById('m-teamgender').value||'SMA|Putra').split('|');
+  const school_name=((document.getElementById('m-school')||{}).value||'').trim();
+  const birth_date=(document.getElementById('m-dob')||{}).value||'';
+  const height_cm=Number((document.getElementById('m-height')||{}).value)||0;
+  const weight_kg=Number((document.getElementById('m-weight')||{}).value)||0;
   if(!nama||!kelas){showToast('Name & grade are required','err');return}
-  const p={id:pid(),nama,kelas,gender,team,inRoster:false,months:[],attendance:{}};
+  const p={id:pid(),nama,kelas,gender,team,school_name,birth_date,height_cm,weight_kg,coach_note:'',inRoster:false,months:[],attendance:{}};
   players.push(p);savePlayers();closeModal();renderInputView();loadPlayer(p.id);showToast(nama+' added ✓');
 }
 function deletePlayer(){

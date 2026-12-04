@@ -177,7 +177,8 @@ function renderCards(){
     const [vL,vC]=perfLabel(vo2,'vo2');
     // Tampilkan semua bulan yang sudah ada data attendance (att !== '')
     const attMonths=sortMonths(p.months.filter(m=>m.att!==''&&m.att!==undefined&&m.att!==null));
-    const isAdmin = sessionStorage.getItem('mo_role') === 'admin';
+    const curRole = sessionStorage.getItem('mo_role');
+    const canEditCard = curRole === 'admin' || curRole === 'pelatih';
     const cardHtml=`
 <div class="pcard ${gCls}" style="animation-delay:${(shown-1)*0.04}s">
   <div class="pcard-head">
@@ -185,9 +186,9 @@ function renderCards(){
     <div class="pcard-info">
       <div style="display:flex;align-items:center;gap:6px;min-width:0">
         <div class="player-name">${escHtml(p.nama)}</div>
-        ${isAdmin ? `<button class="btn-edit-name" title="Edit Nama & Kelas" onclick="openEditCardModal('${p.id}')" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#9FB4DC;border-radius:5px;padding:2px 6px;font-size:.65rem;cursor:pointer;flex-shrink:0;line-height:1.2" onmouseover="this.style.color='#E8B800';this.style.borderColor='rgba(245,197,24,0.4)'" onmouseout="this.style.color='#9FB4DC';this.style.borderColor='rgba(255,255,255,0.12)'">✎</button>` : ''}
+        ${canEditCard ? `<button class="btn-edit-name" title="Edit Player Info & Coach Note" onclick="openEditCardModal('${p.id}')" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#9FB4DC;border-radius:5px;padding:2px 6px;font-size:.65rem;cursor:pointer;flex-shrink:0;line-height:1.2" onmouseover="this.style.color='#E8B800';this.style.borderColor='rgba(245,197,24,0.4)'" onmouseout="this.style.color='#9FB4DC';this.style.borderColor='rgba(255,255,255,0.12)'">✎</button>` : ''}
       </div>
-      <div class="player-meta">${escHtml(p.kelas)} &nbsp;·&nbsp; ${p.team} &nbsp;·&nbsp; ${p.gender}</div>
+      <div class="player-meta">${escHtml(p.kelas)} &nbsp;·&nbsp; ${p.team} &nbsp;·&nbsp; ${p.gender}${p.school_name ? ' &nbsp;·&nbsp; ' + escHtml(p.school_name) : ''}</div>
     </div>
     <div class="status-dot" style="background:${attAvg>=70?'#2ECC71':attAvg>=50?'#E8B800':'#E8445A'};box-shadow:0 0 8px ${attAvg>=70?'#2ECC71':attAvg>=50?'#E8B800':'#E8445A'}55"></div>
   </div>
@@ -277,6 +278,10 @@ function renderCards(){
   <div class="pcard-chart">
     <div class="radar-wrap"><canvas id="${canvasId}"></canvas></div>
   </div>
+  ${p.coach_note ? `<div style="margin:0 16px 12px;padding:9px 12px;border-radius:8px;background:rgba(245,197,24,0.08);border:1px solid rgba(245,197,24,0.24)">
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:.6rem;font-weight:700;letter-spacing:2px;color:#F5C518;text-transform:uppercase;margin-bottom:3px">Coach Evaluation</div>
+    <div style="font-size:.75rem;color:#FAF0E6;line-height:1.45;white-space:pre-wrap">${escHtml(p.coach_note)}</div>
+  </div>` : ''}
   <div class="ptags">
     <span class="ptag ${aC}">Att: ${aL}</span>
     <span class="ptag ${sC}">Shoot: ${sL}</span>
@@ -419,9 +424,10 @@ function downloadCard(playerId, playerName) {
   });
 }
 
-// ════════════ ADMIN EDIT PLAYER NAME MODAL ════════════
+// ════════════ ADMIN / COACH EDIT PLAYER CARD MODAL ════════════
 window.openEditCardModal = function(playerId) {
-  if (sessionStorage.getItem('mo_role') !== 'admin') return;
+  const role = sessionStorage.getItem('mo_role');
+  if (role !== 'admin' && role !== 'pelatih') return;
   const p = players.find(x => x.id === playerId);
   if (!p) return;
 
@@ -429,22 +435,48 @@ window.openEditCardModal = function(playerId) {
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'edit-card-modal';
-    modal.style.cssText = 'position:fixed;inset:0;background:rgba(12,3,6,.88);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(12,3,6,.88);z-index:999;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;';
     modal.innerHTML = `
-      <div style="background:#38101A;border:1px solid rgba(245,197,24,0.35);border-radius:14px;padding:20px;max-width:360px;width:100%;color:#FAF0E6">
-        <h3 style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.15rem;color:#E8B800;margin-bottom:14px;text-transform:uppercase;letter-spacing:.06em">Edit Data Pemain</h3>
+      <div style="background:#38101A;border:1px solid rgba(245,197,24,0.35);border-radius:14px;padding:20px;max-width:410px;width:100%;color:#FAF0E6;margin:auto">
+        <h3 style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.15rem;color:#E8B800;margin-bottom:14px;text-transform:uppercase;letter-spacing:.06em">Edit Player Details &amp; Evaluation</h3>
         <input type="hidden" id="ec-pid"/>
-        <div style="margin-bottom:12px">
-          <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Nama Pemain</label>
-          <input id="ec-nama" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);border-radius:7px;color:#FAF0E6;font-size:.85rem"/>
+        <div id="ec-admin-fields">
+          <div style="margin-bottom:10px">
+            <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Player Name</label>
+            <input id="ec-nama" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);border-radius:7px;color:#FAF0E6;font-size:.85rem"/>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+            <div>
+              <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Grade / KU / Sem</label>
+              <input id="ec-kelas" placeholder="e.g. XI / Sem 3 / U14" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);border-radius:7px;color:#FAF0E6;font-size:.85rem"/>
+            </div>
+            <div>
+              <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Date of Birth</label>
+              <input id="ec-dob" type="date" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);border-radius:7px;color:#FAF0E6;font-size:.85rem"/>
+            </div>
+          </div>
+          <div style="margin-bottom:10px">
+            <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">School / University / Club</label>
+            <input id="ec-school" placeholder="e.g. SMA Olifant" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);border-radius:7px;color:#FAF0E6;font-size:.85rem"/>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+            <div>
+              <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Height (cm)</label>
+              <input id="ec-height" type="number" placeholder="175" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);border-radius:7px;color:#FAF0E6;font-size:.85rem"/>
+            </div>
+            <div>
+              <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Weight (kg)</label>
+              <input id="ec-weight" type="number" placeholder="68" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);border-radius:7px;color:#FAF0E6;font-size:.85rem"/>
+            </div>
+          </div>
         </div>
         <div style="margin-bottom:16px">
-          <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Kelas / Grade / KU</label>
-          <input id="ec-kelas" placeholder="Misal: XI / Sem 3 / KU-14" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);border-radius:7px;color:#FAF0E6;font-size:.85rem"/>
+          <label style="font-size:.63rem;text-transform:uppercase;color:#F5C518;display:block;margin-bottom:4px;font-weight:700">Coach Evaluation Note</label>
+          <textarea id="ec-note" rows="3" placeholder="e.g. Great perimeter shooting; focus on weak-hand layups & box-out." style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(245,197,24,0.3);border-radius:7px;color:#FAF0E6;font-size:.82rem;font-family:inherit;resize:vertical"></textarea>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px">
-          <button onclick="document.getElementById('edit-card-modal').style.display='none'" style="padding:7px 14px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#FAF0E6;border-radius:6px;cursor:pointer;font-size:.75rem">Batal</button>
-          <button onclick="saveEditCardName()" style="padding:7px 16px;border:none;background:linear-gradient(135deg,#8C162A,#B82538);color:#fff;border-radius:6px;cursor:pointer;font-weight:700;font-size:.75rem">Simpan</button>
+          <button onclick="document.getElementById('edit-card-modal').style.display='none'" style="padding:7px 14px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#FAF0E6;border-radius:6px;cursor:pointer;font-size:.75rem">Cancel</button>
+          <button onclick="saveEditCardName()" style="padding:7px 16px;border:none;background:linear-gradient(135deg,#8C162A,#B82538);color:#fff;border-radius:6px;cursor:pointer;font-weight:700;font-size:.75rem">Save</button>
         </div>
       </div>
     `;
@@ -454,22 +486,38 @@ window.openEditCardModal = function(playerId) {
   document.getElementById('ec-pid').value = p.id;
   document.getElementById('ec-nama').value = p.nama || '';
   document.getElementById('ec-kelas').value = p.kelas || 'X';
+  document.getElementById('ec-school').value = p.school_name || '';
+  document.getElementById('ec-dob').value = p.birth_date || '';
+  document.getElementById('ec-height').value = p.height_cm || '';
+  document.getElementById('ec-weight').value = p.weight_kg || '';
+  document.getElementById('ec-note').value = p.coach_note || '';
+  const adminFields = document.getElementById('ec-admin-fields');
+  if (adminFields) adminFields.style.display = role === 'admin' ? 'block' : 'none';
   modal.style.display = 'flex';
-  setTimeout(() => document.getElementById('ec-nama').focus(), 50);
+  setTimeout(() => document.getElementById(role === 'admin' ? 'ec-nama' : 'ec-note').focus(), 50);
 };
 
 window.saveEditCardName = function() {
+  const role = sessionStorage.getItem('mo_role');
   const pid = document.getElementById('ec-pid').value;
-  const nama = document.getElementById('ec-nama').value.trim();
-  const kelas = document.getElementById('ec-kelas').value;
-  if (!nama) {
-    showToast('Nama tidak boleh kosong', 'err');
-    return;
-  }
   const p = players.find(x => x.id === pid);
   if (!p) return;
-  p.nama = nama;
-  p.kelas = kelas;
+
+  if (role === 'admin') {
+    const nama = document.getElementById('ec-nama').value.trim();
+    const kelas = document.getElementById('ec-kelas').value.trim();
+    if (!nama) {
+      showToast('Name cannot be empty', 'err');
+      return;
+    }
+    p.nama = nama;
+    p.kelas = kelas;
+    p.school_name = document.getElementById('ec-school').value.trim();
+    p.birth_date = document.getElementById('ec-dob').value || '';
+    p.height_cm = Number(document.getElementById('ec-height').value) || 0;
+    p.weight_kg = Number(document.getElementById('ec-weight').value) || 0;
+  }
+  p.coach_note = document.getElementById('ec-note').value.trim();
 
   document.getElementById('edit-card-modal').style.display = 'none';
   savePlayers();
@@ -478,7 +526,7 @@ window.saveEditCardName = function() {
   renderInputView();
   renderRosterView();
   if (typeof renderAbsensiTable === 'function') renderAbsensiTable();
-  showToast('Nama pemain diperbarui!', 'ok');
+  showToast('Player details updated!', 'ok');
 };
 
 

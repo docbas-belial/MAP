@@ -28,7 +28,7 @@ export async function GET(request) {
 
     const { data: users, error } = await supabaseAdmin
       .from('users')
-      .select('id, username, name, role, team, player_id, school_name, club_name, ku_age, created_at, players(id, name, full_name, team, gender, grade, school_name, status)')
+      .select('id, username, name, role, team, player_id, school_name, club_name, ku_age, reset_requested, reset_note, reset_requested_at, created_at, players(id, name, full_name, team, gender, grade, school_name, status)')
       .order('created_at', { ascending: false });
 
     if (error) throw error;
@@ -181,7 +181,12 @@ export async function PATCH(request) {
     const patch = {};
     if (data.nama !== undefined && String(data.nama).trim()) patch.name = String(data.nama).trim();
     if (newUsername) patch.username = newUsername;
-    if (data.password && String(data.password).trim()) patch.password = hashPassword(String(data.password));
+    if (data.password && String(data.password).trim()) {
+      patch.password = hashPassword(String(data.password));
+      patch.reset_requested = false;
+      patch.reset_note = null;
+      patch.reset_requested_at = null;
+    }
     if (data.tim !== undefined) patch.team = String(data.tim).trim();
     if (data.asalSekolah !== undefined) patch.school_name = String(data.asalSekolah).trim() || null;
     if (data.asalClub !== undefined) patch.club_name = String(data.asalClub).trim() || null;

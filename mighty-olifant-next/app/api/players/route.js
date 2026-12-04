@@ -136,6 +136,10 @@ export async function GET(request) {
         team: p.team,
         kelas: p.grade,
         school_name: p.school_name || '',
+        birth_date: p.birth_date || '',
+        height_cm: p.height_cm || 0,
+        weight_kg: p.weight_kg || 0,
+        coach_note: p.coach_note || '',
         status: p.status,
         inRoster: inRoster,
         months: pMonths.length > 0 ? pMonths : [{
@@ -302,19 +306,30 @@ export async function POST(request) {
             gender: p.gender || 'Putra',
             team: p.team || 'SMA',
             grade: p.kelas || '',
+            school_name: p.school_name || '',
+            birth_date: p.birth_date || '',
+            height_cm: Number(p.height_cm) || 0,
+            weight_kg: Number(p.weight_kg) || 0,
+            coach_note: p.coach_note || '',
             status: 'active'
           })
           .select('id')
           .single();
         if (newP) playerId = newP.id;
       } else {
-        playerUpdates.push({
+        const upd = {
           id: playerId,
           name: p.nama,
           gender: p.gender || 'Putra',
           team: p.team || 'SMA',
           grade: p.kelas || ''
-        });
+        };
+        if (p.school_name !== undefined) upd.school_name = p.school_name || '';
+        if (p.birth_date !== undefined) upd.birth_date = p.birth_date || '';
+        if (p.height_cm !== undefined) upd.height_cm = Number(p.height_cm) || 0;
+        if (p.weight_kg !== undefined) upd.weight_kg = Number(p.weight_kg) || 0;
+        if (p.coach_note !== undefined) upd.coach_note = p.coach_note || '';
+        playerUpdates.push(upd);
       }
 
       // Collect player_months

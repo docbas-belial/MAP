@@ -36,6 +36,26 @@
           <span id="lg-btn-text">Sign In</span>
           <span class="lg-spinner" id="lg-spinner"></span>
         </button>
+        <div style="text-align:right;margin-top:10px">
+          <a onclick="switchToForgotGate()" style="font-size:.73rem;color:#E8B800;cursor:pointer;text-decoration:none;font-weight:600">Forgot Password?</a>
+        </div>
+      </form>
+      <form id="lg-form-forgot" style="display:none" onsubmit="return handleForgotPasswordGate(event)">
+        <div style="font-size:.75rem;color:#EAD7CE;margin-bottom:14px;line-height:1.5">Enter your username to send a password reset request to Admin.</div>
+        <div class="lg-field">
+          <label class="lg-label" for="fg-username">Username</label>
+          <div class="lg-input-wrap">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" id="fg-username" class="lg-input" placeholder="Enter your username" required/>
+          </div>
+        </div>
+        <div class="lg-field">
+          <label class="lg-label" for="fg-note">Note for Admin (Optional)</label>
+          <input type="text" id="fg-note" class="lg-input" style="padding-left:12px" placeholder="e.g. Please reset my password"/>
+        </div>
+        <button type="submit" class="lg-btn" id="fg-btn">
+          <span id="fg-btn-text">Send Reset Request</span>
+        </button>
       </form>
       <form id="lg-form-register" onsubmit="return handleRegisterGate(event)">
         <div class="lg-field">
@@ -497,6 +517,7 @@
       <button class="tab-btn" onclick="setAccountRoleFilter('pemain',this)">Player</button>
       <button class="tab-btn" onclick="setAccountRoleFilter('pelatih',this)">Coach</button>
       <button class="tab-btn" onclick="setAccountRoleFilter('guru',this)">Teacher</button>
+      <button class="tab-btn" id="ac-reset-tab" onclick="setAccountRoleFilter('reset',this)">🔔 Reset Requests</button>
     </div>
     <input class="search-box" type="text" id="ac-search" placeholder="Search name, username, school…" oninput="renderAccountsList()" style="max-width:280px"/>
   </div>
@@ -623,8 +644,16 @@
   <div id="modal-box">
     <div class="modal-ttl">Add New Player</div>
     <label class="fl">Full Name</label><input class="fi" id="m-name" type="text" placeholder="e.g. Jordan Smith"/>
-    <label class="fl">Grade / Kelas / KU</label><input class="fi" id="m-class" type="text" placeholder="e.g. XI / Sem 3 / KU-14"/>
-    <label class="fl">Team & Gender</label>
+    <label class="fl">Grade / KU / Sem</label><input class="fi" id="m-class" type="text" placeholder="e.g. XI / Sem 3 / U14"/>
+    <label class="fl">School / University / Club</label><input class="fi" id="m-school" type="text" placeholder="e.g. SMA Olifant"/>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label class="fl">Date of Birth</label><input class="fi" id="m-dob" type="date"/></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <div><label class="fl">Height</label><input class="fi" id="m-height" type="number" placeholder="cm"/></div>
+        <div><label class="fl">Weight</label><input class="fi" id="m-weight" type="number" placeholder="kg"/></div>
+      </div>
+    </div>
+    <label class="fl">Team &amp; Division</label>
     <select class="fi" id="m-teamgender">
       <option value="SMA|Putra">🔵 Senior Boys (SMA Putra)</option>
       <option value="SMA|Putri">🟠 Senior Girls (SMA Putri)</option>
