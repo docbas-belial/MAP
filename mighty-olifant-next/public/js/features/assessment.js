@@ -121,7 +121,7 @@ function renderAsmTable(){
   if(!_asmMonth){area.innerHTML='<div class="asmt-no-month">← Pilih bulan di atas</div>';return;}
 
   var mLabel=_asmMonth+' '+_asmYear;
-  var hdrColStyle='padding:6px 4px;font-size:.6rem;color:#7A9BC8;text-transform:uppercase;letter-spacing:.07em;text-align:center;font-weight:600;border-bottom:1px solid rgba(255,255,255,.06)';
+  var hdrColStyle='padding:6px 4px;font-size:.6rem;color:#D8B8BD;text-transform:uppercase;letter-spacing:.07em;text-align:center;font-weight:600;border-bottom:1px solid rgba(255,255,255,.06)';
   var catHdrStyle='text-align:center;padding:6px 4px;font-size:.62rem;font-weight:700;border-bottom:1px solid rgba(255,255,255,.1)';
 
   var rows=grp.map(function(p){
@@ -161,12 +161,12 @@ function renderAsmTable(){
         +'<input class="asmt-phys-inp" id="asmt-'+p.id+'-beep" data-pid="'+p.id+'" type="number" min="1" max="21" step="1" placeholder="Lvl" value="'+beep+'" '+ro+' style="width:36px;'+(readOnly?'opacity:.5;cursor:not-allowed':'')+';" oninput="asmLiveVO2(this.dataset.pid)"/>'
         +' <input class="asmt-phys-inp" id="asmt-'+p.id+'-shuttle" data-pid="'+p.id+'" type="number" min="1" max="20" step="1" placeholder="Sht" value="'+(m?m.shuttle||'':'')+'" '+ro+' style="width:30px;'+(readOnly?'opacity:.5;cursor:not-allowed':'')+';" oninput="asmLiveVO2(this.dataset.pid)"/>'
         +'</td>'
-      +'<td class="asmt-shot-cell" style="text-align:center;min-width:50px"><span id="asmt-'+p.id+'-vo2disp" style="color:#3ECFED;font-family:Barlow Condensed,sans-serif;font-weight:700;font-size:.82rem">'+(m&&m.vo2&&+m.vo2>0?parseFloat(m.vo2).toFixed(1):'—')+'</span></td>'
+      +'<td class="asmt-shot-cell" style="text-align:center;min-width:50px"><span id="asmt-'+p.id+'-vo2disp" style="color:#F5C518;font-family:Barlow Condensed,sans-serif;font-weight:700;font-size:.82rem">'+(m&&m.vo2&&+m.vo2>0?parseFloat(m.vo2).toFixed(1):'—')+'</span></td>'
       +'<td class="asmt-shot-cell"><input class="asmt-phys-inp" id="asmt-'+p.id+'-ill" type="number" min="10" max="40" step="0.1" placeholder="Sec" value="'+ill+'" '+ro+' style="'+(readOnly?'opacity:.5;cursor:not-allowed':'')+'"/></td>'
       +'</tr>';
   }).join('');
 
-  var noData=grp.length===0?'<tr><td colspan="6" style="text-align:center;padding:24px;color:#5A7AA8;font-size:.78rem">Tidak ada pemain di kategori ini</td></tr>':'';
+  var noData=grp.length===0?'<tr><td colspan="6" style="text-align:center;padding:24px;color:#C29BA2;font-size:.78rem">Tidak ada pemain di kategori ini</td></tr>':'';
   var existCount=grp.filter(function(p){return _asmFindOrNull(p)!==null;}).length;
   if(saveCount) saveCount.textContent=existCount>0?existCount+' pemain sudah punya data bulan ini':'';
 
@@ -174,8 +174,8 @@ function renderAsmTable(){
     +'<table class="asmt-tbl">'
     +'<thead>'
     +'<tr>'
-    +'<th rowspan="2" style="text-align:left;padding:8px 10px;color:#E8B800;font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;border-right:1px solid rgba(255,255,255,.06)">Player<br><span style="color:#5A7AA8;font-weight:400">'+mLabel+'</span></th>'
-    +'<th colspan="3" style="'+catHdrStyle+';color:#3ECFED">🎯 Shooting Test</th>'
+    +'<th rowspan="2" style="text-align:left;padding:8px 10px;color:#E8B800;font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;border-right:1px solid rgba(255,255,255,.06)">Player<br><span style="color:#C29BA2;font-weight:400">'+mLabel+'</span></th>'
+    +'<th colspan="3" style="'+catHdrStyle+';color:#F5C518">🎯 Shooting Test</th>'
     +'<th colspan="3" style="'+catHdrStyle+';color:#2ECC71;border-left:1px solid rgba(255,255,255,.06)">🏃 Physical Test</th>'
     +'</tr>'
     +'<tr>'
@@ -183,7 +183,7 @@ function renderAsmTable(){
     +'<th style="'+hdrColStyle+'">3-Point<br>Made / Att</th>'
     +'<th style="'+hdrColStyle+'">Free Throw<br>Made / Att</th>'
     +'<th style="'+hdrColStyle+';border-left:1px solid rgba(255,255,255,.06)">Beep Lvl<br>+ Shuttle</th>'
-    +'<th style="'+hdrColStyle+';color:#3ECFED">VO2max<br><span style=\'font-size:.52rem;opacity:.75\'>ml/kg/min</span></th>'
+    +'<th style="'+hdrColStyle+';color:#F5C518">VO2max<br><span style=\'font-size:.52rem;opacity:.75\'>ml/kg/min</span></th>'
     +'<th style="'+hdrColStyle+'">Agility<br>Seconds</th>'
     +'</tr>'
     +'</thead>'

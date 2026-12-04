@@ -3,7 +3,7 @@ function gradeClass(kelas){const k=(kelas||'').toUpperCase();if(k.includes('XII'
 function gradeLabel(kelas){const k=(kelas||'').toUpperCase();if(k.includes('XII'))return'XII';if(k.includes('XI'))return'XI';if(k.includes('IX'))return'IX';if(k.includes('VIII'))return'VIII';if(k.includes('VII'))return'VII';if(k.includes('X'))return'X';return k.split(' ')[0]||'?'}
 function gradeColorRGB(kelas){const g=gradeClass(kelas);return g==='gXII'?'245,197,24':g==='gXI'?'62,207,237':g==='gX'?'46,204,113':g==='gIX'?'139,92,246':g==='gVIII'?'236,72,153':g==='gVII'?'251,146,60':'148,163,184'}
 function colorBar(v,hi,mid){if(!v&&v!==0)return'#333';if(v===0)return'#333';return v>=hi?'#2ECC71':v>=mid?'#E8B800':'#E8445A'}
-function statColor(v,hi,mid){if(!v)return'#7A96C8';return v>=hi?'#2ECC71':v>=mid?'#E8B800':'#E8445A'}
+function statColor(v,hi,mid){if(!v)return'#D4B4B9';return v>=hi?'#2ECC71':v>=mid?'#E8B800':'#E8445A'}
 function attColor(v){return v>=80?'rgba(46,204,113,0.75)':v>=60?'rgba(245,197,24,0.75)':v>=30?'rgba(232,68,90,0.65)':'rgba(80,80,100,0.4)'}
 function attTextColor(v){return '#FFFFFF'}
 function perfLabel(v,type){
@@ -188,7 +188,7 @@ function renderCards(){
           <div style="font-size:12px;line-height:1">${m.att}%</div>
         </div>`;
       }).join('')
-      :'<div style="font-size:11px;color:#C4D4EF;padding:8px 0;letter-spacing:1px">No data yet</div>'}
+      :'<div style="font-size:11px;color:#EAD7CE;padding:8px 0;letter-spacing:1px">No data yet</div>'}
     </div>
     <div class="stat-row">
       <div class="stat-label">Avg Attendance</div>
@@ -210,7 +210,7 @@ function renderCards(){
           +'<div class="shoot-pill-row"><span class="spl">3PT</span><span class="spv" style="color:'+colorBar(+m.shoot3||0,40,30)+'">'+s3+'</span></div>'
           +'<div class="shoot-pill-row"><span class="spl">FT</span><span class="spv" style="color:'+colorBar(+m.shootFT||0,80,60)+'">'+ft+'</span></div>'
           +'</div>';
-      }).join(''):'<div style="font-size:11px;color:#C4D4EF;padding:8px 0;letter-spacing:1px">No data yet</div>'}
+      }).join(''):'<div style="font-size:11px;color:#EAD7CE;padding:8px 0;letter-spacing:1px">No data yet</div>'}
     </div>
     ${[['2PT avg',s2avg,60,45],['3PT avg',s3avg,40,30],['FT avg',ftavg,80,60]].map(([label,val,hi,mid])=>`
     <div class="stat-row">
@@ -226,7 +226,7 @@ function renderCards(){
       <div class="stat-label">Beep Test</div>
       <div class="stat-bar-wrap">
         <div class="bar-bg"><div class="bar-fill" style="width:${beepLast>0?Math.min(beepLast/16*100,100):0}%;background:${beepLast>0?colorBar(beepLast,10,8):'#333'}"></div></div>
-        <div class="stat-val" style="color:${beepLast>0?statColor(beepLast,10,8):'#7A96C8'}">${beepLast>0?'Lvl '+beepLast:'—'}</div>
+        <div class="stat-val" style="color:${beepLast>0?statColor(beepLast,10,8):'#D4B4B9'}">${beepLast>0?'Lvl '+beepLast:'—'}</div>
       </div>
     </div>
     <div class="stat-row">
@@ -240,7 +240,7 @@ function renderCards(){
       <div class="stat-label">Agility</div>
       <div class="stat-bar-wrap">
         <div class="bar-bg"><div class="bar-fill" style="width:${illLast>0?Math.min((25-illLast)/12*100,100):0}%;background:${illLast>0?colorBar(25-illLast,8,4):'#333'}"></div></div>
-        <div class="stat-val" style="color:${illLast>0?statColor(25-illLast,8,4):'#7A96C8'}">${illLast>5?illLast.toFixed(1)+'s':'—'}</div>
+        <div class="stat-val" style="color:${illLast>0?statColor(25-illLast,8,4):'#D4B4B9'}">${illLast>5?illLast.toFixed(1)+'s':'—'}</div>
       </div>
     </div>
   </div>
@@ -266,7 +266,7 @@ function renderCards(){
     if(sessionStorage.getItem('mo_role')==='pemain'){
       const s=totals(p);
       const pct=Math.min(s.total,100);
-      const barBg=pct>=70?'linear-gradient(90deg,#B8750A,#F5C518)':pct>=45?'linear-gradient(90deg,#C04020,#E06030)':'#5E78B8';
+      const barBg=pct>=70?'linear-gradient(90deg,#B8750A,#F5C518)':pct>=45?'linear-gradient(90deg,#8C162A,#B82538)':'#A66D76';
       const sortedM=sortMonths(p.months);
       const monthlyHtml=sortedM.map(m=>{
         const ms=scoreMonth(m,p.gender,p.inRoster);
@@ -275,10 +275,10 @@ function renderCards(){
       const scoreCardHtml=`
 <div class="total-strip" style="align-self:start;animation:pcFadeUp .35s ease both;animation-delay:.06s">
   <div style="margin-bottom:10px">
-    <div style="font-size:.59rem;font-weight:600;color:#C4D4EF;text-transform:uppercase;letter-spacing:.1em;margin-bottom:1px">Player Score · Running Total</div>
+    <div style="font-size:.59rem;font-weight:600;color:#EAD7CE;text-transform:uppercase;letter-spacing:.1em;margin-bottom:1px">Player Score · Running Total</div>
     <div style="display:flex;align-items:flex-end;gap:3px">
       <span class="ts-main">${s.total}</span>
-      <span style="font-family:'Barlow Condensed',sans-serif;font-size:.95rem;color:#7A9BC8;padding-bottom:5px">pts</span>
+      <span style="font-family:'Barlow Condensed',sans-serif;font-size:.95rem;color:#D8B8BD;padding-bottom:5px">pts</span>
     </div>
     <div style="height:4px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;margin-top:5px">
       <div style="height:100%;border-radius:99px;background:${barBg};transition:width .6s ease;width:${pct}%"></div>
@@ -289,8 +289,8 @@ function renderCards(){
   <div class="ts-row"><span class="ts-cat">🏃 Physical</span><span class="ts-val">${s.phys} pts</span></div>
   ${p.inRoster?`<div class="ts-row"><span class="ts-cat">🏆 Scrimmage</span><span class="ts-val">${s.scrim} pts</span></div><div class="ts-row"><span class="ts-cat">📋 Rubric</span><span class="ts-val">${s.rubric} pts</span></div>`:''}
   <div style="margin-top:9px;border-top:1px solid rgba(255,255,255,0.05);padding-top:8px">
-    <div style="font-size:.59rem;font-weight:600;color:#7A9BC8;text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px">Per Month</div>
-    <div>${monthlyHtml||'<div class="mb-row"><span class="mb-month" style="color:#7A9BC8">No data yet</span></div>'}</div>
+    <div style="font-size:.59rem;font-weight:600;color:#D8B8BD;text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px">Per Month</div>
+    <div>${monthlyHtml||'<div class="mb-row"><span class="mb-month" style="color:#D8B8BD">No data yet</span></div>'}</div>
   </div>
 </div>`;
       grid.innerHTML+=scoreCardHtml;
@@ -335,7 +335,7 @@ function renderCards(){
           labels:['Agility','2PT','3PT','Free Throw','VO2max'],
           datasets:[{data:[agilityNorm,s2a,s3a,fta,vo2Norm],borderColor:`rgba(${radarRGB},0.9)`,backgroundColor:`rgba(${radarRGB},0.14)`,pointBackgroundColor:pointColors,pointBorderColor:pointColors,borderWidth:1.8,pointRadius:3.5}]
         },
-        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{const lbs=['Agility (avg)','2PT %','3PT %','FT %','VO2 (norm)'];if(ctx.dataIndex===0&&illAvg>5)return` ${lbs[0]}: ${ctx.raw} (${illAvg.toFixed(1)}s)`;return` ${lbs[ctx.dataIndex]}: ${ctx.raw}`}}}},scales:{r:{min:0,max:100,grid:{color:'rgba(255,255,255,0.07)'},angleLines:{color:'rgba(255,255,255,0.07)'},pointLabels:{color:'#7A96C8',font:{size:9,family:"'Barlow Condensed',sans-serif"}},ticks:{display:false}}}}
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{const lbs=['Agility (avg)','2PT %','3PT %','FT %','VO2 (norm)'];if(ctx.dataIndex===0&&illAvg>5)return` ${lbs[0]}: ${ctx.raw} (${illAvg.toFixed(1)}s)`;return` ${lbs[ctx.dataIndex]}: ${ctx.raw}`}}}},scales:{r:{min:0,max:100,grid:{color:'rgba(255,255,255,0.07)'},angleLines:{color:'rgba(255,255,255,0.07)'},pointLabels:{color:'#D4B4B9',font:{size:9,family:"'Barlow Condensed',sans-serif"}},ticks:{display:false}}}}
       });
     });
   });
@@ -357,7 +357,7 @@ function downloadCard(playerId, playerName) {
   showToast('Processing image...');
 
   html2canvas(card, {
-    backgroundColor: '#0C1C36',
+    backgroundColor: '#240910',
     scale: 2,
     useCORS: true,
     logging: false,
@@ -400,22 +400,22 @@ window.openEditCardModal = function(playerId) {
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'edit-card-modal';
-    modal.style.cssText = 'position:fixed;inset:0;background:rgba(5,10,25,.88);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(12,3,6,.88);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px;';
     modal.innerHTML = `
-      <div style="background:#1E3270;border:1px solid rgba(245,197,24,0.35);border-radius:14px;padding:20px;max-width:360px;width:100%;color:#D4E0F7">
+      <div style="background:#38101A;border:1px solid rgba(245,197,24,0.35);border-radius:14px;padding:20px;max-width:360px;width:100%;color:#FAF0E6">
         <h3 style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.15rem;color:#E8B800;margin-bottom:14px;text-transform:uppercase;letter-spacing:.06em">Edit Data Pemain</h3>
         <input type="hidden" id="ec-pid"/>
         <div style="margin-bottom:12px">
-          <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Nama Pemain</label>
-          <input id="ec-nama" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);border-radius:7px;color:#D4E0F7;font-size:.85rem"/>
+          <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Nama Pemain</label>
+          <input id="ec-nama" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);border-radius:7px;color:#FAF0E6;font-size:.85rem"/>
         </div>
         <div style="margin-bottom:16px">
-          <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Kelas / Grade / KU</label>
-          <input id="ec-kelas" placeholder="Misal: XI / Sem 3 / KU-14" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);border-radius:7px;color:#D4E0F7;font-size:.85rem"/>
+          <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Kelas / Grade / KU</label>
+          <input id="ec-kelas" placeholder="Misal: XI / Sem 3 / KU-14" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);border-radius:7px;color:#FAF0E6;font-size:.85rem"/>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px">
-          <button onclick="document.getElementById('edit-card-modal').style.display='none'" style="padding:7px 14px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#D4E0F7;border-radius:6px;cursor:pointer;font-size:.75rem">Batal</button>
-          <button onclick="saveEditCardName()" style="padding:7px 16px;border:none;background:linear-gradient(135deg,#C04020,#E06030);color:#fff;border-radius:6px;cursor:pointer;font-weight:700;font-size:.75rem">Simpan</button>
+          <button onclick="document.getElementById('edit-card-modal').style.display='none'" style="padding:7px 14px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#FAF0E6;border-radius:6px;cursor:pointer;font-size:.75rem">Batal</button>
+          <button onclick="saveEditCardName()" style="padding:7px 16px;border:none;background:linear-gradient(135deg,#8C162A,#B82538);color:#fff;border-radius:6px;cursor:pointer;font-weight:700;font-size:.75rem">Simpan</button>
         </div>
       </div>
     `;

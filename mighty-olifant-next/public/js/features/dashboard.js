@@ -21,8 +21,8 @@ function renderDashboard(){
       __cardsHtml += `
       <div class="kard" style="padding:13px 15px">
         <div class="stat-lbl">${t.label}</div>
-        <div class="stat-num" style="color:${t.color}">${grp.length} <span style="font-size:1rem;color:#C4D4EF">players</span></div>
-        <div style="font-size:.63rem;color:#C4D4EF">avg ${avgOf(grp)} pts · roster ${rCnt}/12</div>
+        <div class="stat-num" style="color:${t.color}">${grp.length} <span style="font-size:1rem;color:#EAD7CE">players</span></div>
+        <div style="font-size:.63rem;color:#EAD7CE">avg ${avgOf(grp)} pts · roster ${rCnt}/12</div>
       </div>`;
     }
   });
@@ -31,8 +31,8 @@ function renderDashboard(){
   __cardsHtml += `
     <div class="kard" style="padding:13px 15px">
       <div class="stat-lbl">Total Players</div>
-      <div class="stat-num" style="color:#D4E0F7">${__scoped ? __totalRegistered : players.filter(p=>!p.__absSessions).length}</div>
-      <div style="font-size:.63rem;color:#C4D4EF">registered</div>
+      <div class="stat-num" style="color:#FAF0E6">${__scoped ? __totalRegistered : players.filter(p=>!p.__absSessions).length}</div>
+      <div style="font-size:.63rem;color:#EAD7CE">registered</div>
     </div>`;
 
   document.getElementById('dash-summary').innerHTML = __cardsHtml;
@@ -71,7 +71,7 @@ function drawRadar(id,vals,stroke,fill){
     const v=vals[i]||0,x=cx+Math.cos(a)*R*v,y=cy+Math.sin(a)*R*v;
     ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fillStyle=stroke;ctx.fill();
     const lx=cx+Math.cos(a)*(R+21),ly=cy+Math.sin(a)*(R+21)-2;
-    ctx.fillStyle='#C4D4EF';ctx.font='600 9.5px Inter';ctx.textAlign='center';ctx.fillText(labels[i],lx,ly);
+    ctx.fillStyle='#EAD7CE';ctx.font='600 9.5px Inter';ctx.textAlign='center';ctx.fillText(labels[i],lx,ly);
     ctx.fillStyle=stroke;ctx.font='700 9.5px Inter';
     ctx.fillText(Math.round(v*100)+'%',lx,ly+11);
   });
@@ -89,7 +89,7 @@ function drawLineChart(){
     ? __allTeams.filter(function(t){return t.timKey===__myTim||(__myTim==='SMP-Putra'&&t.timKey==='SMP');})
     : __allTeams;
   if(!teams.length) teams=__allTeams;
-  document.getElementById('line-legend').innerHTML=teams.map(t=>`<span style="display:flex;align-items:center;gap:4px;font-size:.63rem;color:#C4D4EF"><span style="width:12px;height:3px;background:${t.color};border-radius:2px;display:inline-block"></span>${t.label}</span>`).join('');
+  document.getElementById('line-legend').innerHTML=teams.map(t=>`<span style="display:flex;align-items:center;gap:4px;font-size:.63rem;color:#EAD7CE"><span style="width:12px;height:3px;background:${t.color};border-radius:2px;display:inline-block"></span>${t.label}</span>`).join('');
   const W=cvs.offsetWidth||600,H=180;
   cvs.width=W;cvs.height=H;
   const ctx=cvs.getContext('2d');ctx.clearRect(0,0,W,H);
@@ -119,7 +119,7 @@ function drawLineChart(){
     pts.forEach(pt=>{
       if(!pt)return;
       ctx.beginPath();ctx.arc(pt.x,pt.y,3.5,0,Math.PI*2);ctx.fillStyle=s.color;ctx.fill();
-      ctx.beginPath();ctx.arc(pt.x,pt.y,2,0,Math.PI*2);ctx.fillStyle='#0E1A3A';ctx.fill();
+      ctx.beginPath();ctx.arc(pt.x,pt.y,2,0,Math.PI*2);ctx.fillStyle='#1B070B';ctx.fill();
     });
   });
 }
@@ -181,7 +181,7 @@ function renderRankTable(tab){
   group=group.map(p=>({p,s:totals(p)})).sort((a,b)=>b.s.total-a.s.total);
   const wrap=document.getElementById('rank-table-wrap');
   if(!group.length){
-    wrap.innerHTML=`<div class="kard" style="padding:40px;text-align:center;color:#7A9BC8;font-size:.85rem">No players found for ${team} ${gRaw}.<br><br><button class="btn-add" onclick="openModal()">+ Add Player</button></div>`;
+    wrap.innerHTML=`<div class="kard" style="padding:40px;text-align:center;color:#D8B8BD;font-size:.85rem">No players found for ${team} ${gRaw}.<br><br><button class="btn-add" onclick="openModal()">+ Add Player</button></div>`;
     return;
   }
   wrap.innerHTML=`<div class="kard" style="overflow:hidden"><div class="lb-wrap">
@@ -204,15 +204,15 @@ function renderRankTable(tab){
     tr.innerHTML=`
       <td><div class="rbadge ${rc}">${i+1}</div></td>
       <td><div style="font-weight:600;font-size:.83rem">${escHtml(p.nama)}</div>${p.inRoster?'<span class="pill pill-12" style="margin-top:2px">★12</span>':''}</td>
-      <td class="hide-sm" style="font-size:.72rem;color:#C4D4EF">${escHtml(p.kelas)}</td>
+      <td class="hide-sm" style="font-size:.72rem;color:#EAD7CE">${escHtml(p.kelas)}</td>
       <td><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700">${s.att}</span></td>
       <td><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700">${s.shoot}</span></td>
       <td class="hide-sm"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700">${s.phys}</span></td>
-      <td><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;color:${p.inRoster?'#D4E0F7':'#3D558A'}">${p.inRoster?s.scrim:'—'}</span></td>
-      <td><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;color:${p.inRoster?'#D4E0F7':'#3D558A'}">${p.inRoster?s.rubric:'—'}</span></td>
+      <td><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;color:${p.inRoster?'#FAF0E6':'#3D558A'}">${p.inRoster?s.scrim:'—'}</span></td>
+      <td><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;color:${p.inRoster?'#FAF0E6':'#3D558A'}">${p.inRoster?s.rubric:'—'}</span></td>
       <td><span class="tscore ${sc}">${s.total}</span></td>
       <td class="hide-sm"><div class="sbar-t"><div class="sbar-f ${bc}" style="width:0" data-w="${Math.min(s.total,100)}%"></div></div></td>
-      ${sessionStorage.getItem("mo_role")==="pelatih" ? "" : '<td><span style="font-size:.62rem;color:#E06030;font-weight:600">Edit →</span></td>'}` ;
+      ${sessionStorage.getItem("mo_role")==="pelatih" ? "" : '<td><span style="font-size:.62rem;color:#B82538;font-weight:600">Edit →</span></td>'}` ;
     tbody.appendChild(tr);
   });
   requestAnimationFrame(()=>document.querySelectorAll('.sbar-f').forEach(b=>b.style.width=b.dataset.w));

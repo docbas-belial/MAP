@@ -48,7 +48,7 @@ function renderRosterView(){
         </div>
         <div style="font-size:.58rem;font-weight:600;color:#E8B800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(245,197,24,0.12)">✅ In Roster</div>
         <div id="roster-in-${g.key}"></div>
-        <div style="font-size:.58rem;font-weight:600;color:#C4D4EF;text-transform:uppercase;letter-spacing:.08em;margin-top:10px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,0.05)">⏳ Not Selected</div>
+        <div style="font-size:.58rem;font-weight:600;color:#EAD7CE;text-transform:uppercase;letter-spacing:.08em;margin-top:10px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,0.05)">⏳ Not Selected</div>
         <div id="roster-out-${g.key}"></div>
       </div>`).join('');
   }
@@ -77,13 +77,13 @@ function renderRosterView(){
       d.innerHTML=`<div style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:.95rem;color:#E8B800;width:18px;text-align:center;flex-shrink:0">${i+1}</div>
         <div style="flex:1;min-width:0">
           <div style="font-weight:600;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(p.nama)}</div>
-          <div style="font-size:.58rem;color:#C4D4EF;margin-top:2px">${escHtml(p.kelas)}</div>
+          <div style="font-size:.58rem;color:#EAD7CE;margin-top:2px">${escHtml(p.kelas)}</div>
         </div>
         <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1rem;color:#E8B800;flex-shrink:0">${s.total}</div>
         <span class="pill-sel pill" style="font-size:.58rem;padding:2px 6px" onclick="removeFromRoster('${p.id}')">✕</span>`;
       inL.appendChild(d);
     });
-    if(!inP.length)inL.innerHTML='<div style="font-size:.72rem;color:#7A9BC8;padding:8px 0;font-style:italic">None yet</div>';
+    if(!inP.length)inL.innerHTML='<div style="font-size:.72rem;color:#D8B8BD;padding:8px 0;font-style:italic">None yet</div>';
 
     // Belum Dipilih list
     const outL=document.getElementById('roster-out-'+key);
@@ -95,16 +95,16 @@ function renderRosterView(){
       const d=document.createElement('div');d.className='roster-player-row';
       d.innerHTML=`<div style="flex:1;min-width:0">
           <div style="font-weight:600;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(p.nama)}</div>
-          <div style="font-size:.58rem;color:#C4D4EF;margin-top:2px">${escHtml(p.kelas)}</div>
+          <div style="font-size:.58rem;color:#EAD7CE;margin-top:2px">${escHtml(p.kelas)}</div>
         </div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.9rem;color:#C4D4EF;flex-shrink:0">${s.total}</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.9rem;color:#EAD7CE;flex-shrink:0">${s.total}</div>
         ${isFull
           ?`<span class="pill" style="font-size:.56rem;padding:2px 5px;background:rgba(239,68,68,.08);color:#FCA5A5;border:1px solid rgba(239,68,68,.2);cursor:default">12/12</span>`
           :`<span class="pill-sel pill" style="font-size:.56rem;padding:2px 5px" onclick="addToRoster('${p.id}')">+</span>`
         }`;
       outL.appendChild(d);
     });
-    if(!outP.length)outL.innerHTML='<div style="font-size:.72rem;color:#7A9BC8;padding:8px 0;font-style:italic">All selected</div>';
+    if(!outP.length)outL.innerHTML='<div style="font-size:.72rem;color:#D8B8BD;padding:8px 0;font-style:italic">All selected</div>';
   });
 }
 

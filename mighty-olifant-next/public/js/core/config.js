@@ -1,4 +1,4 @@
-Chart.defaults.color='#7A96C8';
+Chart.defaults.color='#D4B4B9';
 Chart.defaults.font.family="'Barlow Condensed',sans-serif";
 
 // ════════════ DATA ════════════
@@ -9,7 +9,7 @@ let kelasFilter='all';
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const TEAMS=[
   {key:'SMA-Putra',  team:'SMA',  gender:'Putra', label:'Senior Boys',  short:'SM', color:'#3B82F6', rgba:'rgba(59,130,246,',  tab:'sma-m',  radar:'radar-sma-m',  icon:'🔵', pill:'pill-sma'},
-  {key:'SMA-Putri',  team:'SMA',  gender:'Putri', label:'Senior Girls', short:'SF', color:'#E06030', rgba:'rgba(224,96,48,',   tab:'sma-f',  radar:'radar-sma-f',  icon:'🟠', pill:'pill-sma'},
+  {key:'SMA-Putri',  team:'SMA',  gender:'Putri', label:'Senior Girls', short:'SF', color:'#B82538', rgba:'rgba(184,37,56,',   tab:'sma-f',  radar:'radar-sma-f',  icon:'🟠', pill:'pill-sma'},
   {key:'SMP',        team:'SMP',  gender:'Putra', label:'Junior Boys',  short:'JM', color:'#8B5CF6', rgba:'rgba(139,92,246,',  tab:'smp-m',  radar:'radar-smp-m',  icon:'🟣', pill:'pill-smp'},
   {key:'SMP-Putri',  team:'SMP',  gender:'Putri', label:'Junior Girls', short:'JF', color:'#EC4899', rgba:'rgba(236,72,153,',  tab:'smp-f',  radar:'radar-smp-f',  icon:'🩷', pill:'pill-smp'},
   {key:'UNIV-Putra', team:'UNIV', gender:'Putra', label:'Univ Putra',   short:'UM', color:'#06B6D4', rgba:'rgba(6,182,212,',   tab:'univ-m', radar:'radar-univ-m', icon:'🔷', pill:'pill-sma'},

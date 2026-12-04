@@ -43,17 +43,17 @@ window.openProfileModal = function() {
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'profile-modal';
-    modal.style.cssText = 'position:fixed;inset:0;background:rgba(5,10,25,.9);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(12,3,6,.9);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px;';
     modal.innerHTML = `
-      <div style="background:#1E3270;border:1px solid rgba(245,197,24,0.35);border-radius:16px;padding:22px;max-width:420px;width:100%;color:#D4E0F7;box-shadow:0 20px 50px rgba(0,0,0,0.45)">
+      <div style="background:#38101A;border:1px solid rgba(245,197,24,0.35);border-radius:16px;padding:22px;max-width:420px;width:100%;color:#FAF0E6;box-shadow:0 20px 50px rgba(0,0,0,0.45)">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
           <h3 style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.25rem;color:#E8B800;text-transform:uppercase;letter-spacing:.08em">User Profile</h3>
           <span id="prof-role-badge" style="font-size:.65rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px;background:rgba(245,197,24,0.14);border:1px solid rgba(245,197,24,0.35);color:#E8B800"></span>
         </div>
 
         <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:16px">
-          <div id="prof-photo-preview" style="width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#2D3C8E,#1C2B6B);border:2px solid rgba(245,197,24,0.45);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:2rem;color:#E8B800;overflow:hidden;margin-bottom:8px">A</div>
-          <label style="cursor:pointer;font-size:.7rem;font-weight:700;color:#3ECFED;background:rgba(62,207,237,0.1);border:1px solid rgba(62,207,237,0.3);padding:4px 12px;border-radius:99px">
+          <div id="prof-photo-preview" style="width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#8C162A,#5C1120);border:2px solid rgba(245,197,24,0.45);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:2rem;color:#E8B800;overflow:hidden;margin-bottom:8px">A</div>
+          <label style="cursor:pointer;font-size:.7rem;font-weight:700;color:#F5C518;background:rgba(245,197,24,0.1);border:1px solid rgba(245,197,24,0.3);padding:4px 12px;border-radius:99px">
             📷 Ganti Foto
             <input type="file" id="prof-photo-input" accept="image/*" style="display:none" onchange="handleProfilePhotoUpload(event)"/>
           </label>
@@ -61,54 +61,54 @@ window.openProfileModal = function() {
 
         <div id="prof-fields-staff" style="display:none">
           <div style="margin-bottom:11px">
-            <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Nama</label>
-            <input id="prof-name" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#D4E0F7;font-size:.85rem"/>
+            <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Nama</label>
+            <input id="prof-name" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#FAF0E6;font-size:.85rem"/>
           </div>
           <div style="margin-bottom:11px">
-            <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Email</label>
-            <input id="prof-email" type="email" placeholder="nama@email.com" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#D4E0F7;font-size:.85rem"/>
+            <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Email</label>
+            <input id="prof-email" type="email" placeholder="nama@email.com" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#FAF0E6;font-size:.85rem"/>
           </div>
           <div style="margin-bottom:14px">
-            <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Jobdesk</label>
-            <input id="prof-jobdesk" placeholder="Misal: Head Coach / Basketball Admin / PE Teacher" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#D4E0F7;font-size:.85rem"/>
+            <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Jobdesk</label>
+            <input id="prof-jobdesk" placeholder="Misal: Head Coach / Basketball Admin / PE Teacher" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#FAF0E6;font-size:.85rem"/>
           </div>
         </div>
 
         <div id="prof-fields-player" style="display:none">
-          <div id="prof-p-cat-badge" style="font-size:.68rem;font-weight:700;color:#3ECFED;background:rgba(62,207,237,0.1);border:1px solid rgba(62,207,237,0.25);padding:5px 10px;border-radius:7px;margin-bottom:11px;text-align:center"></div>
+          <div id="prof-p-cat-badge" style="font-size:.68rem;font-weight:700;color:#F5C518;background:rgba(245,197,24,0.1);border:1px solid rgba(245,197,24,0.25);padding:5px 10px;border-radius:7px;margin-bottom:11px;text-align:center"></div>
           <div style="margin-bottom:10px">
-            <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Nama Lengkap</label>
-            <input id="prof-p-fullname" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#D4E0F7;font-size:.85rem"/>
+            <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Nama Lengkap</label>
+            <input id="prof-p-fullname" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#FAF0E6;font-size:.85rem"/>
           </div>
           <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-bottom:10px">
             <div>
-              <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Asal Sekolah / Univ / Klub</label>
-              <input id="prof-p-school" placeholder="e.g. SMA Olifant" style="width:100%;padding:8px 8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#D4E0F7;font-size:.82rem"/>
+              <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Asal Sekolah / Univ / Klub</label>
+              <input id="prof-p-school" placeholder="e.g. SMA Olifant" style="width:100%;padding:8px 8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#FAF0E6;font-size:.82rem"/>
             </div>
             <div>
-              <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Tanggal Lahir</label>
-              <input id="prof-p-dob" type="date" style="width:100%;padding:8px 8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#D4E0F7;font-size:.82rem"/>
+              <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Tanggal Lahir</label>
+              <input id="prof-p-dob" type="date" style="width:100%;padding:8px 8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#FAF0E6;font-size:.82rem"/>
             </div>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">
             <div>
-              <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Kelas / Sem / KU</label>
-              <input id="prof-p-grade" placeholder="XII / Sem 3 / U16" style="width:100%;padding:8px 8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#D4E0F7;font-size:.85rem"/>
+              <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Kelas / Sem / KU</label>
+              <input id="prof-p-grade" placeholder="XII / Sem 3 / U16" style="width:100%;padding:8px 8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#FAF0E6;font-size:.85rem"/>
             </div>
             <div>
-              <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Tinggi (cm)</label>
-              <input id="prof-p-height" type="number" placeholder="175" style="width:100%;padding:8px 8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#D4E0F7;font-size:.85rem"/>
+              <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Tinggi (cm)</label>
+              <input id="prof-p-height" type="number" placeholder="175" style="width:100%;padding:8px 8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#FAF0E6;font-size:.85rem"/>
             </div>
             <div>
-              <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Berat (kg)</label>
-              <input id="prof-p-weight" type="number" placeholder="68" style="width:100%;padding:8px 8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#D4E0F7;font-size:.85rem"/>
+              <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Berat (kg)</label>
+              <input id="prof-p-weight" type="number" placeholder="68" style="width:100%;padding:8px 8px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#FAF0E6;font-size:.85rem"/>
             </div>
           </div>
         </div>
 
         <div style="display:flex;justify-content:flex-end;gap:8px">
-          <button onclick="document.getElementById('profile-modal').style.display='none'" style="padding:8px 14px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#D4E0F7;border-radius:7px;cursor:pointer;font-size:.78rem">Tutup</button>
-          <button id="prof-save-btn" onclick="saveProfileModal()" style="padding:8px 18px;border:none;background:linear-gradient(135deg,#C04020,#E06030);color:#fff;border-radius:7px;cursor:pointer;font-weight:700;font-size:.78rem">Simpan Profile</button>
+          <button onclick="document.getElementById('profile-modal').style.display='none'" style="padding:8px 14px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#FAF0E6;border-radius:7px;cursor:pointer;font-size:.78rem">Tutup</button>
+          <button id="prof-save-btn" onclick="saveProfileModal()" style="padding:8px 18px;border:none;background:linear-gradient(135deg,#8C162A,#B82538);color:#fff;border-radius:7px;cursor:pointer;font-weight:700;font-size:.78rem">Simpan Profile</button>
         </div>
       </div>
     `;

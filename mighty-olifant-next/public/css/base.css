@@ -1,12 +1,12 @@
 /* ═══════════════════════════════════════════
    OLIFANT COLOR SYSTEM
-   Navy:   #1C2B6B (dark) / #2D3C8E (brand)
-   Orange: #E06030
+   Navy:   #5C1120 (dark) / #8C162A (brand)
+   Orange: #B82538
    Yellow: #F5C518
-   BG:     #0E1A3A (darkest navy)
-   Surface:#172860
-   Card:   #1E3270
+   BG:     #1B070B (darkest navy)
+   Surface:#2A0B12
+   Card:   #38101A
 ════════════════════════════════════════════ */
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Inter',sans-serif;background:#0E1A3A;color:#D4E0F7;min-height:100vh;overflow-x:hidden}
+body{font-family:'Inter',sans-serif;background:#1B070B;color:#FAF0E6;min-height:100vh;overflow-x:hidden}
 

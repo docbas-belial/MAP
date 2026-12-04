@@ -66,7 +66,7 @@ function renderSeasonDropdown() {
   let html = `
     <select id="season-selector" onchange="switchSeason(this.value)" style="background:rgba(245,197,24,0.12);border:1px solid rgba(245,197,24,0.35);color:#E8B800;font-size:.72rem;font-weight:700;padding:4px 8px;border-radius:7px;cursor:pointer;outline:none;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;text-transform:uppercase">
       ${allSeasons.map(s => `
-        <option value="${s.id}" ${s.id === currentSeasonId ? 'selected' : ''} style="background:#0E1A3A;color:#D4E0F7">
+        <option value="${s.id}" ${s.id === currentSeasonId ? 'selected' : ''} style="background:#1B070B;color:#FAF0E6">
           ${s.name} ${s.status === 'archived' ? '(Arsip)' : '(Aktif)'}
         </option>
       `).join('')}
@@ -75,7 +75,7 @@ function renderSeasonDropdown() {
 
   if (role === 'admin') {
     html += `
-      <button onclick="openNewSeasonModal()" title="Buat Season Baru" style="background:rgba(224,96,48,0.2);border:1px solid rgba(224,96,48,0.5);color:#FDBA74;border-radius:6px;padding:3px 7px;font-size:.68rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif">+ Season</button>
+      <button onclick="openNewSeasonModal()" title="Buat Season Baru" style="background:rgba(184,37,56,0.2);border:1px solid rgba(184,37,56,0.5);color:#FDBA74;border-radius:6px;padding:3px 7px;font-size:.68rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif">+ Season</button>
     `;
     if (allSeasons.length > 1) {
       html += `
@@ -208,7 +208,7 @@ function loadPlayers(targetSeasonId){
             <div style="font-size:1.5rem;margin-bottom:8px">⚠</div>
             <div style="font-weight:700;margin-bottom:6px">Gagal memuat data</div>
             <div>${pesanUser}</div>
-            <button onclick="loadPlayers()" style="margin-top:12px;padding:7px 16px;border-radius:7px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);color:#D4E0F7;font-size:.78rem;cursor:pointer;font-family:Inter,sans-serif">🔄 Coba Lagi</button>
+            <button onclick="loadPlayers()" style="margin-top:12px;padding:7px 16px;border-radius:7px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);color:#FAF0E6;font-size:.78rem;cursor:pointer;font-family:Inter,sans-serif">🔄 Coba Lagi</button>
           </div>
         `;
       }
@@ -235,31 +235,31 @@ window.openNewSeasonModal = function() {
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'season-modal';
-    modal.style.cssText = 'position:fixed;inset:0;background:rgba(5,10,25,.9);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(12,3,6,.9);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px;';
     modal.innerHTML = `
-      <div style="background:#1E3270;border:1px solid rgba(245,197,24,0.3);border-radius:14px;padding:20px;max-width:560px;width:100%;color:#D4E0F7;max-height:90vh;display:flex;flex-direction:column">
+      <div style="background:#38101A;border:1px solid rgba(245,197,24,0.3);border-radius:14px;padding:20px;max-width:560px;width:100%;color:#FAF0E6;max-height:90vh;display:flex;flex-direction:column">
         <h3 style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.25rem;color:#E8B800;margin-bottom:12px;text-transform:uppercase;letter-spacing:.06em">Buat Season Baru</h3>
         <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:12px">
           <div>
-            <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Nama Season</label>
-            <input id="ns-name" placeholder="Misal: Season 2025-2026" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:7px;color:#D4E0F7;font-size:.82rem"/>
+            <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Nama Season</label>
+            <input id="ns-name" placeholder="Misal: Season 2025-2026" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:7px;color:#FAF0E6;font-size:.82rem"/>
           </div>
           <div>
-            <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Tahun</label>
-            <input id="ns-year" type="number" placeholder="2026" value="${new Date().getFullYear()}" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:7px;color:#D4E0F7;font-size:.82rem"/>
+            <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Tahun</label>
+            <input id="ns-year" type="number" placeholder="2026" value="${new Date().getFullYear()}" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:7px;color:#FAF0E6;font-size:.82rem"/>
           </div>
         </div>
         <div style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-          <label style="display:flex;align-items:center;gap:8px;font-size:.75rem;color:#C4D4EF;cursor:pointer">
+          <label style="display:flex;align-items:center;gap:8px;font-size:.75rem;color:#EAD7CE;cursor:pointer">
             <input type="checkbox" id="ns-carry" checked onchange="toggleSeasonPlayerList()" style="cursor:pointer"/>
             Lanjutkan pemain aktif &amp; atur kenaikan kelas / kelulusan
           </label>
           <span id="ns-summary-badge" style="font-size:.68rem;font-weight:700;color:#E8B800"></span>
         </div>
-        <div id="ns-player-list-wrap" style="border:1px solid rgba(255,255,255,0.1);border-radius:9px;background:rgba(9,17,42,0.55);overflow-y:auto;max-height:260px;margin-bottom:14px;padding:6px 10px"></div>
+        <div id="ns-player-list-wrap" style="border:1px solid rgba(255,255,255,0.1);border-radius:9px;background:rgba(18,4,7,0.55);overflow-y:auto;max-height:260px;margin-bottom:14px;padding:6px 10px"></div>
         <div style="display:flex;justify-content:flex-end;gap:8px">
-          <button onclick="closeNewSeasonModal()" style="padding:7px 14px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#D4E0F7;border-radius:6px;cursor:pointer;font-size:.75rem">Batal</button>
-          <button onclick="submitNewSeason()" style="padding:7px 16px;border:none;background:linear-gradient(135deg,#C04020,#E06030);color:#fff;border-radius:6px;cursor:pointer;font-weight:700;font-size:.75rem">Simpan Season</button>
+          <button onclick="closeNewSeasonModal()" style="padding:7px 14px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#FAF0E6;border-radius:6px;cursor:pointer;font-size:.75rem">Batal</button>
+          <button onclick="submitNewSeason()" style="padding:7px 16px;border:none;background:linear-gradient(135deg,#8C162A,#B82538);color:#fff;border-radius:6px;cursor:pointer;font-weight:700;font-size:.75rem">Simpan Season</button>
         </div>
       </div>
     `;
@@ -283,7 +283,7 @@ window.renderSeasonPlayerList = function() {
     .sort((a, b) => (a.team + a.gender + a.kelas + a.nama).localeCompare(b.team + b.gender + b.kelas + b.nama));
 
   if (!activePlayers.length) {
-    wrap.innerHTML = '<div style="padding:16px;text-align:center;color:#7A9BC8;font-size:.75rem">Belum ada pemain aktif.</div>';
+    wrap.innerHTML = '<div style="padding:16px;text-align:center;color:#D8B8BD;font-size:.75rem">Belum ada pemain aktif.</div>';
     return;
   }
 
@@ -297,10 +297,10 @@ window.renderSeasonPlayerList = function() {
     return `
       <div class="ns-player-row" data-pid="${p.id}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,0.06)">
         <div style="min-width:0;flex:1">
-          <div style="font-size:.78rem;font-weight:600;color:#D4E0F7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(p.nama)}</div>
-          <div style="font-size:.62rem;color:#7A9BC8">${escHtml(p.team || '')} ${escHtml(p.gender || '')} · Kelas ${escHtml(curG || '—')}</div>
+          <div style="font-size:.78rem;font-weight:600;color:#FAF0E6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(p.nama)}</div>
+          <div style="font-size:.62rem;color:#D8B8BD">${escHtml(p.team || '')} ${escHtml(p.gender || '')} · Kelas ${escHtml(curG || '—')}</div>
         </div>
-        <select class="ns-trans-sel" data-pid="${p.id}" onchange="updateSeasonSummary()" style="background:#172860;border:1px solid rgba(255,255,255,0.16);border-radius:6px;padding:4px 8px;color:${badgeColor};font-size:.7rem;font-weight:700;cursor:pointer;outline:none">
+        <select class="ns-trans-sel" data-pid="${p.id}" onchange="updateSeasonSummary()" style="background:#2A0B12;border:1px solid rgba(255,255,255,0.16);border-radius:6px;padding:4px 8px;color:${badgeColor};font-size:.7rem;font-weight:700;cursor:pointer;outline:none">
           ${!isGrad && nxt !== curG ? `<option value="promote:${nxt}" ${defVal === 'promote:' + nxt ? 'selected' : ''} style="color:#2ECC71">⬆️ Naik Kelas → ${nxt}</option>` : ''}
           <option value="stay:${curG}" ${defVal === 'stay:' + curG ? 'selected' : ''} style="color:#E8B800">⏸️ Tetap Kelas (${curG || '—'})</option>
           <option value="graduated" ${defVal === 'graduated' ? 'selected' : ''} style="color:#FCA5A5">🎓 Lulus (Alumni)</option>

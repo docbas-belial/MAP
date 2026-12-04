@@ -325,7 +325,7 @@ function updateAbsSummaryRow(p){
   if(!teamSessions.length){sumEl.innerHTML='—';return}
   const {pct, H, S, I, A} = absStats(p);
   const cls = pct>=85?'abs-pct-hi':pct>=70?'abs-pct-md':'abs-pct-lo';
-  sumEl.innerHTML=`<span class="abs-summary-col ${cls}">${pct}%</span><div style="font-size:.55rem;color:#C4D4EF;margin-top:1px">${H}H·${S}S·${I}I·${A}A</div>`;
+  sumEl.innerHTML=`<span class="abs-summary-col ${cls}">${pct}%</span><div style="font-size:.55rem;color:#EAD7CE;margin-top:1px">${H}H·${S}S·${I}I·${A}A</div>`;
 }
 
 function absStats(p){
@@ -429,31 +429,31 @@ function renderAbsensiTable(){
       const gPlayers = players.filter(p=>!p.__absSessions && playerTeamKey(p)===g.key);
       const monthLabel = absTableMonth === 'all' ? '' : ` — ${absTableMonth}`;
       // Group header row
-      tbHTML += `<tr><td colspan="100" style="padding:10px 12px 6px;background:#0E1A3A">
+      tbHTML += `<tr><td colspan="100" style="padding:10px 12px 6px;background:#1B070B">
         <div style="display:flex;align-items:center;justify-content:space-between">
           <span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.9rem;letter-spacing:.12em;text-transform:uppercase;color:${g.color}">${g.label}${monthLabel}</span>
-          <span style="font-size:.6rem;color:#C4D4EF">${sessions.length} sessions · ${gPlayers.length} players</span>
+          <span style="font-size:.6rem;color:#EAD7CE">${sessions.length} sessions · ${gPlayers.length} players</span>
         </div>
       </td></tr>`;
       // Sub-header: tanggal sesi
       if(sessions.length){
-        tbHTML += `<tr style="background:#09112A">
-          <th class="abs-th-name" style="position:sticky;left:0;background:#09112A;text-align:left;padding:5px 12px;font-size:.59rem;color:#C4D4EF;text-transform:uppercase;letter-spacing:.1em">Player</th>`;
+        tbHTML += `<tr style="background:#120407">
+          <th class="abs-th-name" style="position:sticky;left:0;background:#120407;text-align:left;padding:5px 12px;font-size:.59rem;color:#EAD7CE;text-transform:uppercase;letter-spacing:.1em">Player</th>`;
         sessions.forEach(s=>{
           tbHTML += `<th style="min-width:52px;max-width:65px;padding:4px 3px;text-align:center">
             <div style="font-size:.63rem;color:#E8B800;font-weight:800">${s.date}</div>
-            <div style="font-size:.53rem;color:#C4D4EF">${s.month.slice(0,3)}</div>
-            <div style="font-size:.5rem;color:#C4D4EF">${s.day.slice(0,3)}</div>
+            <div style="font-size:.53rem;color:#EAD7CE">${s.month.slice(0,3)}</div>
+            <div style="font-size:.5rem;color:#EAD7CE">${s.day.slice(0,3)}</div>
             ${role === 'admin' ? `<button class="abs-del-btn" style="margin-top:2px" onclick="deleteAbsSession('${s.id}')">✕</button>` : ''}
           </th>`;
         });
-        tbHTML += `<th style="min-width:70px;text-align:center;font-size:.59rem;color:#C4D4EF;text-transform:uppercase;letter-spacing:.08em">Summary${absTableMonth!=='all'?' (bulan ini)':' (total)'}</th></tr>`;
+        tbHTML += `<th style="min-width:70px;text-align:center;font-size:.59rem;color:#EAD7CE;text-transform:uppercase;letter-spacing:.08em">Summary${absTableMonth!=='all'?' (bulan ini)':' (total)'}</th></tr>`;
       } else {
-        tbHTML += `<tr><td colspan="100" style="padding:8px 16px;color:#7A9BC8;font-size:.72rem;font-style:italic">Tidak ada sesi untuk bulan ${absTableMonth}.</td></tr>`;
+        tbHTML += `<tr><td colspan="100" style="padding:8px 16px;color:#D8B8BD;font-size:.72rem;font-style:italic">Tidak ada sesi untuk bulan ${absTableMonth}.</td></tr>`;
       }
       // Player rows
       if(!gPlayers.length){
-        tbHTML += `<tr><td colspan="100" style="padding:12px 16px;color:#7A9BC8;font-size:.75rem">Belum ada pemain ${g.label}.</td></tr>`;
+        tbHTML += `<tr><td colspan="100" style="padding:12px 16px;color:#D8B8BD;font-size:.75rem">Belum ada pemain ${g.label}.</td></tr>`;
       } else if(sessions.length) {
         gPlayers.forEach(p=>{
           // Summary: jika filter bulan aktif, hitung per bulan itu; jika 'all', hitung total
@@ -465,7 +465,7 @@ function renderAbsensiTable(){
           tbHTML += `<tr class="abs-tr">
             <td class="abs-td-name">
               <div style="font-weight:600;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px">${escHtml(p.nama)}</div>
-              <div style="font-size:.57rem;color:#C4D4EF">${escHtml(p.kelas)}</div>
+              <div style="font-size:.57rem;color:#EAD7CE">${escHtml(p.kelas)}</div>
             </td>`;
           sessions.forEach(s=>{
             const val = (p.attendance||{})[s.id] || '';
@@ -484,11 +484,11 @@ function renderAbsensiTable(){
               </td>`;
             }
           });
-          tbHTML += `<td id="asum-${p.id}" style="text-align:center;padding:4px 6px"><span class="abs-summary-col ${cls}">${pPct}%</span><div style="font-size:.53rem;color:#C4D4EF;margin-top:1px">${pH}H·${pS}S·${pI}I·${pA}A</div></td></tr>`;
+          tbHTML += `<td id="asum-${p.id}" style="text-align:center;padding:4px 6px"><span class="abs-summary-col ${cls}">${pPct}%</span><div style="font-size:.53rem;color:#EAD7CE;margin-top:1px">${pH}H·${pS}S·${pI}I·${pA}A</div></td></tr>`;
         });
       }
       // Spacer between groups
-      tbHTML += `<tr><td colspan="100" style="height:10px;background:#0E1A3A"></td></tr>`;
+      tbHTML += `<tr><td colspan="100" style="height:10px;background:#1B070B"></td></tr>`;
     });
     thead.innerHTML = '';
     tbody.innerHTML = tbHTML;
@@ -505,8 +505,8 @@ function renderAbsensiTable(){
     sessions.forEach(s=>{
       thHTML += `<th style="min-width:52px;max-width:65px">
         <div style="font-size:.65rem;color:#E8B800;font-weight:800">${s.date}</div>
-        <div style="font-size:.55rem;color:#C4D4EF">${s.month.slice(0,3)}</div>
-        <div style="font-size:.52rem;color:#C4D4EF">${s.day.slice(0,3)}</div>
+        <div style="font-size:.55rem;color:#EAD7CE">${s.month.slice(0,3)}</div>
+        <div style="font-size:.52rem;color:#EAD7CE">${s.day.slice(0,3)}</div>
         ${role === 'admin' ? `<button class="abs-del-btn" style="margin-top:3px" onclick="deleteAbsSession('${s.id}')">✕</button>` : ''}
       </th>`;
     });
@@ -514,11 +514,11 @@ function renderAbsensiTable(){
     thead.innerHTML = thHTML;
 
     if(!filteredPlayers.length){
-      tbody.innerHTML=`<tr><td colspan="${sessions.length+2}" style="text-align:center;padding:36px;color:#7A9BC8;font-size:.85rem">Belum ada pemain untuk tim ini.</td></tr>`;
+      tbody.innerHTML=`<tr><td colspan="${sessions.length+2}" style="text-align:center;padding:36px;color:#D8B8BD;font-size:.85rem">Belum ada pemain untuk tim ini.</td></tr>`;
       return;
     }
     if(!sessions.length){
-      tbody.innerHTML=`<tr><td colspan="3" style="text-align:center;padding:36px;color:#7A9BC8;font-size:.85rem">Tidak ada sesi untuk bulan ${absTableMonth}.</td></tr>`;
+      tbody.innerHTML=`<tr><td colspan="3" style="text-align:center;padding:36px;color:#D8B8BD;font-size:.85rem">Tidak ada sesi untuk bulan ${absTableMonth}.</td></tr>`;
       return;
     }
     let tbHTML = '';
@@ -532,7 +532,7 @@ function renderAbsensiTable(){
       tbHTML += `<tr class="abs-tr">
         <td class="abs-td-name">
           <div style="font-weight:600;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px">${escHtml(p.nama)}</div>
-          <div style="font-size:.57rem;color:#C4D4EF;white-space:nowrap">${escHtml(p.kelas)} · ${p.team} ${p.gender}</div>
+          <div style="font-size:.57rem;color:#EAD7CE;white-space:nowrap">${escHtml(p.kelas)} · ${p.team} ${p.gender}</div>
         </td>`;
       sessions.forEach(s=>{
         const val = (p.attendance||{})[s.id] || '';
@@ -552,7 +552,7 @@ function renderAbsensiTable(){
         }
       });
       tbHTML += `<td id="asum-${p.id}" style="text-align:center">
-        <span class="abs-summary-col ${cls}">${pPct}%</span><div style="font-size:.55rem;color:#C4D4EF;margin-top:1px">${pH}H·${pS}S·${pI}I·${pA}A</div>
+        <span class="abs-summary-col ${cls}">${pPct}%</span><div style="font-size:.55rem;color:#EAD7CE;margin-top:1px">${pH}H·${pS}S·${pI}I·${pA}A</div>
       </td></tr>`;
     });
     tbody.innerHTML = tbHTML;

@@ -35,9 +35,9 @@ function onPlayerSelect(){
   } else {
     // Tidak ada bulan sama sekali — tampilkan pesan kosong
     const area=document.getElementById('month-form-area');
-    if(area) area.innerHTML='<div style="padding:28px 16px;text-align:center;color:#7A9BC8;font-size:.82rem;line-height:1.8">'
+    if(area) area.innerHTML='<div style="padding:28px 16px;text-align:center;color:#D8B8BD;font-size:.82rem;line-height:1.8">'
       +'<div style="font-size:2rem;margin-bottom:8px">📅</div>'
-      +'<div style="font-weight:600;color:#C4D4EF;margin-bottom:4px">Belum ada data bulan</div>'
+      +'<div style="font-weight:600;color:#EAD7CE;margin-bottom:4px">Belum ada data bulan</div>'
       +'<div>Klik <strong style="color:#E8B800">+ Month</strong> di atas untuk mulai menambahkan bulan.</div>'
       +'</div>';
   }
@@ -57,7 +57,7 @@ function syncToggle(p){
   box.className='tog-box'+(p.inRoster?' on':'');
   const lbl=document.getElementById('tog-label');
   lbl.textContent=p.inRoster?'In Roster 12 ✓':'Add to Roster 12';
-  lbl.style.color=p.inRoster?'#E8B800':'#7A96C8';
+  lbl.style.color=p.inRoster?'#E8B800':'#D4B4B9';
   document.getElementById('tog-count').textContent=(grp?grp.label+' ':'')+n+'/12';
 }
 function toggleRoster(){
@@ -108,7 +108,7 @@ function addMonth(p,triggerBtn){
 
   const picker=document.createElement('div');
   picker.id='month-picker-wrap';
-  picker.style.cssText='position:fixed;background:#1E3270;border:1px solid rgba(245,197,24,.3);border-radius:12px;padding:12px;z-index:999;box-shadow:0 -4px 32px rgba(0,0,0,.7);min-width:260px';
+  picker.style.cssText='position:fixed;background:#38101A;border:1px solid rgba(245,197,24,.3);border-radius:12px;padding:12px;z-index:999;box-shadow:0 -4px 32px rgba(0,0,0,.7);min-width:260px';
 
   function buildPicker(){
     picker.innerHTML='';
@@ -116,11 +116,11 @@ function addMonth(p,triggerBtn){
     const hdr=document.createElement('div');
     hdr.style.cssText='display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px';
     hdr.innerHTML=`
-      <span style="font-size:.58rem;font-weight:700;color:#C4D4EF;text-transform:uppercase;letter-spacing:.1em">Select Month</span>
+      <span style="font-size:.58rem;font-weight:700;color:#EAD7CE;text-transform:uppercase;letter-spacing:.1em">Select Month</span>
       <div style="display:flex;align-items:center;gap:6px">
-        <button id="py-prev" style="width:24px;height:24px;border-radius:5px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#C4D4EF;font-size:.85rem;cursor:pointer;display:flex;align-items:center;justify-content:center">‹</button>
+        <button id="py-prev" style="width:24px;height:24px;border-radius:5px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#EAD7CE;font-size:.85rem;cursor:pointer;display:flex;align-items:center;justify-content:center">‹</button>
         <span id="py-label" style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1rem;color:#E8B800;min-width:44px;text-align:center">${_pickerYear}</span>
-        <button id="py-next" style="width:24px;height:24px;border-radius:5px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#C4D4EF;font-size:.85rem;cursor:pointer;display:flex;align-items:center;justify-content:center">›</button>
+        <button id="py-next" style="width:24px;height:24px;border-radius:5px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#EAD7CE;font-size:.85rem;cursor:pointer;display:flex;align-items:center;justify-content:center">›</button>
       </div>`;
     picker.appendChild(hdr);
 
@@ -144,11 +144,11 @@ function addMonth(p,triggerBtn){
         'transition:background .15s;line-height:1;',
         isUsed
           ?'border:1px solid rgba(46,204,113,.15);background:rgba(46,204,113,.06);color:#2D6B4A;cursor:not-allowed;'
-          :'border:1px solid rgba(245,197,24,.28);background:#1E3270;color:#E8B800;cursor:pointer;'
+          :'border:1px solid rgba(245,197,24,.28);background:#38101A;color:#E8B800;cursor:pointer;'
       ].join('');
       if(!isUsed){
         btn.onmouseover=()=>btn.style.background='rgba(245,197,24,.18)';
-        btn.onmouseout=()=>btn.style.background='#1E3270';
+        btn.onmouseout=()=>btn.style.background='#38101A';
         btn.onclick=()=>{
           picker.remove();
           const m=blankMonth(mn,_pickerYear);p.months.push(m);curMonth=m.id;
@@ -162,7 +162,7 @@ function addMonth(p,triggerBtn){
 
     // ── Info: sisa bulan tersedia ──
     const info=document.createElement('div');
-    info.style.cssText='margin-top:9px;font-size:.59rem;color:#7A9BC8;text-align:center;border-top:1px solid rgba(255,255,255,.06);padding-top:8px';
+    info.style.cssText='margin-top:9px;font-size:.59rem;color:#D8B8BD;text-align:center;border-top:1px solid rgba(255,255,255,.06);padding-top:8px';
     info.textContent=availCount===0
       ?'✓ Semua bulan sudah ditambahkan untuk tahun ini'
       :`${availCount} bulan tersedia · ${usedThisYear.size} sudah ada`;
@@ -230,14 +230,14 @@ function renderMonthForm(p,m){
   <!-- ── SHOOTING ── -->
   <div class="asmt-panel" id="asmt-shooting" style="display:none">
     <div class="mc-head"><span class="mc-title">🎯 Shooting Test — ${mYearLabel}</span><span class="mc-pts">Max 15 pts</span></div>
-    <div style="font-size:.62rem;color:#7A9BC8;margin-bottom:12px">Masukkan Made dan Attempt. Persentase &amp; skor dihitung otomatis.</div>
+    <div style="font-size:.62rem;color:#D8B8BD;margin-bottom:12px">Masukkan Made dan Attempt. Persentase &amp; skor dihitung otomatis.</div>
     <div class="shoot-grid-hdr">
-      <span style="font-size:.59rem;color:#7A9BC8;text-transform:uppercase;letter-spacing:.08em">Shot Type</span>
-      <span style="font-size:.59rem;color:#7A9BC8;text-align:center">Made</span>
+      <span style="font-size:.59rem;color:#D8B8BD;text-transform:uppercase;letter-spacing:.08em">Shot Type</span>
+      <span style="font-size:.59rem;color:#D8B8BD;text-align:center">Made</span>
       <span></span>
-      <span style="font-size:.59rem;color:#7A9BC8;text-align:center">Attempt</span>
+      <span style="font-size:.59rem;color:#D8B8BD;text-align:center">Attempt</span>
       <span style="font-size:.59rem;color:#E8B800;text-align:center">%</span>
-      <span style="font-size:.59rem;color:#7A9BC8;text-align:right">Score</span>
+      <span style="font-size:.59rem;color:#D8B8BD;text-align:right">Score</span>
     </div>
     ${[
       ['2-Point',  'f-2pt', m.shoot2Made||'', m.shoot2Att||'', disp2,  '≥70=5 | 50-69=4 | 30-49=3 | 10-29=2 | &lt;10=1', 'lv-2pt'],
@@ -245,9 +245,9 @@ function renderMonthForm(p,m){
       ['Free Throw','f-ft', m.ftMade   ||'', m.ftAtt    ||'', dispFT, '≥90=5 | 70-89=4 | 50-69=3 | 30-49=2 | &lt;30=1', 'lv-ft']
     ].map(([lbl,id,made,att,pctDisp,hint,lvId])=>`
     <div class="shoot-grid">
-      <span style="font-size:.73rem;font-weight:600;color:#C4D4EF">${lbl}</span>
+      <span style="font-size:.73rem;font-weight:600;color:#EAD7CE">${lbl}</span>
       <input class="inp-num" id="${id}-made" type="number" min="0" max="999" placeholder="0" value="${made}" oninput="liveUpdate()" style="text-align:center"/>
-      <span style="text-align:center;color:#7A9BC8;font-size:.9rem;font-weight:700">/</span>
+      <span style="text-align:center;color:#D8B8BD;font-size:.9rem;font-weight:700">/</span>
       <input class="inp-num" id="${id}-att"  type="number" min="0" max="999" placeholder="0" value="${att}"  oninput="liveUpdate()" style="text-align:center"/>
       <span id="${id}-pct" style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.95rem;color:#E8B800;text-align:center">${pctDisp}</span>
       <span class="inp-pts-live" id="${lvId}" style="text-align:right">—</span>
@@ -260,7 +260,7 @@ function renderMonthForm(p,m){
     <div class="mc-head"><span class="mc-title">🏃 Physical Test — ${mYearLabel}</span><span class="mc-pts">Max 15 pts · setiap 2–3 bln</span></div>
     <div class="inp-row"><span class="inp-label">Beep Test</span><input class="inp-num" type="number" id="f-beep" min="1" max="21" placeholder="Level" value="${m.beep}" oninput="liveUpdate()"/><span class="inp-unit">Lvl</span>&nbsp;<input class="inp-num" type="number" id="f-shuttle" min="1" max="20" placeholder="Shuttle" value="${m.shuttle||''}" oninput="liveUpdate()" style="width:70px"/><span class="inp-unit">Sht</span><span class="inp-hint">≥10=10 | 9=8 | 8=6 | 7=4 | &lt;7=2</span><span class="inp-pts-live" id="lv-beep">—</span></div>
     <div class="inp-row"><span class="inp-label">Agility</span><input class="inp-num" type="number" id="f-ill" min="10" max="40" step="0.1" placeholder="Seconds" value="${m.illinois}" oninput="liveUpdate()"/><span class="inp-unit">s</span><span class="inp-hint">${ilH}</span><span class="inp-pts-live" id="lv-ill">—</span></div>
-    <div class="inp-row"><span class="inp-label">VO2max</span><input class="inp-num" type="number" id="f-vo2" min="10" max="80" step="0.1" placeholder="—" value="${m.vo2||''}" readonly style="opacity:.75;cursor:default;background:rgba(62,207,237,0.06);border-color:rgba(62,207,237,0.2);width:72px"/><span style="font-size:.6rem;color:#7A9BC8;flex-shrink:0">ml/kg/min</span><span class="inp-hint" style="color:#5ABFE0">⚡ Auto-kalkulasi (Léger 1988)</span><span class="inp-pts-live" id="lv-vo2" style="color:#3ECFED">—</span></div>
+    <div class="inp-row"><span class="inp-label">VO2max</span><input class="inp-num" type="number" id="f-vo2" min="10" max="80" step="0.1" placeholder="—" value="${m.vo2||''}" readonly style="opacity:.75;cursor:default;background:rgba(245,197,24,0.06);border-color:rgba(245,197,24,0.2);width:72px"/><span style="font-size:.6rem;color:#D8B8BD;flex-shrink:0">ml/kg/min</span><span class="inp-hint" style="color:#5ABFE0">⚡ Auto-kalkulasi (Léger 1988)</span><span class="inp-pts-live" id="lv-vo2" style="color:#F5C518">—</span></div>
   </div>
 
   <!-- ── SCORES ── -->
@@ -273,7 +273,7 @@ function renderMonthForm(p,m){
     <div class="inp-row" style="flex-wrap:wrap;gap:14px">
       ${['coach','hustle','iq','leadership'].map((cat,ci)=>{
         const lb=['Coachability','Hustle','Basketball IQ','Leadership'];
-        return `<div><div style="font-size:.59rem;color:#C4D4EF;font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px">${lb[ci]}</div>
+        return `<div><div style="font-size:.59rem;color:#EAD7CE;font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px">${lb[ci]}</div>
           <div class="rub-stars" id="rub-${cat}">${[1,2,3,4,5].map(v=>`<button class="rub-btn${m[cat]>=v?' on':''}" data-cat="${cat}" data-val="${v}" onclick="setRub('${cat}',${v})">${v}</button>`).join('')}</div></div>`;
       }).join('')}
       <span class="inp-pts-live" id="lv-rub" style="margin-left:auto;align-self:flex-end">—</span>
@@ -290,7 +290,7 @@ function renderMonthForm(p,m){
   // Safety: pelatih tidak bisa edit apapun di Input Data
   if(sessionStorage.getItem("mo_role") === "pelatih"){
     const warn = document.createElement('div');
-    warn.style.cssText = 'padding:9px 13px;background:rgba(224,96,48,0.08);border:1px dashed rgba(224,96,48,0.3);border-radius:8px;color:#FDBA74;font-size:.75rem;margin-bottom:12px;display:flex;align-items:center;gap:7px';
+    warn.style.cssText = 'padding:9px 13px;background:rgba(184,37,56,0.08);border:1px dashed rgba(184,37,56,0.3);border-radius:8px;color:#FDBA74;font-size:.75rem;margin-bottom:12px;display:flex;align-items:center;gap:7px';
     warn.innerHTML = '<span style="font-size:1rem">🔒</span> Read-only mode — Coaches cannot edit player data.';
     area.insertBefore(warn, area.firstChild);
     area.querySelectorAll('input,select,button').forEach(function(el){
@@ -393,9 +393,9 @@ function deleteMonth(mid){
   if(curMonth) renderMonthForm(p,p.months.find(m=>m.id===curMonth));
   else {
     const area=document.getElementById('month-form-area');
-    if(area) area.innerHTML='<div style="padding:28px 16px;text-align:center;color:#7A9BC8;font-size:.82rem;line-height:1.8">'
+    if(area) area.innerHTML='<div style="padding:28px 16px;text-align:center;color:#D8B8BD;font-size:.82rem;line-height:1.8">'
       +'<div style="font-size:2rem;margin-bottom:8px">📅</div>'
-      +'<div style="font-weight:600;color:#C4D4EF;margin-bottom:4px">Belum ada data bulan</div>'
+      +'<div style="font-weight:600;color:#EAD7CE;margin-bottom:4px">Belum ada data bulan</div>'
       +'<div>Klik <strong style="color:#E8B800">+ Month</strong> di atas untuk mulai menambahkan bulan.</div>'
       +'</div>';
   }
@@ -414,7 +414,7 @@ function updateStrip(p){
   const bar=document.getElementById('ts-bar');
   const pct=Math.min(s.total,100);
   bar.style.width=pct+'%';
-  bar.style.background=pct>=70?'linear-gradient(90deg,#B8750A,#F5C518)':pct>=45?'linear-gradient(90deg,#C04020,#E06030)':'#5E78B8';
+  bar.style.background=pct>=70?'linear-gradient(90deg,#B8750A,#F5C518)':pct>=45?'linear-gradient(90deg,#8C162A,#B82538)':'#A66D76';
   const mb=document.getElementById('ts-monthly');mb.innerHTML='';
   p.months.forEach(m=>{const ms=scoreMonth(m,p.gender,p.inRoster);const row=document.createElement('div');row.className='mb-row';row.innerHTML=`<span class="mb-month">${m.label}</span><span class="mb-score">${ms.total} pts</span>`;mb.appendChild(row)});
 }

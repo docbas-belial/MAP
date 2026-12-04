@@ -58,8 +58,8 @@ function _renderBulkDeleteList(){
     return `<div style="padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
         <div style="flex:1;min-width:0">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.95rem;color:#D4E0F7">${e.label} ${e.year}</div>
-          <div style="font-size:.62rem;color:#7A9BC8;margin-top:2px">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.95rem;color:#FAF0E6">${e.label} ${e.year}</div>
+          <div style="font-size:.62rem;color:#D8B8BD;margin-top:2px">
             ${e.count} pemain
             ${hasAtt?`<span style="color:#FDBA74;margin-left:6px">· ⚠ ${e.withAtt} punya absensi</span>`:'<span style="color:#5A8A5A;margin-left:6px">· absensi kosong</span>'}
             ${hasAsm?`<span style="color:#FDBA74;margin-left:6px">· ⚠ ${e.withAsm} punya assessment</span>`:'<span style="color:#5A8A5A;margin-left:6px">· assessment kosong</span>'}
@@ -197,7 +197,7 @@ function _updateBulkAddPreview(){
 
   prev.innerHTML = willAdd
     ? `<span style="color:#2ECC71">＋ ${willAdd} pemain</span> akan ditambahkan bulan <strong>${mn} ${yr}</strong>`+
-      (alreadyHave?` <span style="color:#7A9BC8">· ${alreadyHave} pemain sudah punya, dilewati</span>`:'')
+      (alreadyHave?` <span style="color:#D8B8BD">· ${alreadyHave} pemain sudah punya, dilewati</span>`:'')
     : `<span style="color:#FDBA74">⚠ Semua ${realPlayers.length} pemain sudah punya bulan ${mn} ${yr}. Tidak ada yang ditambahkan.</span>`;
 }
 
