@@ -1,23 +1,101 @@
 // ════════════ DASHBOARD ════════════
+let _dashCat = 'all'; // all | SEKOLAH | UNIV | KU
+let _dashGender = 'all'; // all | Putra | Putri
+let _dashKu = 'all'; // all | U12..U18
+
+function dashMatchKu(kelas, target) {
+  if (!target || target === 'all') return true;
+  const pk = String(kelas || '').toUpperCase().trim().replace(/^KU-?/, 'U');
+  const tg = String(target).toUpperCase().trim().replace(/^KU-?/, 'U');
+  return pk === tg || pk === tg.replace(/^U/, '');
+}
+
+function getDashGroup(t) {
+  let grp = getGroup(t.team, t.gender);
+  if (_dashCat === 'KU' && _dashKu !== 'all') {
+    grp = grp.filter(p => dashMatchKu(p.kelas, _dashKu));
+  }
+  return grp;
+}
+
+function dashTeamMatches(t) {
+  if (_dashCat === 'SEKOLAH' && t.team !== 'SMA' && t.team !== 'SMP') return false;
+  if (_dashCat === 'UNIV' && t.team !== 'UNIV') return false;
+  if (_dashCat === 'KU' && t.team !== 'KU') return false;
+  if (_dashGender !== 'all' && t.gender !== _dashGender) return false;
+  return true;
+}
+
+function setDashCat(val) {
+  _dashCat = val || 'all';
+  if (_dashCat !== 'KU') _dashKu = 'all';
+  renderDashboard();
+}
+
+function setDashGender(g) {
+  _dashGender = g || 'all';
+  renderDashboard();
+}
+
+function setDashKu(ku) {
+  _dashKu = ku || 'all';
+  renderDashboard();
+}
+
+function renderDashCatBar() {
+  const bar = document.getElementById('dash-cat-bar');
+  if (!bar) return;
+  const __role = sessionStorage.getItem('mo_role') || 'admin';
+  if (__role === 'pelatih') {
+    bar.style.display = 'none';
+    return;
+  }
+  bar.style.display = 'flex';
+  const kuSelect = _dashCat === 'KU' ? `
+    <select class="cat-age-sel" onchange="setDashKu(this.value)">
+      <option value="all" ${_dashKu==='all'?'selected':''}>Semua KU (U12 - U18)</option>
+      ${['U12','U13','U14','U15','U16','U17','U18'].map(u => `<option value="${u}" ${_dashKu===u?'selected':''}>${u}</option>`).join('')}
+    </select>
+  ` : '';
+  bar.innerHTML = `
+    <select class="cat-sel" onchange="setDashCat(this.value)">
+      <option value="all" ${_dashCat==='all'?'selected':''}>Semua Kategori</option>
+      <option value="SEKOLAH" ${_dashCat==='SEKOLAH'?'selected':''}>🏫 Sekolah (SMA & SMP)</option>
+      <option value="UNIV" ${_dashCat==='UNIV'?'selected':''}>🎓 Universitas</option>
+      <option value="KU" ${_dashCat==='KU'?'selected':''}>🏀 Club (KU 12–18)</option>
+    </select>
+    ${kuSelect}
+    <div class="cat-sub-group">
+      <button class="cat-sub-btn ${_dashGender==='all'?'active':''}" onclick="setDashGender('all')">Semua</button>
+      <button class="cat-sub-btn ${_dashGender==='Putra'?'active':''}" onclick="setDashGender('Putra')">Putra</button>
+      <button class="cat-sub-btn ${_dashGender==='Putri'?'active':''}" onclick="setDashGender('Putri')">Putri</button>
+    </div>
+  `;
+}
+
 function renderDashboard(){
+  renderDashCatBar();
   const avgOf=g=>g.length?(g.reduce((a,p)=>a+totals(p).total,0)/g.length).toFixed(1):'—';
   const __role = sessionStorage.getItem("mo_role") || "admin";
   const __myTim = sessionStorage.getItem("mo_tim") || "";
   const __scoped = (__role === "pelatih" && __myTim);
 
-  const visibleTeams = TEAMS.filter(t => !__scoped || t.key === __myTim || (__myTim==='SMP-Putra' && t.key==='SMP'));
+  const visibleTeams = TEAMS.filter(t => {
+    if (__scoped) return t.key === __myTim || (__myTim==='SMP-Putra' && t.key==='SMP');
+    return dashTeamMatches(t);
+  });
   const __chipParts = [];
   let __cardsHtml = '';
   let __totalRegistered = 0;
 
   visibleTeams.forEach(t => {
-    const grp = getGroup(t.team, t.gender);
+    const grp = getDashGroup(t);
     const rCnt = grp.filter(p => p.inRoster).length;
     __totalRegistered += grp.length;
     __chipParts.push(`${t.short} ${rCnt}/12`);
 
-    // Show summary card if team has players or it's one of the main 3 or scoped
-    if (grp.length > 0 || ['SMA-Putra','SMA-Putri','SMP'].includes(t.key) || __scoped) {
+    const isDefaultVisible = (_dashCat === 'all' && _dashGender === 'all') ? ['SMA-Putra','SMA-Putri','SMP'].includes(t.key) : true;
+    if (grp.length > 0 || isDefaultVisible || __scoped) {
       __cardsHtml += `
       <div class="kard" style="padding:13px 15px">
         <div class="stat-lbl">${t.label}</div>
@@ -31,19 +109,21 @@ function renderDashboard(){
   __cardsHtml += `
     <div class="kard" style="padding:13px 15px">
       <div class="stat-lbl">Total Players</div>
-      <div class="stat-num" style="color:#FAF0E6">${__scoped ? __totalRegistered : players.filter(p=>!p.__absSessions).length}</div>
+      <div class="stat-num" style="color:#FAF0E6">${__totalRegistered}</div>
       <div style="font-size:.63rem;color:#EAD7CE">registered</div>
     </div>`;
 
   document.getElementById('dash-summary').innerHTML = __cardsHtml;
 
   TEAMS.forEach(t => {
-    const grp = getGroup(t.team, t.gender);
+    const grp = getDashGroup(t);
     const cntEl = document.getElementById(`r-${t.tab}-cnt`);
     if (cntEl) cntEl.textContent = grp.length + ' players';
     const canvas = document.getElementById(t.radar);
     if (canvas && canvas.closest('.kard')) {
-      const showCard = (!__scoped || t.key === __myTim) && (grp.length > 0 || ['SMA-Putra','SMA-Putri','SMP'].includes(t.key) || __scoped);
+      const teamMatched = __scoped ? (t.key === __myTim || (__myTim==='SMP-Putra' && t.key==='SMP')) : dashTeamMatches(t);
+      const isDefaultVisible = (_dashCat === 'all' && _dashGender === 'all') ? ['SMA-Putra','SMA-Putri','SMP'].includes(t.key) : true;
+      const showCard = teamMatched && (grp.length > 0 || isDefaultVisible || __scoped);
       canvas.closest('.kard').style.display = showCard ? '' : 'none';
       if (showCard) drawRadar(t.radar, radarAvg(grp), t.color, t.rgba + '0.15)');
     }
@@ -81,8 +161,10 @@ function drawLineChart(){
   const cvs=document.getElementById('line-chart');if(!cvs)return;
   const allMSet=new Set();players.filter(p=>!p.__absSessions&&p.months).forEach(p=>p.months.forEach(m=>allMSet.add(m.label)));
   const allM=MONTHS.filter(m=>allMSet.has(m));
-  const __allTeams = TEAMS.map(t => ({label: t.label, color: t.color, group: getGroup(t.team, t.gender), timKey: t.key}))
-    .filter(t => t.group.length > 0 || ['SMA-Putra','SMA-Putri','SMP'].includes(t.timKey));
+  const __allTeams = TEAMS
+    .filter(t => dashTeamMatches(t))
+    .map(t => ({label: t.label, color: t.color, group: getDashGroup(t), timKey: t.key}))
+    .filter(t => t.group.length > 0 || ((_dashCat === 'all' && _dashGender === 'all') && ['SMA-Putra','SMA-Putri','SMP'].includes(t.timKey)) || _dashCat !== 'all');
   var __isPelatihChart=sessionStorage.getItem('mo_role')==='pelatih';
   var __myTim=sessionStorage.getItem('mo_tim')||'';
   var teams=__isPelatihChart
