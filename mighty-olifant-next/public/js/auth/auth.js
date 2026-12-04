@@ -49,8 +49,8 @@
       el.style.display = (role === "pelatih" || role === "pemain") ? "none" : "";
     });
 
-    var RTAB_BY_TIM = {"SMA-Putra":"sma-m","SMA-Putri":"sma-f","SMP":"smp-m"};
-    var RADAR_ID_BY_TIM = {"SMA-Putra":"radar-sma-m","SMA-Putri":"radar-sma-f","SMP":"radar-smp-m"};
+    var RTAB_BY_TIM = {"SMA-Putra":"sma-m","SMA-Putri":"sma-f","SMP":"smp-m","SMP-Putri":"smp-f","UNIV-Putra":"univ-m","UNIV-Putri":"univ-f","KU-Putra":"ku-m","KU-Putri":"ku-f"};
+    var RADAR_ID_BY_TIM = {"SMA-Putra":"radar-sma-m","SMA-Putri":"radar-sma-f","SMP":"radar-smp-m","SMP-Putri":"radar-smp-f","UNIV-Putra":"radar-univ-m","UNIV-Putri":"radar-univ-f","KU-Putra":"radar-ku-m","KU-Putri":"radar-ku-f"};
     var myTim = sessionStorage.getItem("mo_tim") || "";
     var isPelatihScoped = (role === "pelatih" && myTim);
 
@@ -208,7 +208,7 @@
     if(role === "pelatih"){
       field.style.display = "block";
       label.textContent = "Coached Team";
-      input.outerHTML = '<select id="rg-tim" class="lg-input"><option value="SMA-Putra">Senior Boys</option><option value="SMA-Putri">Senior Girls</option><option value="SMP">Junior Boys</option></select>';
+      input.outerHTML = '<select id="rg-tim" class="lg-input"><option value="SMA-Putra">Senior Boys</option><option value="SMA-Putri">Senior Girls</option><option value="SMP">Junior Boys</option><option value="SMP-Putri">Junior Girls</option><option value="UNIV-Putra">Univ Putra</option><option value="UNIV-Putri">Univ Putri</option><option value="KU-Putra">KU Putra</option><option value="KU-Putri">KU Putri</option></select>';
     } else if(role === "pemain"){
       field.style.display = "block";
       label.textContent = "Player Name (Nickname / Card Name)";
@@ -221,8 +221,8 @@
       extraDiv.id = "rg-pemain-extra";
       extraDiv.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px";
       extraDiv.innerHTML =
-        '<div><label class="lg-label">Team</label><select id="rg-pemain-tim" class="lg-input"><option value="SMA-Putra">Senior Boys</option><option value="SMA-Putri">Senior Girls</option><option value="SMP">Junior Boys</option></select></div>' +
-        '<div><label class="lg-label">Grade</label><select id="rg-pemain-kelas" class="lg-input"><option value="XII">XII</option><option value="XI">XI</option><option value="X" selected>X</option><option value="IX">IX</option><option value="VIII">VIII</option><option value="VII">VII</option></select></div>';
+        '<div><label class="lg-label">Team</label><select id="rg-pemain-tim" class="lg-input"><option value="SMA-Putra">Senior Boys</option><option value="SMA-Putri">Senior Girls</option><option value="SMP">Junior Boys</option><option value="SMP-Putri">Junior Girls</option><option value="UNIV-Putra">Univ Putra</option><option value="UNIV-Putri">Univ Putri</option><option value="KU-Putra">KU Putra</option><option value="KU-Putri">KU Putri</option></select></div>' +
+        '<div><label class="lg-label">Grade / Kelas / KU</label><input type="text" id="rg-pemain-kelas" class="lg-input" placeholder="e.g. XI / Sem 3 / KU-14"/></div>';
       field.appendChild(extraDiv);
     } else {
       field.style.display = "none";

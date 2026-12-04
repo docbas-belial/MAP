@@ -1,73 +1,53 @@
 // ════════════ DASHBOARD ════════════
 function renderDashboard(){
-  const smam=getGroup('SMA','Putra'),smaf=getGroup('SMA','Putri');
-  const smpm=getGroup('SMP','Putra');
-  // Roster per tim
-  const rCounts={
-    'sma-m': players.filter(p=>!p.__absSessions&&p.inRoster&&p.team==='SMA'&&p.gender==='Putra').length,
-    'sma-f': players.filter(p=>!p.__absSessions&&p.inRoster&&p.team==='SMA'&&p.gender==='Putri').length,
-    'smp-m': players.filter(p=>!p.__absSessions&&p.inRoster&&p.team==='SMP'&&p.gender==='Putra').length,
-  };
   const avgOf=g=>g.length?(g.reduce((a,p)=>a+totals(p).total,0)/g.length).toFixed(1):'—';
+  const __role = sessionStorage.getItem("mo_role") || "admin";
+  const __myTim = sessionStorage.getItem("mo_tim") || "";
+  const __scoped = (__role === "pelatih" && __myTim);
 
-  var __role = sessionStorage.getItem("mo_role") || "admin";
-  var __myTim = sessionStorage.getItem("mo_tim") || "";
-  var __scoped = (__role === "pelatih" && __myTim);
+  const visibleTeams = TEAMS.filter(t => !__scoped || t.key === __myTim || (__myTim==='SMP-Putra' && t.key==='SMP'));
+  const __chipParts = [];
+  let __cardsHtml = '';
+  let __totalRegistered = 0;
 
-  var __chipParts=[];
-  if(!__scoped || __myTim==='SMA-Putra') __chipParts.push(`SM ${rCounts['sma-m']}/12`);
-  if(!__scoped || __myTim==='SMA-Putri') __chipParts.push(`SF ${rCounts['sma-f']}/12`);
-  if(!__scoped || __myTim==='SMP') __chipParts.push(`JM ${rCounts['smp-m']}/12`);
-  document.getElementById('rb-chip').textContent=__chipParts.join(' · ');
+  visibleTeams.forEach(t => {
+    const grp = getGroup(t.team, t.gender);
+    const rCnt = grp.filter(p => p.inRoster).length;
+    __totalRegistered += grp.length;
+    __chipParts.push(`${t.short} ${rCnt}/12`);
 
-  var __cardsHtml = '';
-  if(!__scoped || __myTim==='SMA-Putra'){
-    __cardsHtml += `
-    <div class="kard" style="padding:13px 15px">
-      <div class="stat-lbl">Senior Boys</div>
-      <div class="stat-num" style="color:#93C5FD">${smam.length} <span style="font-size:1rem;color:#C4D4EF">players</span></div>
-      <div style="font-size:.63rem;color:#C4D4EF">avg ${avgOf(smam)} pts · roster ${rCounts['sma-m']}/12</div>
-    </div>`;
-  }
-  if(!__scoped || __myTim==='SMA-Putri'){
-    __cardsHtml += `
-    <div class="kard" style="padding:13px 15px">
-      <div class="stat-lbl">Senior Girls</div>
-      <div class="stat-num" style="color:#FDBA74">${smaf.length} <span style="font-size:1rem;color:#C4D4EF">players</span></div>
-      <div style="font-size:.63rem;color:#C4D4EF">avg ${avgOf(smaf)} pts · roster ${rCounts['sma-f']}/12</div>
-    </div>`;
-  }
-  if(!__scoped || __myTim==='SMP'){
-    __cardsHtml += `
-    <div class="kard" style="padding:13px 15px">
-      <div class="stat-lbl">Junior Boys</div>
-      <div class="stat-num" style="color:#C4B5FD">${smpm.length} <span style="font-size:1rem;color:#C4D4EF">players</span></div>
-      <div style="font-size:.63rem;color:#C4D4EF">avg ${avgOf(smpm)} pts · roster ${rCounts['smp-m']}/12</div>
-    </div>`;
-  }
-  if(!__scoped){
-    __cardsHtml += `
+    // Show summary card if team has players or it's one of the main 3 or scoped
+    if (grp.length > 0 || ['SMA-Putra','SMA-Putri','SMP'].includes(t.key) || __scoped) {
+      __cardsHtml += `
+      <div class="kard" style="padding:13px 15px">
+        <div class="stat-lbl">${t.label}</div>
+        <div class="stat-num" style="color:${t.color}">${grp.length} <span style="font-size:1rem;color:#C4D4EF">players</span></div>
+        <div style="font-size:.63rem;color:#C4D4EF">avg ${avgOf(grp)} pts · roster ${rCnt}/12</div>
+      </div>`;
+    }
+  });
+
+  document.getElementById('rb-chip').textContent = __chipParts.slice(0, 4).join(' · ');
+  __cardsHtml += `
     <div class="kard" style="padding:13px 15px">
       <div class="stat-lbl">Total Players</div>
-      <div class="stat-num" style="color:#D4E0F7">${players.filter(p=>!p.__absSessions).length}</div>
+      <div class="stat-num" style="color:#D4E0F7">${__scoped ? __totalRegistered : players.filter(p=>!p.__absSessions).length}</div>
       <div style="font-size:.63rem;color:#C4D4EF">registered</div>
     </div>`;
-  } else {
-    var __myCount = __myTim==='SMA-Putra'?smam.length:(__myTim==='SMA-Putri'?smaf.length:smpm.length);
-    __cardsHtml += `
-    <div class="kard" style="padding:13px 15px">
-      <div class="stat-lbl">Total Players</div>
-      <div class="stat-num" style="color:#D4E0F7">${__myCount}</div>
-      <div style="font-size:.63rem;color:#C4D4EF">registered</div>
-    </div>`;
-  }
+
   document.getElementById('dash-summary').innerHTML = __cardsHtml;
-  document.getElementById('r-smam-cnt').textContent=smam.length+' players';
-  document.getElementById('r-smaf-cnt').textContent=smaf.length+' players';
-  document.getElementById('r-smpm-cnt').textContent=smpm.length+' players';
-  drawRadar('radar-sma-m',radarAvg(smam),'#3B82F6','rgba(59,130,246,0.15)');
-  drawRadar('radar-sma-f',radarAvg(smaf),'#E06030','rgba(224,96,48,0.15)');
-  drawRadar('radar-smp-m',radarAvg(smpm),'#8B5CF6','rgba(139,92,246,0.15)');
+
+  TEAMS.forEach(t => {
+    const grp = getGroup(t.team, t.gender);
+    const cntEl = document.getElementById(`r-${t.tab}-cnt`);
+    if (cntEl) cntEl.textContent = grp.length + ' players';
+    const canvas = document.getElementById(t.radar);
+    if (canvas && canvas.closest('.kard')) {
+      const showCard = (!__scoped || t.key === __myTim) && (grp.length > 0 || ['SMA-Putra','SMA-Putri','SMP'].includes(t.key) || __scoped);
+      canvas.closest('.kard').style.display = showCard ? '' : 'none';
+      if (showCard) drawRadar(t.radar, radarAvg(grp), t.color, t.rgba + '0.15)');
+    }
+  });
   drawLineChart();
 }
 
@@ -101,11 +81,8 @@ function drawLineChart(){
   const cvs=document.getElementById('line-chart');if(!cvs)return;
   const allMSet=new Set();players.filter(p=>!p.__absSessions&&p.months).forEach(p=>p.months.forEach(m=>allMSet.add(m.label)));
   const allM=MONTHS.filter(m=>allMSet.has(m));
-  var __allTeams=[
-    {label:'Senior Boys',color:'#3B82F6',group:getGroup('SMA','Putra'),timKey:'SMA-Putra'},
-    {label:'Senior Girls',color:'#E06030',group:getGroup('SMA','Putri'),timKey:'SMA-Putri'},
-    {label:'Junior Boys',color:'#8B5CF6',group:getGroup('SMP','Putra'),timKey:'SMP'},
-  ];
+  const __allTeams = TEAMS.map(t => ({label: t.label, color: t.color, group: getGroup(t.team, t.gender), timKey: t.key}))
+    .filter(t => t.group.length > 0 || ['SMA-Putra','SMA-Putri','SMP'].includes(t.timKey));
   var __isPelatihChart=sessionStorage.getItem('mo_role')==='pelatih';
   var __myTim=sessionStorage.getItem('mo_tim')||'';
   var teams=__isPelatihChart
@@ -157,15 +134,15 @@ function switchRankTab(tab){
 function renderRankings(){
   if(sessionStorage.getItem('mo_role')==='pelatih'){
     var __tm=sessionStorage.getItem('mo_tim')||'';
-    var __tabMap={'SMA-Putra':'sma-m','SMA-Putri':'sma-f','SMP':'smp-m','SMP-Putra':'smp-m'};
-    if(__tabMap[__tm]) curRankTab=__tabMap[__tm];
+    var __tObj=TEAMS.find(function(t){return t.key===__tm||(__tm==='SMP-Putra'&&t.key==='SMP');});
+    if(__tObj) curRankTab=__tObj.tab;
     document.querySelectorAll('[data-rtab]').forEach(function(b){b.classList.toggle('active',b.dataset.rtab===curRankTab);});
   }
   renderRankTable(curRankTab);
 }
 function renderRankTable(tab){
-  const map={'sma-m':['SMA','Putra'],'sma-f':['SMA','Putri'],'smp-m':['SMP','Putra']};
-  const [team,gRaw]=map[tab]||['SMA','Putra'];
+  const tObj=TEAMS.find(t=>t.tab===tab)||TEAMS[0];
+  const team=tObj.team, gRaw=tObj.gender;
   const group=getGroup(team,gRaw).map(p=>({p,s:totals(p)})).sort((a,b)=>b.s.total-a.s.total);
   const wrap=document.getElementById('rank-table-wrap');
   if(!group.length){

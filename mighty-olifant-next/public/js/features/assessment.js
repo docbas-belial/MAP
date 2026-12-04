@@ -18,7 +18,7 @@ function renderAssessmentView(){
     if(saveBtnTop) saveBtnTop.style.display='none';
     // Scope team tabs if pelatih scoped
     if(myTim){
-      var tabMap={'SMA-Putra':'SMA-Putra','SMA-Putri':'SMA-Putri','SMP':'SMP','SMP-Putra':'SMP'};
+      var tabMap={'SMA-Putra':'SMA-Putra','SMA-Putri':'SMA-Putri','SMP':'SMP','SMP-Putra':'SMP','SMP-Putri':'SMP-Putri','UNIV-Putra':'UNIV-Putra','UNIV-Putri':'UNIV-Putri','KU-Putra':'KU-Putra','KU-Putri':'KU-Putri'};
       var mapped=tabMap[myTim]||myTim;
       setAsmTeam(mapped,document.querySelector('[data-ateam="'+mapped+'"]'));
       document.querySelectorAll('[data-ateam]').forEach(function(b){
@@ -54,7 +54,7 @@ function selectAsmMonth(m,btn){
 
 function _asmTeamPlayers(){
   var parts=_asmTeam.split('-');
-  var tim=parts[0],gen=parts[1]||null;
+  var tim=parts[0],gen=parts[1]||(tim==='SMP'?'Putra':null);
   return players.filter(function(p){
     if(p.__absSessions) return false;
     if(p.team!==tim) return false;

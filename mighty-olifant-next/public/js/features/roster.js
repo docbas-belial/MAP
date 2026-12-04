@@ -1,12 +1,10 @@
 // ════════════ ROSTER ════════════
 
 // Helper: kuota roster per tim (max 12 per tim)
-const ROSTER_GROUPS=[
-  {key:'sma-m', label:'Senior Boys', filter:p=>!p.__absSessions&&p.team==='SMA'&&p.gender==='Putra'},
-  {key:'sma-f', label:'Senior Girls', filter:p=>!p.__absSessions&&p.team==='SMA'&&p.gender==='Putri'},
-  {key:'smp-m', label:'Junior Boys', filter:p=>!p.__absSessions&&p.team==='SMP'&&p.gender==='Putra'},
-
-];
+const ROSTER_GROUPS=TEAMS.map(t=>({
+  key:t.tab, label:`${t.icon} ${t.label}`, color:t.color,
+  filter:p=>!p.__absSessions&&p.team===t.team&&p.gender===t.gender
+}));
 function rosterGroupOf(p){
   return ROSTER_GROUPS.find(g=>g.filter(p))||null;
 }
@@ -17,10 +15,26 @@ function rosterCountForGroup(groupKey){
 }
 
 function renderRosterView(){
+  const grid=document.getElementById('roster-tables-grid');
+  if(grid){
+    grid.innerHTML=ROSTER_GROUPS.map(g=>`
+      <div class="kard" style="padding:14px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <div>
+            <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.9rem;letter-spacing:.1em;text-transform:uppercase;color:${g.color}">${g.label}</div>
+          </div>
+          <span id="roster-count-${g.key}" style="font-family:'Barlow Condensed',sans-serif;font-size:.9rem;color:${g.color};font-weight:800">0/12</span>
+        </div>
+        <div style="font-size:.58rem;font-weight:600;color:#E8B800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(245,197,24,0.12)">✅ In Roster</div>
+        <div id="roster-in-${g.key}"></div>
+        <div style="font-size:.58rem;font-weight:600;color:#C4D4EF;text-transform:uppercase;letter-spacing:.08em;margin-top:10px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,0.05)">⏳ Not Selected</div>
+        <div id="roster-out-${g.key}"></div>
+      </div>`).join('');
+  }
   // Update header chip
   const chipParts=ROSTER_GROUPS.map(g=>{
     const n=rosterCountForGroup(g.key);
-    return `${g.label.replace(' ','\u00A0')}\u00A0${n}/12`;
+    return `${g.label.replace(/^[^ ]+ /,'').replace(' ','\u00A0')}\u00A0${n}/12`;
   });
   document.getElementById('roster-count-in').textContent=chipParts.join(' · ');
 

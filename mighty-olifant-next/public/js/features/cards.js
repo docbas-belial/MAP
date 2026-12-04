@@ -23,8 +23,13 @@ function renderKelasButtons(){
   if(!row) return;
   let grades;
   if(teamFilter==='SMA-Putra'||teamFilter==='SMA-Putri') grades = KELAS_SMA;
-  else if(teamFilter==='SMP') grades = KELAS_SMP;
-  else grades = KELAS_ALL;
+  else if(teamFilter==='SMP'||teamFilter==='SMP-Putri') grades = KELAS_SMP;
+  else if(teamFilter==='all') grades = [...new Set([...KELAS_ALL, ...players.filter(p=>!p.__absSessions&&p.kelas).map(p=>p.kelas.trim())])];
+  else {
+    const tObj = TEAMS.find(t=>t.key===teamFilter);
+    const matching = tObj ? players.filter(p=>!p.__absSessions&&p.team===tObj.team&&p.gender===tObj.gender&&p.kelas).map(p=>p.kelas.trim()) : [];
+    grades = [...new Set(matching)];
+  }
 
   // If current kelasFilter not valid for this team, reset to 'all'
   if(kelasFilter!=='all' && !grades.includes(kelasFilter)) kelasFilter='all';
@@ -32,7 +37,7 @@ function renderKelasButtons(){
   let html = '<span class="grade-label" style="min-width:32px">Grade:</span>';
   html += `<button class="filter-btn ${kelasFilter==='all'?'active':''}" onclick="setKelasFilter('all',this)">All</button>`;
   grades.forEach(g => {
-    html += `<button class="filter-btn ${kelasFilter===g?'active':''}" onclick="setKelasFilter('${g}',this)">${g}</button>`;
+    html += `<button class="filter-btn ${kelasFilter===g?'active':''}" onclick="setKelasFilter('${escHtml(g)}',this)">${escHtml(g)}</button>`;
   });
   row.innerHTML = html;
 }
@@ -63,19 +68,22 @@ function renderCards(){
   let shown=0;
   const filtered=players.filter(p=>{
     if(p.__absSessions) return false; // skip sentinel
-    if(teamFilter==='SMA-Putra'){if(!(p.team==='SMA'&&p.gender==='Putra'))return false}
-    else if(teamFilter==='SMA-Putri'){if(!(p.team==='SMA'&&p.gender==='Putri'))return false}
-    else if(teamFilter==='SMP'){if(p.team!=='SMP')return false}
-    if(kelasFilter!=='all'){if(gradeLabel(p.kelas)!==kelasFilter)return false}
+    if(teamFilter!=='all'){
+      const tObj=TEAMS.find(t=>t.key===teamFilter);
+      if(tObj && !(p.team===tObj.team&&p.gender===tObj.gender)) return false;
+    }
+    if(kelasFilter!=='all'){
+      const pk=(p.kelas||'').trim();
+      if(pk!==kelasFilter && gradeLabel(pk)!==kelasFilter) return false;
+    }
     if(ql&&!p.nama.toLowerCase().includes(ql))return false;
     return true;
   });
   const realPlayers=players.filter(p=>!p.__absSessions);
   const cc=document.getElementById('cards-count');if(cc)cc.textContent=realPlayers.length;
-  const _rSM=realPlayers.filter(p=>p.inRoster&&p.team==='SMA'&&p.gender==='Putra').length;
-  const _rSF=realPlayers.filter(p=>p.inRoster&&p.team==='SMA'&&p.gender==='Putri').length;
-  const _rJM=realPlayers.filter(p=>p.inRoster&&p.team==='SMP'&&p.gender==='Putra').length;
-  document.getElementById('rb-chip').textContent=`SM ${_rSM}/12 · SF ${_rSF}/12 · JM ${_rJM}/12`;
+  const chipParts = TEAMS.filter(t => ['SMA-Putra','SMA-Putri','SMP'].includes(t.key) || realPlayers.some(p=>p.team===t.team&&p.gender===t.gender))
+    .map(t => `${t.short} ${realPlayers.filter(p=>p.inRoster&&p.team===t.team&&p.gender===t.gender).length}/12`);
+  document.getElementById('rb-chip').textContent=chipParts.slice(0,4).join(' · ');
   if(!filtered.length){
     var role=sessionStorage.getItem('mo_role')||'admin';
   var emptyMsg = players.length ? 'No players found' : (role==='pemain' ? 'Your player card was not found. Ask the admin to verify your name in the Users sheet (column F "Player Name") matches exactly with your player name.' : 'No players yet — add them using the + Add Player button');
@@ -333,15 +341,8 @@ window.openEditCardModal = function(playerId) {
           <input id="ec-nama" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);border-radius:7px;color:#D4E0F7;font-size:.85rem"/>
         </div>
         <div style="margin-bottom:16px">
-          <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Kelas (Grade)</label>
-          <select id="ec-kelas" style="width:100%;padding:8px 10px;background:#172860;border:1px solid rgba(255,255,255,0.18);border-radius:7px;color:#D4E0F7;font-size:.85rem">
-            <option value="XII">XII</option>
-            <option value="XI">XI</option>
-            <option value="X">X</option>
-            <option value="IX">IX</option>
-            <option value="VIII">VIII</option>
-            <option value="VII">VII</option>
-          </select>
+          <label style="font-size:.63rem;text-transform:uppercase;color:#8899CC;display:block;margin-bottom:4px">Kelas / Grade / KU</label>
+          <input id="ec-kelas" placeholder="Misal: XI / Sem 3 / KU-14" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.18);border-radius:7px;color:#D4E0F7;font-size:.85rem"/>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px">
           <button onclick="document.getElementById('edit-card-modal').style.display='none'" style="padding:7px 14px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#D4E0F7;border-radius:6px;cursor:pointer;font-size:.75rem">Batal</button>

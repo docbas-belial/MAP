@@ -183,31 +183,31 @@
     </div>
   </div>
 
-  <!-- Radar charts — 4 teams -->
-  <div style="display:grid;gap:14px;grid-template-columns:1fr 1fr 1fr 1fr" id="radar-grid">
-    <div class="kard">
-      <div class="kard-head"><span class="kard-title">🔵 Senior Boys</span><span style="font-size:.63rem;color:#C4D4EF" id="r-smam-cnt"></span></div>
-      <div style="padding:12px;display:flex;justify-content:center"><canvas id="radar-sma-m" width="200" height="190"></canvas></div>
-    </div>
-    <div class="kard">
-      <div class="kard-head"><span class="kard-title">🟠 Senior Girls</span><span style="font-size:.63rem;color:#C4D4EF" id="r-smaf-cnt"></span></div>
-      <div style="padding:12px;display:flex;justify-content:center"><canvas id="radar-sma-f" width="200" height="190"></canvas></div>
-    </div>
-    <div class="kard">
-      <div class="kard-head"><span class="kard-title">🟣 Junior Boys</span><span style="font-size:.63rem;color:#C4D4EF" id="r-smpm-cnt"></span></div>
-      <div style="padding:12px;display:flex;justify-content:center"><canvas id="radar-smp-m" width="200" height="190"></canvas></div>
-    </div>
+  <!-- Radar charts — all teams -->
+  <div style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))" id="radar-grid">
+    <div class="kard"><div class="kard-head"><span class="kard-title">🔵 Senior Boys</span><span style="font-size:.63rem;color:#C4D4EF" id="r-sma-m-cnt"></span></div><div style="padding:12px;display:flex;justify-content:center"><canvas id="radar-sma-m" width="200" height="190"></canvas></div></div>
+    <div class="kard"><div class="kard-head"><span class="kard-title">🟠 Senior Girls</span><span style="font-size:.63rem;color:#C4D4EF" id="r-sma-f-cnt"></span></div><div style="padding:12px;display:flex;justify-content:center"><canvas id="radar-sma-f" width="200" height="190"></canvas></div></div>
+    <div class="kard"><div class="kard-head"><span class="kard-title">🟣 Junior Boys</span><span style="font-size:.63rem;color:#C4D4EF" id="r-smp-m-cnt"></span></div><div style="padding:12px;display:flex;justify-content:center"><canvas id="radar-smp-m" width="200" height="190"></canvas></div></div>
+    <div class="kard"><div class="kard-head"><span class="kard-title">🩷 Junior Girls</span><span style="font-size:.63rem;color:#C4D4EF" id="r-smp-f-cnt"></span></div><div style="padding:12px;display:flex;justify-content:center"><canvas id="radar-smp-f" width="200" height="190"></canvas></div></div>
+    <div class="kard"><div class="kard-head"><span class="kard-title">🔷 Univ Putra</span><span style="font-size:.63rem;color:#C4D4EF" id="r-univ-m-cnt"></span></div><div style="padding:12px;display:flex;justify-content:center"><canvas id="radar-univ-m" width="200" height="190"></canvas></div></div>
+    <div class="kard"><div class="kard-head"><span class="kard-title">🟡 Univ Putri</span><span style="font-size:.63rem;color:#C4D4EF" id="r-univ-f-cnt"></span></div><div style="padding:12px;display:flex;justify-content:center"><canvas id="radar-univ-f" width="200" height="190"></canvas></div></div>
+    <div class="kard"><div class="kard-head"><span class="kard-title">🟢 KU Putra</span><span style="font-size:.63rem;color:#C4D4EF" id="r-ku-m-cnt"></span></div><div style="padding:12px;display:flex;justify-content:center"><canvas id="radar-ku-m" width="200" height="190"></canvas></div></div>
+    <div class="kard"><div class="kard-head"><span class="kard-title">🔴 KU Putri</span><span style="font-size:.63rem;color:#C4D4EF" id="r-ku-f-cnt"></span></div><div style="padding:12px;display:flex;justify-content:center"><canvas id="radar-ku-f" width="200" height="190"></canvas></div></div>
   </div>
 </div>
 
 <!-- ════════════════════════ RANKINGS -->
 <div id="view-rankings" class="view">
   <div class="accent-line"></div>
-  <div class="tab-bar" id="rank-tabs">
+  <div class="tab-bar" id="rank-tabs" style="flex-wrap:wrap">
     <button class="tab-btn active" data-rtab="sma-m" onclick="switchRankTab('sma-m')">🔵 Senior Boys</button>
     <button class="tab-btn" data-rtab="sma-f" onclick="switchRankTab('sma-f')">🟠 Senior Girls</button>
     <button class="tab-btn" data-rtab="smp-m" onclick="switchRankTab('smp-m')">🟣 Junior Boys</button>
-
+    <button class="tab-btn" data-rtab="smp-f" onclick="switchRankTab('smp-f')">🩷 Junior Girls</button>
+    <button class="tab-btn" data-rtab="univ-m" onclick="switchRankTab('univ-m')">🔷 Univ Putra</button>
+    <button class="tab-btn" data-rtab="univ-f" onclick="switchRankTab('univ-f')">🟡 Univ Putri</button>
+    <button class="tab-btn" data-rtab="ku-m" onclick="switchRankTab('ku-m')">🟢 KU Putra</button>
+    <button class="tab-btn" data-rtab="ku-f" onclick="switchRankTab('ku-f')">🔴 KU Putri</button>
   </div>
   <div id="rank-table-wrap"></div>
 </div>
@@ -288,55 +288,7 @@
   </div>
 
   <!-- 4 Roster Tables side by side -->
-  <div style="display:grid;gap:13px;grid-template-columns:1fr 1fr 1fr 1fr" id="roster-tables-grid">
-
-    <!-- Senior Boys -->
-    <div class="kard" style="padding:14px">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-        <div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.9rem;letter-spacing:.1em;text-transform:uppercase;color:#93C5FD">🔵 Senior Boys</div>
-          <div style="font-size:.6rem;color:#C4D4EF;margin-top:1px">Senior Boys</div>
-        </div>
-        <span id="roster-count-sma-m" style="font-family:'Barlow Condensed',sans-serif;font-size:.9rem;color:#93C5FD;font-weight:800">0/12</span>
-      </div>
-      <div style="font-size:.58rem;font-weight:600;color:#E8B800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(245,197,24,0.12)">✅ In Roster</div>
-      <div id="roster-in-sma-m"></div>
-      <div style="font-size:.58rem;font-weight:600;color:#C4D4EF;text-transform:uppercase;letter-spacing:.08em;margin-top:10px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,0.05)">⏳ Not Selected</div>
-      <div id="roster-out-sma-m"></div>
-    </div>
-
-    <!-- Senior Girls -->
-    <div class="kard" style="padding:14px">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-        <div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.9rem;letter-spacing:.1em;text-transform:uppercase;color:#FDBA74">🟠 Senior Girls</div>
-          <div style="font-size:.6rem;color:#C4D4EF;margin-top:1px">Senior Girls</div>
-        </div>
-        <span id="roster-count-sma-f" style="font-family:'Barlow Condensed',sans-serif;font-size:.9rem;color:#FDBA74;font-weight:800">0/12</span>
-      </div>
-      <div style="font-size:.58rem;font-weight:600;color:#E8B800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(245,197,24,0.12)">✅ In Roster</div>
-      <div id="roster-in-sma-f"></div>
-      <div style="font-size:.58rem;font-weight:600;color:#C4D4EF;text-transform:uppercase;letter-spacing:.08em;margin-top:10px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,0.05)">⏳ Not Selected</div>
-      <div id="roster-out-sma-f"></div>
-    </div>
-
-    <!-- Junior Boys -->
-    <div class="kard" style="padding:14px">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-        <div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.9rem;letter-spacing:.1em;text-transform:uppercase;color:#C4B5FD">🟣 Junior Boys</div>
-          <div style="font-size:.6rem;color:#C4D4EF;margin-top:1px">Junior Boys</div>
-        </div>
-        <span id="roster-count-smp-m" style="font-family:'Barlow Condensed',sans-serif;font-size:.9rem;color:#C4B5FD;font-weight:800">0/12</span>
-      </div>
-      <div style="font-size:.58rem;font-weight:600;color:#E8B800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(245,197,24,0.12)">✅ In Roster</div>
-      <div id="roster-in-smp-m"></div>
-      <div style="font-size:.58rem;font-weight:600;color:#C4D4EF;text-transform:uppercase;letter-spacing:.08em;margin-top:10px;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,0.05)">⏳ Not Selected</div>
-      <div id="roster-out-smp-m"></div>
-    </div>
-
-
-  </div>
+  <div id="roster-tables-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px"></div>
 </div>
 
 <!-- ════════════════════════ PLAYER CARDS -->
@@ -355,6 +307,11 @@
     <button class="filter-btn-team" data-team="SMA-Putra" onclick="setTeamFilter('SMA-Putra',this)">Senior Boys</button>
     <button class="filter-btn-team" data-team="SMA-Putri" onclick="setTeamFilter('SMA-Putri',this)">Senior Girls</button>
     <button class="filter-btn-team" data-team="SMP" onclick="setTeamFilter('SMP',this)">Junior Boys</button>
+    <button class="filter-btn-team" data-team="SMP-Putri" onclick="setTeamFilter('SMP-Putri',this)">Junior Girls</button>
+    <button class="filter-btn-team" data-team="UNIV-Putra" onclick="setTeamFilter('UNIV-Putra',this)">Univ Putra</button>
+    <button class="filter-btn-team" data-team="UNIV-Putri" onclick="setTeamFilter('UNIV-Putri',this)">Univ Putri</button>
+    <button class="filter-btn-team" data-team="KU-Putra" onclick="setTeamFilter('KU-Putra',this)">KU Putra</button>
+    <button class="filter-btn-team" data-team="KU-Putri" onclick="setTeamFilter('KU-Putri',this)">KU Putri</button>
   </div>
   <div class="cards-controls" style="margin-top:-14px" id="kelas-filter-row">
     <!-- rendered by renderKelasButtons() -->
@@ -386,6 +343,11 @@
     <button class="abs-team-btn active" data-absteam="SMA-Putra" onclick="setAbsTeam('SMA-Putra',this)">🔵 Senior Boys</button>
     <button class="abs-team-btn" data-absteam="SMA-Putri" onclick="setAbsTeam('SMA-Putri',this)">🟠 Senior Girls</button>
     <button class="abs-team-btn" data-absteam="SMP" onclick="setAbsTeam('SMP',this)">🟣 Junior Boys</button>
+    <button class="abs-team-btn" data-absteam="SMP-Putri" onclick="setAbsTeam('SMP-Putri',this)">🩷 Junior Girls</button>
+    <button class="abs-team-btn" data-absteam="UNIV-Putra" onclick="setAbsTeam('UNIV-Putra',this)">🔷 Univ Putra</button>
+    <button class="abs-team-btn" data-absteam="UNIV-Putri" onclick="setAbsTeam('UNIV-Putri',this)">🟡 Univ Putri</button>
+    <button class="abs-team-btn" data-absteam="KU-Putra" onclick="setAbsTeam('KU-Putra',this)">🟢 KU Putra</button>
+    <button class="abs-team-btn" data-absteam="KU-Putri" onclick="setAbsTeam('KU-Putri',this)">🔴 KU Putri</button>
   </div>
 
   <!-- Add Session -->
@@ -500,6 +462,11 @@
     <button class="abs-team-btn active" data-ateam="SMA-Putra" onclick="setAsmTeam('SMA-Putra',this)">🔵 Senior Boys</button>
     <button class="abs-team-btn" data-ateam="SMA-Putri" onclick="setAsmTeam('SMA-Putri',this)">🟠 Senior Girls</button>
     <button class="abs-team-btn" data-ateam="SMP" onclick="setAsmTeam('SMP',this)">🟣 Junior Boys</button>
+    <button class="abs-team-btn" data-ateam="SMP-Putri" onclick="setAsmTeam('SMP-Putri',this)">🩷 Junior Girls</button>
+    <button class="abs-team-btn" data-ateam="UNIV-Putra" onclick="setAsmTeam('UNIV-Putra',this)">🔷 Univ Putra</button>
+    <button class="abs-team-btn" data-ateam="UNIV-Putri" onclick="setAsmTeam('UNIV-Putri',this)">🟡 Univ Putri</button>
+    <button class="abs-team-btn" data-ateam="KU-Putra" onclick="setAsmTeam('KU-Putra',this)">🟢 KU Putra</button>
+    <button class="abs-team-btn" data-ateam="KU-Putri" onclick="setAsmTeam('KU-Putri',this)">🔴 KU Putri</button>
   </div>
 
   <!-- Month/Year selector -->
@@ -591,12 +558,17 @@
   <div id="modal-box">
     <div class="modal-ttl">Add New Player</div>
     <label class="fl">Full Name</label><input class="fi" id="m-name" type="text" placeholder="e.g. Jordan Smith"/>
-    <label class="fl">Grade</label><input class="fi" id="m-class" type="text" placeholder="e.g. XI IPA 2"/>
+    <label class="fl">Grade / Kelas / KU</label><input class="fi" id="m-class" type="text" placeholder="e.g. XI / Sem 3 / KU-14"/>
     <label class="fl">Team & Gender</label>
     <select class="fi" id="m-teamgender">
-      <option value="SMA|Putra">🔵 Senior Boys (Senior Boys)</option>
-      <option value="SMA|Putri">🟠 Senior Girls (Senior Girls)</option>
-      <option value="SMP|Putra">🟣 Junior Boys (Junior Boys)</option>
+      <option value="SMA|Putra">🔵 Senior Boys (SMA Putra)</option>
+      <option value="SMA|Putri">🟠 Senior Girls (SMA Putri)</option>
+      <option value="SMP|Putra">🟣 Junior Boys (SMP Putra)</option>
+      <option value="SMP|Putri">🩷 Junior Girls (SMP Putri)</option>
+      <option value="UNIV|Putra">🔷 Univ Putra</option>
+      <option value="UNIV|Putri">🟡 Univ Putri</option>
+      <option value="KU|Putra">🟢 KU Putra (12–18 th)</option>
+      <option value="KU|Putri">🔴 KU Putri (12–18 th)</option>
     </select>
     <div style="display:flex;gap:8px;margin-top:4px">
       <button class="btn-save" style="flex:1" onclick="confirmAdd()">Add Player</button>

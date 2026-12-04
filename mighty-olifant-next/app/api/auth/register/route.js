@@ -53,10 +53,22 @@ export async function POST(request) {
         playerId = matchedPlayer.id;
       } else {
         // Auto-create new player in players table
+        const TEAM_MAP = {
+          'SMA-Putra':  { team: 'SMA',  gender: 'Putra' },
+          'SMA-Putri':  { team: 'SMA',  gender: 'Putri' },
+          'SMP':        { team: 'SMP',  gender: 'Putra' },
+          'SMP-Putra':  { team: 'SMP',  gender: 'Putra' },
+          'SMP-Putri':  { team: 'SMP',  gender: 'Putri' },
+          'UNIV-Putra': { team: 'UNIV', gender: 'Putra' },
+          'UNIV-Putri': { team: 'UNIV', gender: 'Putri' },
+          'KU-Putra':   { team: 'KU',   gender: 'Putra' },
+          'KU-Putri':   { team: 'KU',   gender: 'Putri' },
+        };
         const pTim = (data.pemainTim || 'SMA-Putra').trim();
-        const team = pTim === 'SMP' ? 'SMP' : 'SMA';
-        const gender = pTim === 'SMA-Putri' ? 'Putri' : 'Putra';
-        const grade = (data.pemainKelas || 'X').trim().toUpperCase();
+        const mapped = TEAM_MAP[pTim] || { team: 'SMA', gender: 'Putra' };
+        const team = mapped.team;
+        const gender = mapped.gender;
+        const grade = (data.pemainKelas || 'X').trim();
 
         const { data: createdPlayer, error: cpErr } = await supabaseAdmin
           .from('players')

@@ -118,19 +118,12 @@ let _absPickDate  = 0;
 let _absPickTeam  = 'SMA-Putra'; // tim yang sedang dipilih di form tambah sesi
 const HARI_ID = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
-// Warna aksen per tim
-const TEAM_COLOR = {
-  'SMA-Putra': 'rgba(59,130,246,',
-  'SMA-Putri': 'rgba(224,96,48,',
-  'SMP':       'rgba(139,92,246,'
-};
-const TEAM_LABEL = {'SMA-Putra':'🔵 Senior Boys','SMA-Putri':'🟠 Senior Girls','SMP':'🟣 Junior Boys'};
+// Warna aksen & label per tim (ambil dari TEAMS)
+const TEAM_COLOR = Object.fromEntries(TEAMS.map(t => [t.key, t.rgba]));
+const TEAM_LABEL = Object.fromEntries(TEAMS.map(t => [t.key, `${t.icon} ${t.label}`]));
 
 function playerTeamKey(p){
-  // Normalisasi player → team key yang sama dengan session.team
-  if(p.team==='SMA' && p.gender==='Putra') return 'SMA-Putra';
-  if(p.team==='SMA' && p.gender==='Putri') return 'SMA-Putri';
-  return 'SMP';
+  return teamKeyOf(p);
 }
 
 function sessionsForTeam(team){
@@ -375,10 +368,7 @@ function getAbsFilteredPlayers(){
   return players.filter(p => {
     if(p.__absSessions) return false; // skip sentinel
     if(absTeamFilter === 'all') return true;
-    if(absTeamFilter === 'SMA-Putra') return p.team==='SMA' && p.gender==='Putra';
-    if(absTeamFilter === 'SMA-Putri') return p.team==='SMA' && p.gender==='Putri';
-    if(absTeamFilter === 'SMP') return p.team==='SMP';
-    return true;
+    return playerTeamKey(p) === absTeamFilter;
   });
 }
 
@@ -395,11 +385,7 @@ function renderAbsensiTable(){
     // Mode "Semua": tampilkan 3 blok tim masing-masing dengan sesinya sendiri
     thead.innerHTML = '';
     let tbHTML = '';
-    const groups = [
-      {key:'SMA-Putra', label:'🔵 Senior Boys', color:'#93C5FD'},
-      {key:'SMA-Putri', label:'🟠 Senior Girls', color:'#FDBA74'},
-      {key:'SMP',       label:'🟣 Junior Boys',        color:'#C4B5FD'},
-    ];
+    const groups = TEAMS.map(t => ({key: t.key, label: `${t.icon} ${t.label}`, color: t.color}));
     groups.forEach(g=>{
       // sessions = kolom tabel (filter bulan), allSessions = untuk summary keseluruhan
       const sessions    = sessionsForTeamFiltered(g.key);
@@ -543,7 +529,7 @@ function exportAbsensiCSV(){
 
   // Kumpulkan semua sesi unik yang relevan
   const teamsNeeded = absTeamFilter==='all'
-    ? ['SMA-Putra','SMA-Putri','SMP']
+    ? TEAMS.map(t => t.key)
     : [absTeamFilter];
 
   const rows = [];

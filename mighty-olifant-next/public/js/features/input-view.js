@@ -3,9 +3,9 @@ function renderInputView(){
   syncAttFromAbsensi(); // pastikan att% sudah fresh dari data absensi
   const sel=document.getElementById('p-select'),prev=sel.value;
   sel.innerHTML='<option value="">— select player —</option>';
-  [['SMA','Putra'],['SMA','Putri'],['SMP','Putra']].forEach(([t,g])=>{
+  TEAMS.forEach(({team:t,gender:g,label})=>{
     const gp=getGroup(t,g).filter(p=>!p.__absSessions);if(!gp.length)return;
-    const og=document.createElement('optgroup');og.label=`── ${t} ${g} ──`;
+    const og=document.createElement('optgroup');og.label=`── ${label} ──`;
     gp.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.nama+' ('+escHtml(p.kelas)+')';og.appendChild(o)});
     sel.appendChild(og);
   });

@@ -4,9 +4,14 @@ import { supabaseAdmin, verifyToken } from '@/lib/supabase';
 // Helper to match team role
 function timCocok(player, timKode) {
   const kode = (timKode || '').trim().toLowerCase();
-  if (kode === 'smp') return player.team === 'SMP';
+  if (kode === 'smp' || kode === 'smp-putra') return player.team === 'SMP' && player.gender === 'Putra';
+  if (kode === 'smp-putri') return player.team === 'SMP' && player.gender === 'Putri';
   if (kode === 'sma-putra') return player.team === 'SMA' && player.gender === 'Putra';
   if (kode === 'sma-putri') return player.team === 'SMA' && player.gender === 'Putri';
+  if (kode === 'univ-putra') return player.team === 'UNIV' && player.gender === 'Putra';
+  if (kode === 'univ-putri') return player.team === 'UNIV' && player.gender === 'Putri';
+  if (kode === 'ku-putra') return player.team === 'KU' && player.gender === 'Putra';
+  if (kode === 'ku-putri') return player.team === 'KU' && player.gender === 'Putri';
   return false;
 }
 
