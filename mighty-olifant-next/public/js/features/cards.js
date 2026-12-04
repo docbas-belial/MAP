@@ -263,6 +263,38 @@ function renderCards(){
   </div>
 </div>`;
     grid.innerHTML+=cardHtml;
+    if(sessionStorage.getItem('mo_role')==='pemain'){
+      const s=totals(p);
+      const pct=Math.min(s.total,100);
+      const barBg=pct>=70?'linear-gradient(90deg,#B8750A,#F5C518)':pct>=45?'linear-gradient(90deg,#C04020,#E06030)':'#5E78B8';
+      const sortedM=sortMonths(p.months);
+      const monthlyHtml=sortedM.map(m=>{
+        const ms=scoreMonth(m,p.gender,p.inRoster);
+        return `<div class="mb-row"><span class="mb-month">${escHtml(m.label)}</span><span class="mb-score">${ms.total} pts</span></div>`;
+      }).join('');
+      const scoreCardHtml=`
+<div class="total-strip" style="align-self:start;animation:pcFadeUp .35s ease both;animation-delay:.06s">
+  <div style="margin-bottom:10px">
+    <div style="font-size:.59rem;font-weight:600;color:#C4D4EF;text-transform:uppercase;letter-spacing:.1em;margin-bottom:1px">Player Score · Running Total</div>
+    <div style="display:flex;align-items:flex-end;gap:3px">
+      <span class="ts-main">${s.total}</span>
+      <span style="font-family:'Barlow Condensed',sans-serif;font-size:.95rem;color:#7A9BC8;padding-bottom:5px">pts</span>
+    </div>
+    <div style="height:4px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;margin-top:5px">
+      <div style="height:100%;border-radius:99px;background:${barBg};transition:width .6s ease;width:${pct}%"></div>
+    </div>
+  </div>
+  <div class="ts-row"><span class="ts-cat">🗓 Attendance</span><span class="ts-val">${s.att} pts</span></div>
+  <div class="ts-row"><span class="ts-cat">🎯 Shooting</span><span class="ts-val">${s.shoot} pts</span></div>
+  <div class="ts-row"><span class="ts-cat">🏃 Physical</span><span class="ts-val">${s.phys} pts</span></div>
+  ${p.inRoster?`<div class="ts-row"><span class="ts-cat">🏆 Scrimmage</span><span class="ts-val">${s.scrim} pts</span></div><div class="ts-row"><span class="ts-cat">📋 Rubric</span><span class="ts-val">${s.rubric} pts</span></div>`:''}
+  <div style="margin-top:9px;border-top:1px solid rgba(255,255,255,0.05);padding-top:8px">
+    <div style="font-size:.59rem;font-weight:600;color:#7A9BC8;text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px">Per Month</div>
+    <div>${monthlyHtml||'<div class="mb-row"><span class="mb-month" style="color:#7A9BC8">No data yet</span></div>'}</div>
+  </div>
+</div>`;
+      grid.innerHTML+=scoreCardHtml;
+    }
   });
   requestAnimationFrame(()=>{
     filtered.forEach(p=>{

@@ -1,15 +1,63 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin, verifyToken } from '@/lib/supabase';
 
-export async function GET() {
+export async function GET(request) {
   try {
+    const token = request.nextUrl?.searchParams?.get('token') || '';
+    const session = token ? verifyToken(token) : null;
+
     const { data: seasons, error } = await supabaseAdmin
       .from('seasons')
       .select('*')
       .order('year', { ascending: false });
 
     if (error) throw error;
-    return NextResponse.json({ success: true, seasons });
+
+    let visibleSeasons = seasons || [];
+    if (session && session.role === 'pemain') {
+      const [{ data: userRow }, { data: playerRow }] = await Promise.all([
+        supabaseAdmin.from('users').select('created_at, player_id').eq('id', session.userId).single(),
+        session.playerId
+          ? supabaseAdmin.from('players').select('created_at, status').eq('id', session.playerId).single()
+          : Promise.resolve({ data: null })
+      ]);
+
+      const pid = session.playerId || userRow?.player_id;
+      const regRaw = playerRow?.created_at || userRow?.created_at || '';
+      const regDate = regRaw ? String(regRaw).slice(0, 10) : '';
+      const isGraduated = playerRow?.status === 'graduated';
+
+      const seasonsWithData = new Set();
+      if (pid) {
+        const [{ data: pm }, { data: att }] = await Promise.all([
+          supabaseAdmin.from('player_months').select('season_id').eq('player_id', pid),
+          supabaseAdmin.from('attendance').select('season_id').eq('player_id', pid)
+        ]);
+        (pm || []).forEach(r => { if (r.season_id) seasonsWithData.add(r.season_id); });
+        (att || []).forEach(r => { if (r.season_id) seasonsWithData.add(r.season_id); });
+      }
+
+      const filtered = visibleSeasons.filter(s => {
+        if (seasonsWithData.has(s.id)) return true;
+        if (!isGraduated && s.status === 'active') return true;
+        if (regDate) {
+          const endDate = s.end_date ? String(s.end_date).slice(0, 10) : '';
+          const startDate = s.start_date ? String(s.start_date).slice(0, 10) : '';
+          if (endDate && endDate >= regDate) return true;
+          if (!endDate && startDate && startDate >= regDate && !isGraduated) return true;
+        }
+        return false;
+      });
+
+      if (filtered.length > 0) {
+        visibleSeasons = filtered;
+      } else {
+        const activeFallback = visibleSeasons.find(s => s.status === 'active');
+        visibleSeasons = activeFallback ? [activeFallback] : visibleSeasons.slice(0, 1);
+      }
+    }
+
+    return NextResponse.json({ success: true, seasons: visibleSeasons });
   } catch (err) {
     return NextResponse.json({ success: false, message: err.message }, { status: 500 });
   }

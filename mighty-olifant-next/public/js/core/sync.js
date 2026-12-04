@@ -29,7 +29,9 @@ function showAutoSave(state, errMsg){
 
 // ── Multi-Season UI Selector ────────────────────────────────────────────────
 function loadSeasonsUI() {
-  fetch('/api/seasons')
+  const token = sessionStorage.getItem('mo_token') || '';
+  const url = token ? '/api/seasons?token=' + encodeURIComponent(token) : '/api/seasons';
+  fetch(url)
     .then(r => r.json())
     .then(res => {
       if (res && res.success && res.seasons && res.seasons.length > 0) {

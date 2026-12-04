@@ -114,8 +114,9 @@ export async function GET(request) {
     });
 
     // Reconstruct player objects
-    // In active season: hide graduated players (alumni). In archived season: keep players who have records in that season.
+    // In active season: hide graduated players (alumni) unless viewing as that player. In archived season: keep players who have records in that season.
     const filteredRawPlayers = (playersRes.data || []).filter(p => {
+      if (session.role === 'pemain') return true;
       const hasSeasonData = monthsByPlayer.has(p.id) || Object.keys(attendanceByPlayer.get(p.id) || {}).length > 0;
       if (seasonStatus === 'active') {
         return p.status !== 'graduated' || hasSeasonData;

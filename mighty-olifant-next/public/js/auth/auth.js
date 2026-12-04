@@ -44,6 +44,10 @@
     document.querySelectorAll(".export-btn").forEach(function(btn){
       btn.style.display = (role === "admin") ? "" : "none";
     });
+    var seasonChip = document.querySelector(".season-chip");
+    if(seasonChip) seasonChip.style.display = (role === "admin") ? "" : "none";
+    var rbChip = document.getElementById("rb-chip");
+    if(rbChip) rbChip.style.display = (role === "admin") ? "" : "none";
     var cardsControls = document.querySelectorAll("#view-cards .cards-controls");
     cardsControls.forEach(function(el){
       el.style.display = (role === "pelatih" || role === "pemain") ? "none" : "";
