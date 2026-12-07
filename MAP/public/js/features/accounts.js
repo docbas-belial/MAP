@@ -1,6 +1,61 @@
 // ════════════ ACCOUNT CENTER (ADMIN ONLY) ════════════
 let _accountsCache = [];
 let _acRoleFilter = 'all';
+let _acCat = 'all', _acGender = 'all', _acAge = 'all', _acSchool = 'all';
+
+function renderAcCatBar() {
+  const extraSchools = [...new Set(
+    _accountsCache
+      .filter(a => {
+        if (_acCat === 'all') return true;
+        const t = getAccountTeamInfo(a);
+        return t.team === _acCat && (_acGender === 'all' || t.gender === _acGender);
+      })
+      .map(a => (a.school_name || a.club_name || a.players?.school_name || '').trim())
+      .filter(Boolean)
+  )];
+  renderCatFilterBar({
+    containerId: 'ac-cat-bar',
+    cat: _acCat, gender: _acGender, age: _acAge, school: _acSchool,
+    includePlaceholderCat: false, includeAllCat: true, includeAllGender: true, showGradeFilter: true,
+    extraSchools,
+    onCatChange: 'onAcCatChange', onGenderChange: 'onAcGenderChange', onAgeChange: 'onAcAgeChange', onSchoolChange: 'onAcSchoolChange'
+  });
+}
+window.onAcCatChange = function(v) { _acCat = v || 'all'; _acGender = 'all'; _acAge = 'all'; _acSchool = 'all'; renderAccountsList(); };
+window.onAcGenderChange = function(g) { _acGender = g || 'all'; _acSchool = 'all'; renderAccountsList(); };
+window.onAcAgeChange = function(a) { _acAge = a || 'all'; renderAccountsList(); };
+window.onAcSchoolChange = function(s) { _acSchool = s || 'all'; renderAccountsList(); };
+
+function getAccountTeamInfo(a) {
+  if (a.role === 'pemain') {
+    return { team: a.players?.team || '', gender: a.players?.gender || '', grade: a.players?.grade || '' };
+  }
+  if (a.role === 'pelatih') {
+    const tObj = TEAMS.find(t => t.key === a.team || (a.team === 'SMP-Putra' && t.key === 'SMP'));
+    return { team: tObj ? tObj.team : '', gender: tObj ? tObj.gender : '', grade: a.ku_age && a.ku_age !== 'all' ? a.ku_age : '' };
+  }
+  return { team: '', gender: '', grade: '' };
+}
+
+function accountMatchesSeason(a, curSeason) {
+  if (!curSeason || !curSeason.year) return true;
+  const sYear = Number(curSeason.year);
+  if (a.player_id && Array.isArray(players)) {
+    const pMatch = players.find(p => !p.__absSessions && String(p.id) === String(a.player_id));
+    if (pMatch && ((pMatch.months && pMatch.months.length > 0) || (pMatch.attendance && Object.keys(pMatch.attendance).length > 0))) {
+      return true;
+    }
+  }
+  if (a.created_at) {
+    const cYear = new Date(a.created_at).getFullYear();
+    if (!Number.isNaN(cYear) && cYear > sYear) return false;
+  }
+  if (curSeason.status === 'active' && a.players?.status === 'graduated') {
+    return false;
+  }
+  return true;
+}
 
 function loadAccountsCenter() {
   const token = sessionStorage.getItem('mo_token') || '';
@@ -30,8 +85,13 @@ function setAccountRoleFilter(role, btn) {
 }
 
 function renderAccountsList() {
+  renderAcCatBar();
   const listEl = document.getElementById('accounts-list');
   if (!listEl) return;
+
+  const curSeason = (typeof allSeasons !== 'undefined' && Array.isArray(allSeasons))
+    ? allSeasons.find(s => s.id === currentSeasonId)
+    : null;
 
   const resetCount = _accountsCache.filter(a => a.reset_requested).length;
   const resetTab = document.getElementById('ac-reset-tab');
@@ -39,8 +99,22 @@ function renderAccountsList() {
 
   const q = ((document.getElementById('ac-search') || {}).value || '').toLowerCase().trim();
   const filtered = _accountsCache.filter(a => {
+    if (!accountMatchesSeason(a, curSeason)) return false;
     if (_acRoleFilter === 'reset') { if (!a.reset_requested) return false; }
     else if (_acRoleFilter !== 'all' && a.role !== _acRoleFilter) return false;
+
+    const info = getAccountTeamInfo(a);
+    if (_acCat !== 'all') {
+      if (info.team !== _acCat) return false;
+      if (_acGender !== 'all' && info.gender !== _acGender) return false;
+    }
+    if (_acSchool !== 'all') {
+      const sch = (a.school_name || a.club_name || a.players?.school_name || '').trim().toLowerCase();
+      if (sch !== _acSchool.trim().toLowerCase()) return false;
+    }
+    if (_acAge !== 'all') {
+      if (!info.grade || !matchGradeFilter(info.grade, _acAge)) return false;
+    }
     if (q) {
       const hay = [a.name, a.username, a.team, a.school_name, a.club_name, a.ku_age, a.players?.name].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
@@ -67,7 +141,7 @@ function renderAccountsList() {
       <th>Full Name</th>
       <th>Username</th>
       <th>Role</th>
-      <th>Details (Team / School / Club)</th>
+      <th>Details (Level / Tim)</th>
       <th style="text-align:right">Actions</th>
     </tr></thead><tbody>`;
 

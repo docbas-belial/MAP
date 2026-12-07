@@ -91,7 +91,7 @@ function renderAbsCatBar(){
   renderCatFilterBar({
     containerId:'abs-cat-bar',
     cat:_absCat, gender:_absGender, age:_absAge, school:_absSchool,
-    includePlaceholderCat:!scoped, includeAllCat:false, includeAllGender:false, showAgeForKU:true,
+    includePlaceholderCat:!scoped, includeAllCat:false, includeAllGender:false, showGradeFilter:true,
     scopedTeam:scoped,
     onCatChange:'onAbsCatChange', onGenderChange:'onAbsGenderChange', onAgeChange:'onAbsAgeChange', onSchoolChange:'onAbsSchoolChange'
   });
@@ -407,10 +407,10 @@ function getAbsFilteredPlayers(){
   return players.filter(p => {
     if(p.__absSessions) return false; // skip sentinel
     if(!matchSchool(p, _absSchool)) return false;
-    if(_absCat === 'none' || absTeamFilter === 'none') return _absSchool !== 'all';
-    if(absTeamFilter === 'all') return true;
+    if(_absCat === 'none' || absTeamFilter === 'none') return (_absSchool !== 'all' || _absAge !== 'all') && matchGradeFilter(p.kelas, _absAge);
+    if(absTeamFilter === 'all') return matchGradeFilter(p.kelas, _absAge);
     if(playerTeamKey(p) !== absTeamFilter) return false;
-    if(_absCat === 'KU' && _absAge !== 'all' && !matchAgeGrade(p.kelas, _absAge)) return false;
+    if(!matchGradeFilter(p.kelas, _absAge)) return false;
     return true;
   });
 }
@@ -425,9 +425,9 @@ function renderAbsensiTable(){
   var isPelatih = (role === "pelatih");
   var isReadOnly = (role !== "admin" && role !== "pelatih");
 
-  if(!isPelatih && _absCat === 'none' && _absSchool === 'all'){
+  if(!isPelatih && _absCat === 'none' && _absSchool === 'all' && _absAge === 'all'){
     thead.innerHTML = '';
-    tbody.innerHTML = `<tr><td colspan="100" style="padding:36px;text-align:center;color:#D8B8BD;font-size:.85rem">Please select a Category or School / Club filter above to view attendance.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="100" style="padding:36px;text-align:center;color:#D8B8BD;font-size:.85rem">Please select a Level or Tim filter above to view attendance.</td></tr>`;
     return;
   }
 

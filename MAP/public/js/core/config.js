@@ -18,6 +18,9 @@ const TEAMS=[
   {key:'KU-Putri',   team:'KU',   gender:'Putri', label:'Club Girls',   short:'KF', color:'#F43F5E', rgba:'rgba(244,63,94,',   tab:'ku-f',   radar:'radar-ku-f',   icon:'🔴', pill:'pill-smp'},
 ];
 const KU_AGES=['U12','U13','U14','U15','U16','U17','U18'];
+const KELAS_SMA=['XII','XI','X'];
+const KELAS_SMP=['IX','VIII','VII'];
+const KELAS_ALL=[...KELAS_SMA,...KELAS_SMP];
 const SEMESTERS=['Sem 1','Sem 2','Sem 3','Sem 4','Sem 5','Sem 6','Sem 7','Sem 8'];
 const CAT_OPTIONS=[
   {val:'SMA',  label:'🏀 Senior High School'},
@@ -30,6 +33,45 @@ function matchAgeGrade(kelas, age){
   const k=String(kelas||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   const num=age.replace(/[^0-9]/g,'');
   return k===age || k==='KU'+num || k.includes('U'+num) || k===num;
+}
+function normalizeGradeLabel(kelas){
+  const raw=String(kelas||'').trim();
+  const k=raw.toUpperCase();
+  if(k.includes('XII')) return 'XII';
+  if(k.includes('XI')) return 'XI';
+  if(k.includes('IX')) return 'IX';
+  if(k.includes('VIII')) return 'VIII';
+  if(k.includes('VII')) return 'VII';
+  if(k==='X' || /^X(\s|$|[^I])/.test(k)) return 'X';
+  return raw;
+}
+function matchGradeFilter(kelas, target){
+  if(!target || target==='all') return true;
+  if(KU_AGES.includes(target)) return matchAgeGrade(kelas, target);
+  const raw=String(kelas||'').trim().toLowerCase();
+  const tgt=String(target).trim().toLowerCase();
+  if(raw===tgt) return true;
+  return normalizeGradeLabel(kelas).toLowerCase()===tgt;
+}
+function getGradeOptionsForCat(cat){
+  if(cat==='SMA') return KELAS_SMA;
+  if(cat==='SMP') return KELAS_SMP;
+  if(cat==='SEKOLAH') return KELAS_ALL;
+  if(cat==='UNIV') return SEMESTERS;
+  if(cat==='KU') return KU_AGES;
+  return [...KELAS_SMA,...KELAS_SMP,...SEMESTERS,...KU_AGES];
+}
+function getGradeAllLabel(cat){
+  if(cat==='KU') return 'All Ages (U12–U18)';
+  if(cat==='UNIV') return 'All Semesters';
+  if(cat==='SMA'||cat==='SMP'||cat==='SEKOLAH') return 'All Grades';
+  return 'All Grade / Sem';
+}
+function renderSeasonYearSelect(extraClass=''){
+  if(typeof allSeasons==='undefined'||!Array.isArray(allSeasons)||!allSeasons.length) return '';
+  return `<select class="cat-age-sel season-year-sel ${extraClass}" onchange="switchSeason(this.value)" title="Filter Tahun / Season">`
+    + allSeasons.map(s=>`<option value="${s.id}" ${s.id===currentSeasonId?'selected':''}>📅 ${escHtml(s.year||s.name)}</option>`).join('')
+    + `</select>`;
 }
 function getSchoolList(catFilter, genderFilter){
   const set = new Set();
@@ -52,13 +94,15 @@ function matchSchool(p, schoolVal){
 function renderCatFilterBar(opts){
   const el=document.getElementById(opts.containerId);
   if(!el) return;
-  const {cat, gender, age, school='all', includeAllCat, includePlaceholderCat, includeAllGender, showAgeForKU=true, scopedTeam, onSchoolChange} = opts;
+  const {cat, gender, age='all', school='all', includeAllCat, includePlaceholderCat, includeAllGender, showGradeFilter=true, scopedTeam, onSchoolChange, onAgeChange, extraSchools=[]} = opts;
 
   let html = '';
+  html += renderSeasonYearSelect();
+
   if(!scopedTeam){
     html += `<select class="cat-sel" onchange="${opts.onCatChange}(this.value)">`;
-    if(includePlaceholderCat) html += `<option value="none" ${cat==='none'?'selected':''}>— Select Category —</option>`;
-    if(includeAllCat) html += `<option value="all" ${cat==='all'?'selected':''}>🌐 All Categories</option>`;
+    if(includePlaceholderCat) html += `<option value="none" ${cat==='none'?'selected':''}>— Select Level —</option>`;
+    if(includeAllCat) html += `<option value="all" ${cat==='all'?'selected':''}>🌐 All Levels</option>`;
     CAT_OPTIONS.forEach(c => {
       html += `<option value="${c.val}" ${cat===c.val?'selected':''}>${c.label}</option>`;
     });
@@ -66,32 +110,32 @@ function renderCatFilterBar(opts){
   }
 
   if(onSchoolChange && !scopedTeam){
-    const schools = getSchoolList(cat, gender);
+    const schools = [...new Set([...getSchoolList(cat, gender), ...extraSchools])].sort((a,b)=>a.localeCompare(b));
     html += `<select class="cat-age-sel" style="border-color:rgba(245,197,24,0.35);color:#FAF0E6" onchange="${onSchoolChange}(this.value)">`;
-    html += `<option value="all" ${school==='all'?'selected':''}>🏫 All Schools / Univ / Clubs</option>`;
+    html += `<option value="all" ${school==='all'?'selected':''}>🏫 All Tim</option>`;
     schools.forEach(s => {
       html += `<option value="${escHtml(s)}" ${school===s?'selected':''}>${escHtml(s)}</option>`;
     });
     html += `</select>`;
   }
 
-  if(cat !== 'all' && cat !== 'none'){
+  if(showGradeFilter && onAgeChange){
+    const grades = getGradeOptionsForCat(cat);
+    html += `<select class="cat-age-sel" onchange="${onAgeChange}(this.value)">`;
+    html += `<option value="all" ${age==='all'?'selected':''}>${getGradeAllLabel(cat)}</option>`;
+    grades.forEach(g => {
+      html += `<option value="${escHtml(g)}" ${age===g?'selected':''}>${escHtml(g)}</option>`;
+    });
+    html += `</select>`;
+  }
+
+  if(cat !== 'all' && cat !== 'none' && !scopedTeam){
     html += `<div class="cat-sub-group">`;
-    if(!scopedTeam){
-      if(includeAllGender){
-        html += `<button class="cat-sub-btn ${gender==='all'?'active':''}" onclick="${opts.onGenderChange}('all')">All</button>`;
-      }
-      html += `<button class="cat-sub-btn ${gender==='Putra'?'active':''}" onclick="${opts.onGenderChange}('Putra')">Boys</button>`;
-      html += `<button class="cat-sub-btn ${gender==='Putri'?'active':''}" onclick="${opts.onGenderChange}('Putri')">Girls</button>`;
+    if(includeAllGender){
+      html += `<button class="cat-sub-btn ${gender==='all'?'active':''}" onclick="${opts.onGenderChange}('all')">All</button>`;
     }
-    if(showAgeForKU && cat === 'KU'){
-      html += `<select class="cat-age-sel" onchange="${opts.onAgeChange}(this.value)">`;
-      html += `<option value="all" ${age==='all'?'selected':''}>All Ages (U12–U18)</option>`;
-      KU_AGES.forEach(u => {
-        html += `<option value="${u}" ${age===u?'selected':''}>${u}</option>`;
-      });
-      html += `</select>`;
-    }
+    html += `<button class="cat-sub-btn ${gender==='Putra'?'active':''}" onclick="${opts.onGenderChange}('Putra')">Boys</button>`;
+    html += `<button class="cat-sub-btn ${gender==='Putri'?'active':''}" onclick="${opts.onGenderChange}('Putri')">Girls</button>`;
     html += `</div>`;
   }
   el.innerHTML = html;

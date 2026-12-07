@@ -27,9 +27,6 @@ function perfLabel(v,type){
 }
 
 // Kelas / Semester / Umur options per team context
-const KELAS_SMA = ['XII','XI','X'];
-const KELAS_SMP = ['IX','VIII','VII'];
-const KELAS_ALL = ['XII','XI','X','IX','VIII','VII'];
 let _cardCat = 'none', _cardGender = 'all', _cardSchool = 'all';
 
 function renderCardsCatBar(){
@@ -38,8 +35,8 @@ function renderCardsCatBar(){
   const scoped=(role==='pelatih'&&myTim);
   renderCatFilterBar({
     containerId:'cards-cat-bar',
-    cat:_cardCat, gender:_cardGender, age:'all', school:_cardSchool,
-    includePlaceholderCat:!scoped, includeAllCat:false, includeAllGender:true, showAgeForKU:false,
+    cat:_cardCat, gender:_cardGender, age:kelasFilter, school:_cardSchool,
+    includePlaceholderCat:!scoped, includeAllCat:false, includeAllGender:true, showGradeFilter:true,
     scopedTeam:scoped,
     onCatChange:'onCardCatChange', onGenderChange:'onCardGenderChange', onAgeChange:'onCardAgeChange', onSchoolChange:'onCardSchoolChange'
   });
@@ -52,7 +49,10 @@ window.onCardGenderChange=function(g){
   _cardGender=g; kelasFilter='all';
   renderCardsCatBar(); renderCards();
 };
-window.onCardAgeChange=function(){};
+window.onCardAgeChange=function(a){
+  kelasFilter=a||'all';
+  renderCards();
+};
 window.onCardSchoolChange=function(s){
   _cardSchool=s||'all';
   renderCardsCatBar(); renderCards();
@@ -120,11 +120,11 @@ function renderCards(){
   const ql=q.trim().toLowerCase();
 
   const kRow=document.getElementById('kelas-filter-row');
-  if(role!=='pemain' && role!=='pelatih' && _cardCat==='none' && _cardSchool==='all' && !ql){
+  if(role!=='pemain' && role!=='pelatih' && _cardCat==='none' && _cardSchool==='all' && kelasFilter==='all' && !ql){
     if(kRow) kRow.style.display='none';
     const realCount=players.filter(p=>!p.__absSessions).length;
     const cc=document.getElementById('cards-count');if(cc)cc.textContent=realCount;
-    grid.innerHTML='<div class="cards-empty">Select a Category, School / Club filter, or search player name to view player cards</div>';
+    grid.innerHTML='<div class="cards-empty">Select a Level, Tim filter, or search player name to view player cards</div>';
     return;
   }
   if(kRow && role!=='pemain' && role!=='pelatih') kRow.style.display='';

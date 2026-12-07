@@ -14,7 +14,7 @@ function renderRosterCatBar(){
   renderCatFilterBar({
     containerId:'roster-cat-bar',
     cat:_rosterCat, gender:_rosterGender, age:_rosterAge, school:_rosterSchool,
-    includePlaceholderCat:!scoped, includeAllCat:false, includeAllGender:true, showAgeForKU:true,
+    includePlaceholderCat:!scoped, includeAllCat:false, includeAllGender:true, showGradeFilter:true,
     scopedTeam:scoped,
     onCatChange:'onRosterCatChange', onGenderChange:'onRosterGenderChange', onAgeChange:'onRosterAgeChange', onSchoolChange:'onRosterSchoolChange'
   });
@@ -42,8 +42,8 @@ function renderRosterView(){
   }
   renderRosterCatBar();
   const grid=document.getElementById('roster-tables-grid');
-  if(role!=='pelatih' && _rosterCat==='none' && _rosterSchool==='all'){
-    if(grid) grid.innerHTML=`<div class="kard" style="padding:40px;text-align:center;color:#D8B8BD;font-size:.85rem;grid-column:1/-1">Please select a Category or School / Club filter above to view the roster.</div>`;
+  if(role!=='pelatih' && _rosterCat==='none' && _rosterSchool==='all' && _rosterAge==='all'){
+    if(grid) grid.innerHTML=`<div class="kard" style="padding:40px;text-align:center;color:#D8B8BD;font-size:.85rem;grid-column:1/-1">Please select a Level or Tim filter above to view the roster.</div>`;
     const rci=document.getElementById('roster-count-in');if(rci)rci.textContent='—';
     return;
   }
@@ -75,7 +75,7 @@ function renderRosterView(){
   document.getElementById('roster-count-in').textContent=chipParts.join(' · ');
 
   visibleGroups.forEach(({key,team,filter})=>{
-    const ageFilter=p=>(team==='KU'&&_rosterAge!=='all')?matchAgeGrade(p.kelas,_rosterAge):true;
+    const ageFilter=p=>matchGradeFilter(p.kelas,_rosterAge);
     const inP=players.filter(p=>p.inRoster&&filter(p)&&ageFilter(p)&&matchSchool(p,_rosterSchool)).sort((a,b)=>totals(b).total-totals(a).total);
     const outP=players.filter(p=>!p.inRoster&&filter(p)&&ageFilter(p)&&matchSchool(p,_rosterSchool)).sort((a,b)=>totals(b).total-totals(a).total);
     const n=inP.length;

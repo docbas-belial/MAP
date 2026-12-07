@@ -297,9 +297,9 @@
       extraDiv.id = "rg-pemain-extra";
       extraDiv.style.cssText = "display:flex;flex-direction:column;gap:10px;margin-top:12px";
       extraDiv.innerHTML =
-        '<div><label class="lg-label">School / University / Club</label><input type="text" id="rg-pemain-sekolah" class="lg-input" style="padding-left:12px" placeholder="e.g. SMA Olifant"/></div>' +
+        '<div><label class="lg-label">Tim (School / University / Club)</label><input type="text" id="rg-pemain-sekolah" class="lg-input" style="padding-left:12px" placeholder="e.g. SMA Olifant"/></div>' +
         '<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px">' +
-          '<div><label class="lg-label">Category</label><select id="rg-pemain-kat" class="lg-input" onchange="window.updateRegGradeOptions && window.updateRegGradeOptions()"><option value="SMA">Senior High School</option><option value="SMP">Junior High School</option><option value="UNIV">University</option><option value="KU">Club / Age Group</option></select></div>' +
+          '<div><label class="lg-label">Level</label><select id="rg-pemain-kat" class="lg-input" onchange="window.updateRegGradeOptions && window.updateRegGradeOptions()"><option value="SMA">Senior High School</option><option value="SMP">Junior High School</option><option value="UNIV">University</option><option value="KU">Club / Age Group</option></select></div>' +
           '<div><label class="lg-label">Division</label><select id="rg-pemain-gender" class="lg-input"><option value="Putra">Boys</option><option value="Putri">Girls</option></select></div>' +
         '</div>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +

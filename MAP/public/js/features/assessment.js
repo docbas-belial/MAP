@@ -9,7 +9,7 @@ function renderAsmCatBar(){
   renderCatFilterBar({
     containerId:'asmt-cat-bar',
     cat:_asmCat, gender:_asmGender, age:_asmAge, school:_asmSchool,
-    includePlaceholderCat:!scoped, includeAllCat:false, includeAllGender:false, showAgeForKU:true,
+    includePlaceholderCat:!scoped, includeAllCat:false, includeAllGender:false, showGradeFilter:true,
     scopedTeam:scoped,
     onCatChange:'onAsmCatChange', onGenderChange:'onAsmGenderChange', onAgeChange:'onAsmAgeChange', onSchoolChange:'onAsmSchoolChange'
   });
@@ -96,10 +96,10 @@ function _asmTeamPlayers(){
   return players.filter(function(p){
     if(p.__absSessions) return false;
     if(!matchSchool(p, _asmSchool)) return false;
-    if(_asmCat === 'none') return _asmSchool !== 'all';
+    if(_asmCat === 'none') return (_asmSchool !== 'all' || _asmAge !== 'all') && matchGradeFilter(p.kelas, _asmAge);
     if(p.team!==tim) return false;
     if(gen && p.gender!==gen) return false;
-    if(tim==='KU' && _asmAge!=='all' && !matchAgeGrade(p.kelas,_asmAge)) return false;
+    if(!matchGradeFilter(p.kelas,_asmAge)) return false;
     return true;
   }).sort(function(a,b){return a.nama.localeCompare(b.nama)});
 }
@@ -126,9 +126,9 @@ function renderAsmTable(){
   var role=sessionStorage.getItem('mo_role')||'admin';
   var readOnly=role==='pelatih';
 
-  if(role!=='pelatih' && _asmCat==='none' && _asmSchool==='all'){
+  if(role!=='pelatih' && _asmCat==='none' && _asmSchool==='all' && _asmAge==='all'){
     if(saveBar) saveBar.style.display='none';
-    area.innerHTML='<div class="asmt-no-month">Please select a Category or School / Club filter above to view assessment.</div>';
+    area.innerHTML='<div class="asmt-no-month">Please select a Level or Tim filter above to view assessment.</div>';
     return;
   }
   if(!_asmMonth){area.innerHTML='<div class="asmt-no-month">← Select a month above</div>';return;}

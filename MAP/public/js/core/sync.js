@@ -41,9 +41,23 @@ function loadSeasonsUI() {
           currentSeasonId = activeS.id;
         }
         renderSeasonDropdown();
+        refreshAllFilterBars();
       }
     })
     .catch(console.error);
+}
+
+function refreshAllFilterBars() {
+  if (typeof renderDashCatBar === 'function') renderDashCatBar();
+  if (typeof renderRankCatBar === 'function') renderRankCatBar();
+  if (typeof renderRosterCatBar === 'function') renderRosterCatBar();
+  if (typeof renderCardsCatBar === 'function') renderCardsCatBar();
+  if (typeof renderAbsCatBar === 'function') renderAbsCatBar();
+  if (typeof renderAsmCatBar === 'function') renderAsmCatBar();
+  if (typeof renderAcCatBar === 'function') renderAcCatBar();
+  if (typeof renderCompetitionView === 'function' && document.getElementById('view-competitions')?.classList.contains('active')) {
+    renderCompetitionView();
+  }
 }
 
 function renderSeasonDropdown() {
@@ -92,9 +106,10 @@ function renderSeasonDropdown() {
 }
 
 function switchSeason(seasonId) {
-  if (seasonId === currentSeasonId) return;
+  if (!seasonId || seasonId === currentSeasonId) return;
   currentSeasonId = seasonId;
   renderSeasonDropdown();
+  refreshAllFilterBars();
   loadPlayers(seasonId);
 }
 
@@ -195,9 +210,18 @@ function loadPlayers(targetSeasonId){
       loadAbsSessions();
       renderDashboard();
       renderInputView();
-      if (typeof curRankTab !== 'undefined' && curRankTab) renderRankTable(curRankTab);
+      if (typeof renderRankings === 'function') renderRankings();
+      else if (typeof curRankTab !== 'undefined' && curRankTab) renderRankTable(curRankTab);
       renderRosterView();
       renderCards();
+      if (typeof renderAbsensiTable === 'function') renderAbsensiTable();
+      if (typeof renderAssessmentView === 'function') renderAssessmentView();
+      if (typeof renderAccountsList === 'function' && document.getElementById('view-accounts')?.classList.contains('active')) {
+        renderAccountsList();
+      }
+      if (typeof renderCompetitionView === 'function' && document.getElementById('view-competitions')?.classList.contains('active')) {
+        renderCompetitionView();
+      }
     })
     .catch(err => {
       hideAppLoading();
