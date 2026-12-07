@@ -67,7 +67,7 @@
   #roster-tables-grid{grid-template-columns:1fr!important}
   #radar-grid{grid-template-columns:1fr!important}
   /* ── Mobile topbar fix: tetap satu baris, elemen non-esensial disembunyikan ── */
-  #topbar{flex-wrap:nowrap;height:48px;min-height:48px;padding:0 8px;gap:5px;overflow:hidden;width:100%;max-width:100vw}
+  #topbar{flex-wrap:nowrap;height:48px;min-height:48px;padding:0 8px;gap:5px;overflow:visible;width:100%;max-width:100vw}
   .tb-title{font-size:.8rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tb-right{flex-wrap:nowrap;gap:4px;flex-shrink:0;width:auto;max-width:72vw}
   #season-select-wrapper{gap:3px!important;min-width:0}

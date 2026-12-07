@@ -18,12 +18,19 @@ function loadUserProfileChip() {
 
 function syncTopbarProfileUI(profile) {
   const nameLabel = document.getElementById('user-name-label');
+  const dropdownName = document.getElementById('user-dropdown-name');
+  const dropdownRole = document.getElementById('user-dropdown-role');
   const avatarEl = document.getElementById('user-avatar');
   const displayName = (profile.role === 'pemain' && profile.player?.full_name)
     ? profile.player.full_name
     : (profile.name || sessionStorage.getItem('mo_name') || 'User');
 
   if (nameLabel) nameLabel.textContent = displayName;
+  if (dropdownName) dropdownName.textContent = displayName;
+  if (dropdownRole) {
+    const roleMap = { admin: 'Admin', pelatih: 'Coach', pemain: 'Player', guru: 'Teacher' };
+    dropdownRole.textContent = roleMap[profile.role] || profile.role || 'Account';
+  }
   sessionStorage.setItem('mo_name', displayName);
 
   if (avatarEl) {

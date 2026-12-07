@@ -42,3 +42,20 @@
 .cat-age-sel.season-year-sel{border-color:rgba(245,197,24,0.42);color:#F5C518;font-weight:800}
 .cat-age-sel option{background:#1B070B;color:#FAF0E6}
 
+/* ── Topbar Dropdowns (Export & Profile) ── */
+.tb-dropdown-wrap{position:relative;display:inline-flex;align-items:center}
+.tb-dropdown-menu{display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:168px;background:#240A10;border:1px solid rgba(245,197,24,0.28);border-radius:10px;padding:5px;box-shadow:0 12px 32px rgba(0,0,0,0.55);z-index:120}
+.tb-dropdown-menu-right{left:auto;right:0;min-width:196px}
+.tb-dropdown-wrap.open .tb-dropdown-menu{display:flex;flex-direction:column;gap:2px}
+.tb-dropdown-header{padding:6px 10px 7px;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:3px}
+.tb-dropdown-user-name{font-size:.76rem;font-weight:700;color:#FAF0E6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-dropdown-user-role{font-size:.62rem;font-weight:600;color:#E8B800;text-transform:uppercase;letter-spacing:.06em;margin-top:1px}
+.tb-dropdown-item{display:flex;align-items:center;justify-content:space-between;width:100%;padding:7px 10px;border:none;border-radius:7px;background:transparent;color:#EAD7CE;font-family:'Inter',sans-serif;font-size:.74rem;font-weight:600;text-align:left;cursor:pointer;transition:background .14s,color .14s}
+.tb-dropdown-item:hover,.tb-dropdown-item:focus-visible{background:rgba(245,197,24,0.12);color:#FAF0E6;outline:none}
+.tb-dropdown-item-danger{color:#FCA5A5}
+.tb-dropdown-item-danger:hover,.tb-dropdown-item-danger:focus-visible{background:rgba(239,68,68,0.18);color:#FECACA}
+.tb-dropdown-divider{height:1px;background:rgba(255,255,255,0.08);margin:3px 4px}
+button.user-chip{cursor:pointer;font-family:'Inter',sans-serif}
+button.user-chip:focus-visible,.export-btn:focus-visible{outline:2px solid #F5C518;outline-offset:2px}
+
+

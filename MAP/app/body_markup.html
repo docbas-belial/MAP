@@ -176,16 +176,38 @@
   <div class="tb-right">
     <span class="season-chip">2025 / 2026</span>
     <span class="roster-chip" id="rb-chip">0/12 Roster</span>
-    <button class="export-btn" onclick="exportCSV()">⬇ CSV</button>
-    <div class="user-chip" onclick="openProfileModal()" title="Lihat & Edit Profile" style="cursor:pointer">
-      <div class="user-avatar" id="user-avatar">A</div>
-      <span class="user-name" id="user-name-label">Admin</span>
+    <div class="tb-dropdown-wrap" id="export-dropdown-wrap">
+      <button type="button" class="export-btn" id="export-dropdown-btn" aria-haspopup="menu" aria-expanded="false" onclick="toggleTopbarDropdown('export-dropdown-wrap', event)">
+        <span>Export</span>
+        <span aria-hidden="true" style="font-size:.62rem;opacity:.8">▾</span>
+      </button>
+      <div class="tb-dropdown-menu" id="export-dropdown-menu" role="menu" aria-labelledby="export-dropdown-btn">
+        <button type="button" class="tb-dropdown-item" role="menuitem" onclick="closeAllTopbarDropdowns();exportCSV()">
+          <span>CSV (.csv)</span>
+        </button>
+      </div>
+    </div>
+    <div class="tb-dropdown-wrap" id="user-menu-wrap">
+      <button type="button" class="user-chip" id="user-menu-btn" aria-haspopup="menu" aria-expanded="false" onclick="toggleTopbarDropdown('user-menu-wrap', event)" title="Menu Profil &amp; Akun">
+        <div class="user-avatar" id="user-avatar">A</div>
+        <span class="user-name" id="user-name-label">Admin</span>
+        <span aria-hidden="true" style="font-size:.6rem;color:#B8868E;margin-left:1px">▾</span>
+      </button>
+      <div class="tb-dropdown-menu tb-dropdown-menu-right" id="user-profile-dropdown" role="menu" aria-labelledby="user-menu-btn">
+        <div class="tb-dropdown-header">
+          <div class="tb-dropdown-user-name" id="user-dropdown-name">Admin</div>
+          <div class="tb-dropdown-user-role" id="user-dropdown-role">Account</div>
+        </div>
+        <button type="button" class="tb-dropdown-item" role="menuitem" onclick="closeAllTopbarDropdowns();openProfileModal()">
+          <span>Edit Profile</span>
+        </button>
+        <div class="tb-dropdown-divider" role="separator"></div>
+        <button type="button" class="tb-dropdown-item tb-dropdown-item-danger" role="menuitem" onclick="closeAllTopbarDropdowns();handleLogoutGate()">
+          <span>Sign Out</span>
+        </button>
+      </div>
     </div>
     <span id="autosave-indicator" title="Status penyimpanan data"></span>
-    <button class="btn-logout" onclick="handleLogoutGate()">
-      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-      <span class="btn-logout-text">Sign Out</span>
-    </button>
   </div>
 </div>
 

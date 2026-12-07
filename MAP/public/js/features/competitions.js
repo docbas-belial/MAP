@@ -8,20 +8,24 @@ let _compDetailComp = 'all';
 let _compRadarChart = null;
 let _pendingRadarMetrics = null;
 
-// Admin token pre-filters
-let _adminTokCat = 'all';
-let _adminTokGender = 'all';
-let _adminTokSchool = 'all';
-let _adminTokYear = 'all'; // competition year
-let _adminTokGrade = 'all';
+// Admin token collapsible panel & cascade filters
+let _adminTokenPanelOpen = false;
+let _adminTokCat = '';
+let _adminTokGender = '';
+let _adminTokSchool = '';
+let _adminTokPlayerId = '';
 
-// Top 5 & Tim filters (Admin & Coach)
+// Tab TIM cascade filters & Top 5 specific filters
+let _timCat = '';
+let _timGender = '';
+let _timSchool = '';
 let _top5Comp = 'all';
-let _top5Team = 'all';
-let _top5Cat = 'all';
-let _top5Gender = 'all';
-let _top5Grade = 'all';
 let _top5Mode = 'total'; // 'total' | 'per_game'
+
+// Tab PLAYER cascade filters
+let _playerCat = '';
+let _playerGender = '';
+let _playerSchool = '';
 
 function parseMinutesValue(row) {
   if (!row) return 0;
@@ -189,10 +193,6 @@ function loadCompetitionStats() {
         return;
       }
       _compPlayers = res.players || [];
-      const withStats = _compPlayers.filter(p => p.has_stats_token || p.stats_cache);
-      if (!_compSelectedPlayerId || !withStats.some(p => p.id === _compSelectedPlayerId)) {
-        _compSelectedPlayerId = (withStats[0] || _compPlayers[0] || {}).id || '';
-      }
       renderCompetitionView();
     })
     .catch(err => {
@@ -266,7 +266,7 @@ function saveAdminPlayerStatsToken() {
       if (res.player) {
         const idx = _compPlayers.findIndex(p => p.id === res.player.id);
         if (idx !== -1) _compPlayers[idx] = res.player;
-        _compSelectedPlayerId = res.player.id;
+        _adminTokPlayerId = res.player.id;
       }
       if (typeof showToast === 'function') {
         const isWarn = String(res.message || '').includes('sync gagal');
@@ -283,29 +283,27 @@ function saveAdminPlayerStatsToken() {
 }
 
 function onAdminTokenPlayerChange(pid) {
-  _compSelectedPlayerId = pid;
-  const p = _compPlayers.find(x => x.id === pid);
-  const inp = document.getElementById('comp-admin-token-input');
-  if (inp) inp.value = p?.stats_token || '';
+  _adminTokPlayerId = pid;
+  renderCompetitionView();
 }
 
 function getAdminTokenFilteredPlayers() {
+  if (!_adminTokCat || !_adminTokGender || !_adminTokSchool) return [];
   return _compPlayers.filter(p => {
-    if (_adminTokCat !== 'all' && p.team !== _adminTokCat) return false;
-    if (_adminTokGender !== 'all' && p.gender !== _adminTokGender) return false;
-    if (_adminTokSchool !== 'all' && String(p.school_name || '').trim() !== _adminTokSchool) return false;
-    if (_adminTokGrade !== 'all' && !matchGradeFilter(p.grade, _adminTokGrade)) return false;
-    if (_adminTokYear !== 'all') {
-      const pYears = Array.isArray(p.stats_cache?.filters?.years) ? p.stats_cache.filters.years.map(String) : [];
-      const gradeMatch = String(p.grade || '').trim() === _adminTokYear;
-      const yearMatch = pYears.includes(_adminTokYear);
-      if (!gradeMatch && !yearMatch) return false;
-    }
+    if (p.team !== _adminTokCat) return false;
+    if (p.gender !== _adminTokGender) return false;
+    if (String(p.school_name || '').trim() !== _adminTokSchool) return false;
     return true;
   });
 }
 
 function selectCompPlayer(pid) {
+  const p = _compPlayers.find(x => x.id === pid);
+  if (p) {
+    _playerCat = p.team || '';
+    _playerGender = p.gender || '';
+    _playerSchool = String(p.school_name || '').trim();
+  }
   _compSelectedPlayerId = pid;
   _compSubTab = 'player';
   _compDetailYear = 'all';
@@ -326,7 +324,10 @@ function renderCompetitionView() {
 
   const withStats = _compPlayers.filter(p => p.has_stats_token || p.stats_cache);
   const syncAllBtn = (!isPlayer && withStats.length > 0)
-    ? `<button class="comp-btn-orange" onclick="syncCompetitionPlayer('all', this)">↻ Sync All</button>`
+    ? `<button type="button" class="comp-btn-orange" onclick="syncCompetitionPlayer('all', this)">↻ Sync All</button>`
+    : '';
+  const toggleAdminTokenBtn = isAdmin
+    ? `<button type="button" class="comp-btn-dark" aria-expanded="${_adminTokenPanelOpen ? 'true' : 'false'}" onclick="_adminTokenPanelOpen=!_adminTokenPanelOpen;renderCompetitionView()">${_adminTokenPanelOpen ? 'Tutup Input Link ▴' : 'Input Link Pemain ▾'}</button>`
     : '';
 
   _pendingRadarMetrics = null;
@@ -335,88 +336,78 @@ function renderCompetitionView() {
     _compRadarChart = null;
   }
 
-  let html = `<div class="comp-shell">
-    <div class="comp-hero">
-      <div>
-        <div class="comp-hero-title">STATISTICS <span>COMPETITIONS</span></div>
-        <div class="comp-hero-sub">${isPlayer ? 'Statistik kompetisi resmi pribadi' : isCoach ? 'Statistik kompetisi & Top 5 tim Anda' : 'Statistik kompetisi pemain & Top 5 Performance'}</div>
-      </div>
-      <div class="comp-actions">${syncAllBtn}</div>
-    </div>`;
+  let html = `<div class="comp-shell">`;
 
-  if (isAdmin) {
-    const schoolOpts = [...new Set(
-      _compPlayers
-        .filter(p => (_adminTokCat === 'all' || p.team === _adminTokCat) && (_adminTokGender === 'all' || p.gender === _adminTokGender))
-        .map(p => String(p.school_name || '').trim())
-        .filter(Boolean)
-    )].sort();
-
-    const yearGradeSet = new Set();
-    _compPlayers.forEach(p => {
-      if (p.grade) yearGradeSet.add(String(p.grade).trim());
-      (p.stats_cache?.filters?.years || []).forEach(y => yearGradeSet.add(String(y)));
-    });
-    const yearOpts = [...yearGradeSet].sort();
-
-    const filteredAdminPlayers = getAdminTokenFilteredPlayers();
-    const selectedAdminPid = filteredAdminPlayers.some(p => p.id === _compSelectedPlayerId)
-      ? _compSelectedPlayerId
-      : (filteredAdminPlayers[0]?.id || '');
-    const selectedAdminPlayer = filteredAdminPlayers.find(p => p.id === selectedAdminPid);
-
+  if (isAdmin || isCoach) {
     html += `
-    <div class="comp-admin-token-box">
-      <div class="comp-admin-token-row">
-        <span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:#FF8A3D">Filter Pemain (Admin):</span>
-        ${typeof renderSeasonYearSelect === 'function' ? renderSeasonYearSelect('comp-select') : ''}
-        <select class="comp-select" onchange="_adminTokCat=this.value;_adminTokSchool='all';_adminTokGrade='all';renderCompetitionView()">
-          <option value="all" ${_adminTokCat === 'all' ? 'selected' : ''}>All Levels</option>
-          ${['SMP', 'SMA', 'UNIV', 'KU'].map(c => `<option value="${c}" ${_adminTokCat === c ? 'selected' : ''}>${c}</option>`).join('')}
-        </select>
-        <select class="comp-select" onchange="_adminTokGender=this.value;_adminTokSchool='all';renderCompetitionView()">
-          <option value="all" ${_adminTokGender === 'all' ? 'selected' : ''}>All Gender</option>
-          <option value="Putra" ${_adminTokGender === 'Putra' ? 'selected' : ''}>Putra</option>
-          <option value="Putri" ${_adminTokGender === 'Putri' ? 'selected' : ''}>Putri</option>
-        </select>
-        <select class="comp-select" onchange="_adminTokSchool=this.value;renderCompetitionView()">
-          <option value="all" ${_adminTokSchool === 'all' ? 'selected' : ''}>All Tim</option>
-          ${schoolOpts.map(s => `<option value="${escHtml(s)}" ${_adminTokSchool === s ? 'selected' : ''}>${escHtml(s)}</option>`).join('')}
-        </select>
-        <select class="comp-select" onchange="_adminTokGrade=this.value;renderCompetitionView()">
-          <option value="all" ${_adminTokGrade === 'all' ? 'selected' : ''}>${typeof getGradeAllLabel === 'function' ? getGradeAllLabel(_adminTokCat) : 'All Grade / Sem'}</option>
-          ${(typeof getGradeOptionsForCat === 'function' ? getGradeOptionsForCat(_adminTokCat) : []).map(g => `<option value="${escHtml(g)}" ${_adminTokGrade === g ? 'selected' : ''}>${escHtml(g)}</option>`).join('')}
-        </select>
-        <select class="comp-select" onchange="_adminTokYear=this.value;renderCompetitionView()">
-          <option value="all" ${_adminTokYear === 'all' ? 'selected' : ''}>All Comp Years</option>
-          ${yearOpts.map(y => `<option value="${escHtml(y)}" ${_adminTokYear === y ? 'selected' : ''}>${escHtml(y)}</option>`).join('')}
-        </select>
+    <div class="comp-top-bar">
+      <div class="comp-subtabs" role="tablist" aria-label="Navigasi Statistik Kompetisi">
+        <button type="button" role="tab" aria-selected="${_compSubTab === 'tim' ? 'true' : 'false'}" class="comp-subtab-btn ${_compSubTab === 'tim' ? 'active' : ''}" onclick="_compSubTab='tim';renderCompetitionView()">Tim</button>
+        <button type="button" role="tab" aria-selected="${_compSubTab === 'player' ? 'true' : 'false'}" class="comp-subtab-btn ${_compSubTab === 'player' ? 'active' : ''}" onclick="_compSubTab='player';renderCompetitionView()">Player</button>
       </div>
-      <div class="comp-admin-token-row">
-        <span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:#C7B3B8">Input Link / Token:</span>
-        <select class="comp-select" id="comp-admin-player-sel" onchange="onAdminTokenPlayerChange(this.value)">
-          ${filteredAdminPlayers.length
-            ? filteredAdminPlayers.map(p => `<option value="${p.id}" ${p.id === selectedAdminPid ? 'selected' : ''}>${escHtml(p.name)} (${escHtml(p.team)} ${escHtml(p.gender)}${p.grade ? ' · ' + escHtml(p.grade) : ''})${p.has_stats_token ? ' ✓' : ''}</option>`).join('')
-            : '<option value="">Tidak ada pemain cocok</option>'}
-        </select>
-        <input class="comp-input" id="comp-admin-token-input" type="text" style="flex:1;min-width:220px" placeholder="Paste link https://statsyour.vercel.app/api/player-report?token=... atau token" value="${escHtml(selectedAdminPlayer?.stats_token || '')}" />
-        <button class="comp-btn-orange" id="comp-admin-token-save" onclick="saveAdminPlayerStatsToken()" ${!filteredAdminPlayers.length ? 'disabled' : ''}>Save & Sync</button>
+      <div class="comp-actions">
+        ${toggleAdminTokenBtn}
+        ${syncAllBtn}
       </div>
     </div>`;
   }
 
-  if (isAdmin || isCoach) {
-    html += `
-    <div class="comp-subtabs">
-      <button class="comp-subtab-btn ${_compSubTab === 'tim' ? 'active' : ''}" onclick="_compSubTab='tim';renderCompetitionView()">🏀 Tim (${withStats.length})</button>
-      <button class="comp-subtab-btn ${_compSubTab === 'player' ? 'active' : ''}" onclick="_compSubTab='player';renderCompetitionView()">👤 Player</button>
-    </div>`;
+  if (isAdmin && _adminTokenPanelOpen) {
+    const levelOpts = ['SMP', 'SMA', 'UNIV', 'KU'];
+    const genderOpts = _adminTokCat ? ['Putra', 'Putri'] : [];
+    const schoolOpts = (_adminTokCat && _adminTokGender)
+      ? [...new Set(
+          _compPlayers
+            .filter(p => p.team === _adminTokCat && p.gender === _adminTokGender)
+            .map(p => String(p.school_name || '').trim())
+            .filter(Boolean)
+        )].sort()
+      : [];
 
+    const filteredAdminPlayers = getAdminTokenFilteredPlayers();
+    const selectedAdminPlayer = _adminTokPlayerId
+      ? filteredAdminPlayers.find(p => p.id === _adminTokPlayerId) || null
+      : null;
+    if (!selectedAdminPlayer) _adminTokPlayerId = '';
+
+    html += `
+    <div class="comp-admin-token-box">
+      <div class="comp-admin-token-head">
+        <span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.92rem;letter-spacing:.06em;text-transform:uppercase;color:#FF8A3D">Input Link Pemain</span>
+        <button type="button" onclick="_adminTokenPanelOpen=false;renderCompetitionView()" style="background:none;border:none;color:#C7B3B8;font-size:.74rem;cursor:pointer">Tutup</button>
+      </div>
+      <div class="comp-admin-token-row">
+        <select class="comp-select" aria-label="Pilih Level" onchange="_adminTokCat=this.value;_adminTokGender='';_adminTokSchool='';_adminTokPlayerId='';renderCompetitionView()">
+          <option value="">-- Pilih Level --</option>
+          ${levelOpts.map(c => `<option value="${c}" ${_adminTokCat === c ? 'selected' : ''}>${c}</option>`).join('')}
+        </select>
+        <select class="comp-select" aria-label="Pilih Gender" ${!_adminTokCat ? 'disabled' : ''} onchange="_adminTokGender=this.value;_adminTokSchool='';_adminTokPlayerId='';renderCompetitionView()">
+          <option value="">-- Pilih Gender --</option>
+          ${genderOpts.map(g => `<option value="${g}" ${_adminTokGender === g ? 'selected' : ''}>${g}</option>`).join('')}
+        </select>
+        <select class="comp-select" aria-label="Pilih Tim" ${!_adminTokGender ? 'disabled' : ''} onchange="_adminTokSchool=this.value;_adminTokPlayerId='';renderCompetitionView()">
+          <option value="">-- Pilih Tim --</option>
+          ${schoolOpts.map(s => `<option value="${escHtml(s)}" ${_adminTokSchool === s ? 'selected' : ''}>${escHtml(s)}</option>`).join('')}
+        </select>
+        <select class="comp-select" id="comp-admin-player-sel" aria-label="Pilih Nama Pemain" ${!_adminTokSchool ? 'disabled' : ''} onchange="onAdminTokenPlayerChange(this.value)">
+          <option value="">${!_adminTokSchool ? '-- Pilih Nama Pemain --' : (filteredAdminPlayers.length ? '-- Pilih Nama Pemain --' : 'Tidak ada pemain')}</option>
+          ${filteredAdminPlayers.map(p => `<option value="${p.id}" ${p.id === _adminTokPlayerId ? 'selected' : ''}>${escHtml(p.name)}${p.grade ? ' (' + escHtml(p.grade) + ')' : ''}${p.has_stats_token ? ' ✓' : ''}</option>`).join('')}
+        </select>
+      </div>
+      ${selectedAdminPlayer ? `
+      <div class="comp-admin-token-row">
+        <input class="comp-input" id="comp-admin-token-input" type="text" style="flex:1;min-width:220px" placeholder="Paste link https://statsyour.vercel.app/api/player-report?token=... atau token" value="${escHtml(selectedAdminPlayer.stats_token || '')}" />
+        <button type="button" class="comp-btn-orange" id="comp-admin-token-save" onclick="saveAdminPlayerStatsToken()">Save &amp; Sync</button>
+      </div>` : `
+      <div style="font-size:.74rem;color:#A8969B">Pilih Level, Gender, Tim, lalu Nama Pemain untuk menampilkan input Link / Token.</div>`}
+    </div>`;
+  }
+
+  if (isAdmin || isCoach) {
     if (_compSubTab === 'tim') {
-      html += renderTop5Section(withStats);
-      html += renderTimRosterSection(withStats);
+      html += renderTimTabSection(withStats);
     } else {
-      html += renderPlayerDetailSection(withStats, false);
+      html += renderPlayerTabSection(withStats);
     }
   } else {
     html += renderPlayerDetailSection(_compPlayers, true);
@@ -523,41 +514,98 @@ function renderCompRadarChart(m) {
   });
 }
 
-function renderTimRosterSection(withStats) {
-  const filtered = withStats.filter(p => {
-    if (_top5Cat !== 'all' && p.team !== _top5Cat) return false;
-    if (_top5Gender !== 'all' && p.gender !== _top5Gender) return false;
-    if (_top5Grade !== 'all' && !matchGradeFilter(p.grade, _top5Grade)) return false;
-    const m = computeCompMetrics(p, 'all', _top5Team, _top5Comp);
-    if ((_top5Team !== 'all' || _top5Comp !== 'all') && m.gp === 0) return false;
-    return true;
+function renderTimTabSection(withStats) {
+  const levelOpts = ['SMP', 'SMA', 'UNIV', 'KU'].filter(lvl =>
+    withStats.some(p => p.team === lvl)
+  );
+  const availLevels = levelOpts.length ? levelOpts : ['SMP', 'SMA', 'UNIV', 'KU'];
+  const genderOpts = _timCat
+    ? ['Putra', 'Putri'].filter(g => withStats.some(p => p.team === _timCat && p.gender === g))
+    : [];
+  const schoolOpts = (_timCat && _timGender)
+    ? [...new Set(
+        withStats
+          .filter(p => p.team === _timCat && p.gender === _timGender)
+          .map(p => String(p.school_name || '').trim())
+          .filter(Boolean)
+      )].sort()
+    : [];
+
+  if (_timCat && !availLevels.includes(_timCat)) { _timCat = ''; _timGender = ''; _timSchool = ''; }
+  if (_timGender && !genderOpts.includes(_timGender)) { _timGender = ''; _timSchool = ''; }
+  if (_timSchool && !schoolOpts.includes(_timSchool)) { _timSchool = ''; }
+
+  const filterBarHtml = `
+    <div class="comp-filter-bar">
+      <span class="comp-filter-label">Filter Tim:</span>
+      <select class="comp-select" aria-label="Level Tim" onchange="_timCat=this.value;_timGender='';_timSchool='';_top5Comp='all';renderCompetitionView()">
+        <option value="">-- Pilih Level --</option>
+        ${availLevels.map(c => `<option value="${c}" ${_timCat === c ? 'selected' : ''}>${c}</option>`).join('')}
+      </select>
+      <select class="comp-select" aria-label="Gender Tim" ${!_timCat ? 'disabled' : ''} onchange="_timGender=this.value;_timSchool='';_top5Comp='all';renderCompetitionView()">
+        <option value="">-- Pilih Gender --</option>
+        ${genderOpts.map(g => `<option value="${g}" ${_timGender === g ? 'selected' : ''}>${g}</option>`).join('')}
+      </select>
+      <select class="comp-select" aria-label="Nama Tim" ${!_timGender ? 'disabled' : ''} onchange="_timSchool=this.value;_top5Comp='all';renderCompetitionView()">
+        <option value="">-- Pilih Nama Tim --</option>
+        ${schoolOpts.map(s => `<option value="${escHtml(s)}" ${_timSchool === s ? 'selected' : ''}>${escHtml(s)}</option>`).join('')}
+      </select>
+    </div>`;
+
+  if (!_timCat || !_timGender || !_timSchool) {
+    const missing = !_timCat
+      ? 'Level, Gender, dan Nama Tim'
+      : !_timGender
+        ? 'Gender dan Nama Tim'
+        : 'Nama Tim';
+    return filterBarHtml + `
+      <div class="comp-empty">
+        <div class="comp-empty-title">Pilih Tim Terlebih Dahulu</div>
+        <div class="comp-empty-sub">Silakan pilih ${missing} pada filter di atas untuk menampilkan statistik tim dan Top 5 Performance.</div>
+      </div>`;
+  }
+
+  const teamPlayers = withStats.filter(p =>
+    p.team === _timCat &&
+    p.gender === _timGender &&
+    String(p.school_name || '').trim() === _timSchool
+  );
+
+  return filterBarHtml + renderTop5Section(teamPlayers) + renderTimRosterSection(teamPlayers);
+}
+
+function renderTimRosterSection(teamPlayers) {
+  const filtered = teamPlayers.filter(p => {
+    if (_top5Comp === 'all') return true;
+    const m = computeCompMetrics(p, 'all', 'all', _top5Comp);
+    return m.gp > 0;
   });
 
   const rowsHtml = filtered.length
     ? filtered.map(p => {
-        const m = computeCompMetrics(p, 'all', _top5Team, _top5Comp);
+        const m = computeCompMetrics(p, 'all', 'all', _top5Comp);
         const synced = Boolean(p.stats_cache);
         return `
           <tr>
             <td style="font-weight:700">${escHtml(p.full_name || p.name)}</td>
             <td>${escHtml(p.team)} ${escHtml(p.gender)}${p.grade ? ' · ' + escHtml(p.grade) : ''}</td>
-            <td>${escHtml(p.school_name || '—')}</td>
-            <td>${m.competitions.length ? m.competitions.map(c => `<span class="comp-pill">${escHtml(c)}</span>`).join(' ') : '—'}</td>
-            <td style="font-weight:700;color:#FF8A3D">${synced ? m.gp : '—'}</td>
-            <td style="font-weight:700;color:#FF8A3D">${synced ? fmtNum(m.ppg) : '—'}</td>
-            <td style="font-weight:700;color:#FF8A3D">${synced ? Math.round(m.effTotal) : '—'}</td>
+            <td>${escHtml(p.school_name || '-')}</td>
+            <td>${m.competitions.length ? m.competitions.map(c => `<span class="comp-pill">${escHtml(c)}</span>`).join(' ') : '-'}</td>
+            <td style="font-weight:700;color:#FF8A3D">${synced ? m.gp : '-'}</td>
+            <td style="font-weight:700;color:#FF8A3D">${synced ? fmtNum(m.ppg) : '-'}</td>
+            <td style="font-weight:700;color:#FF8A3D">${synced ? Math.round(m.effTotal) : '-'}</td>
             <td>${synced ? '<span class="comp-status-ok">Synced</span>' : '<span class="comp-status-wait">Belum Sync</span>'}</td>
             <td style="text-align:right">
-              <button class="comp-btn-dark" style="padding:4px 10px;font-size:.72rem" onclick="selectCompPlayer('${p.id}')">Detail →</button>
+              <button type="button" class="comp-btn-dark" style="padding:4px 10px;font-size:.72rem" onclick="selectCompPlayer('${p.id}')">Detail</button>
             </td>
           </tr>`;
       }).join('')
-    : `<tr><td colspan="9" style="text-align:center;padding:24px;color:#A8969B">Belum ada pemain yang masuk pada filter tim ini.</td></tr>`;
+    : `<tr><td colspan="9" style="text-align:center;padding:24px;color:#A8969B">Belum ada pemain yang masuk pada filter kompetisi ini.</td></tr>`;
 
   return `
     <div class="comp-card">
       <div class="comp-card-head">
-        <div class="comp-card-title">📋 Daftar Pemain Masuk (Sub-Tab Tim)</div>
+        <div class="comp-card-title">Daftar Pemain Tim (${escHtml(_timSchool)})</div>
         <span style="font-size:.74rem;color:#C7B3B8">${filtered.length} pemain terdaftar</span>
       </div>
       <div class="comp-table-wrap">
@@ -581,30 +629,22 @@ function renderTimRosterSection(withStats) {
     </div>`;
 }
 
-function renderTop5Section(withStats) {
+function renderTop5Section(teamPlayers) {
   const compSet = new Set();
-  const teamSet = new Set();
-  withStats.forEach(p => {
+  teamPlayers.forEach(p => {
     const entries = p.stats_cache?.entries || [];
     entries.forEach(e => {
       if (e.competition) compSet.add(String(e.competition));
-      if (e.team) teamSet.add(String(e.team));
     });
   });
 
   const compOpts = [...compSet].sort();
-  const teamOpts = [...teamSet].sort();
+  if (_top5Comp !== 'all' && !compOpts.includes(_top5Comp)) _top5Comp = 'all';
 
-  const filteredPlayers = withStats.filter(p => {
-    if (!p.stats_cache) return false;
-    if (_top5Cat !== 'all' && p.team !== _top5Cat) return false;
-    if (_top5Gender !== 'all' && p.gender !== _top5Gender) return false;
-    if (_top5Grade !== 'all' && !matchGradeFilter(p.grade, _top5Grade)) return false;
-    return true;
-  });
+  const filteredPlayers = teamPlayers.filter(p => Boolean(p.stats_cache));
 
   const rows = filteredPlayers.map(p => {
-    const m = computeCompMetrics(p, 'all', _top5Team, _top5Comp);
+    const m = computeCompMetrics(p, 'all', 'all', _top5Comp);
     return { player: p, m };
   }).filter(x => x.m.gp > 0);
 
@@ -721,47 +761,84 @@ function renderTop5Section(withStats) {
       </div>`;
   }).join('');
 
-  const isCoachRole = (sessionStorage.getItem('mo_role') || 'admin') === 'pelatih';
-  const gradeFilterHtml = `
-          <select class="comp-select" onchange="_top5Grade=this.value;renderCompetitionView()">
-            <option value="all" ${_top5Grade === 'all' ? 'selected' : ''}>${typeof getGradeAllLabel === 'function' ? getGradeAllLabel(_top5Cat) : 'All Grade / Sem'}</option>
-            ${(typeof getGradeOptionsForCat === 'function' ? getGradeOptionsForCat(_top5Cat) : []).map(g => `<option value="${escHtml(g)}" ${_top5Grade === g ? 'selected' : ''}>${escHtml(g)}</option>`).join('')}
-          </select>`;
-  const catGenderFiltersHtml = isCoachRole ? '' : `
-          <select class="comp-select" onchange="_top5Cat=this.value;_top5Grade='all';renderCompetitionView()">
-            <option value="all" ${_top5Cat === 'all' ? 'selected' : ''}>All Levels</option>
-            ${['SMP', 'SMA', 'UNIV', 'KU'].map(c => `<option value="${c}" ${_top5Cat === c ? 'selected' : ''}>${c}</option>`).join('')}
-          </select>
-          <select class="comp-select" onchange="_top5Gender=this.value;renderCompetitionView()">
-            <option value="all" ${_top5Gender === 'all' ? 'selected' : ''}>All Gender</option>
-            <option value="Putra" ${_top5Gender === 'Putra' ? 'selected' : ''}>Putra</option>
-            <option value="Putri" ${_top5Gender === 'Putri' ? 'selected' : ''}>Putri</option>
-          </select>`;
-
   return `
     <div class="comp-card">
       <div class="comp-card-head">
-        <div class="comp-card-title">🔥 Top 5 Performance</div>
+        <div class="comp-card-title">Top 5 Performance</div>
         <div class="comp-filter-row">
-          ${typeof renderSeasonYearSelect === 'function' ? renderSeasonYearSelect('comp-select') : ''}
-          <select class="comp-select" onchange="_top5Comp=this.value;renderCompetitionView()">
+          <select class="comp-select" aria-label="Filter Kompetisi Top 5" onchange="_top5Comp=this.value;renderCompetitionView()">
             <option value="all" ${_top5Comp === 'all' ? 'selected' : ''}>All Competitions</option>
             ${compOpts.map(c => `<option value="${escHtml(c)}" ${_top5Comp === c ? 'selected' : ''}>${escHtml(c)}</option>`).join('')}
           </select>
-          <select class="comp-select" onchange="_top5Team=this.value;renderCompetitionView()">
-            <option value="all" ${_top5Team === 'all' ? 'selected' : ''}>All Tim</option>
-            ${teamOpts.map(t => `<option value="${escHtml(t)}" ${_top5Team === t ? 'selected' : ''}>${escHtml(t)}</option>`).join('')}
-          </select>
-          ${catGenderFiltersHtml}
-          ${gradeFilterHtml}
-          <div class="comp-mode-switch">
-            <button class="comp-mode-btn ${_top5Mode === 'total' ? 'active' : ''}" onclick="_top5Mode='total';renderCompetitionView()">Total</button>
-            <button class="comp-mode-btn ${_top5Mode === 'per_game' ? 'active' : ''}" onclick="_top5Mode='per_game';renderCompetitionView()">Per Game</button>
+          <div class="comp-mode-switch" role="group" aria-label="Mode Perhitungan">
+            <button type="button" class="comp-mode-btn ${_top5Mode === 'total' ? 'active' : ''}" onclick="_top5Mode='total';renderCompetitionView()">Total</button>
+            <button type="button" class="comp-mode-btn ${_top5Mode === 'per_game' ? 'active' : ''}" onclick="_top5Mode='per_game';renderCompetitionView()">Per Game</button>
           </div>
         </div>
       </div>
       <div class="comp-top5-grid">${cardsHtml}</div>
     </div>`;
+}
+
+function renderPlayerTabSection(withStats) {
+  const levelOpts = ['SMP', 'SMA', 'UNIV', 'KU'].filter(lvl =>
+    withStats.some(p => p.team === lvl)
+  );
+  const availLevels = levelOpts.length ? levelOpts : ['SMP', 'SMA', 'UNIV', 'KU'];
+  const genderOpts = _playerCat
+    ? ['Putra', 'Putri'].filter(g => withStats.some(p => p.team === _playerCat && p.gender === g))
+    : [];
+  const schoolOpts = (_playerCat && _playerGender)
+    ? [...new Set(
+        withStats
+          .filter(p => p.team === _playerCat && p.gender === _playerGender)
+          .map(p => String(p.school_name || '').trim())
+          .filter(Boolean)
+      )].sort()
+    : [];
+  const playerOpts = (_playerCat && _playerGender && _playerSchool)
+    ? withStats.filter(p =>
+        p.team === _playerCat &&
+        p.gender === _playerGender &&
+        String(p.school_name || '').trim() === _playerSchool
+      )
+    : [];
+
+  if (_playerCat && !availLevels.includes(_playerCat)) { _playerCat = ''; _playerGender = ''; _playerSchool = ''; _compSelectedPlayerId = ''; }
+  if (_playerGender && !genderOpts.includes(_playerGender)) { _playerGender = ''; _playerSchool = ''; _compSelectedPlayerId = ''; }
+  if (_playerSchool && !schoolOpts.includes(_playerSchool)) { _playerSchool = ''; _compSelectedPlayerId = ''; }
+  if (_compSelectedPlayerId && !playerOpts.some(p => p.id === _compSelectedPlayerId)) { _compSelectedPlayerId = ''; }
+
+  const filterBarHtml = `
+    <div class="comp-filter-bar">
+      <span class="comp-filter-label">Filter Player:</span>
+      <select class="comp-select" aria-label="Level Pemain" onchange="_playerCat=this.value;_playerGender='';_playerSchool='';_compSelectedPlayerId='';renderCompetitionView()">
+        <option value="">-- Pilih Level --</option>
+        ${availLevels.map(c => `<option value="${c}" ${_playerCat === c ? 'selected' : ''}>${c}</option>`).join('')}
+      </select>
+      <select class="comp-select" aria-label="Gender Pemain" ${!_playerCat ? 'disabled' : ''} onchange="_playerGender=this.value;_playerSchool='';_compSelectedPlayerId='';renderCompetitionView()">
+        <option value="">-- Pilih Gender --</option>
+        ${genderOpts.map(g => `<option value="${g}" ${_playerGender === g ? 'selected' : ''}>${g}</option>`).join('')}
+      </select>
+      <select class="comp-select" aria-label="Nama Tim Pemain" ${!_playerGender ? 'disabled' : ''} onchange="_playerSchool=this.value;_compSelectedPlayerId='';renderCompetitionView()">
+        <option value="">-- Pilih Nama Tim --</option>
+        ${schoolOpts.map(s => `<option value="${escHtml(s)}" ${_playerSchool === s ? 'selected' : ''}>${escHtml(s)}</option>`).join('')}
+      </select>
+      <select class="comp-select" aria-label="Nama Pemain" ${!_playerSchool ? 'disabled' : ''} onchange="_compSelectedPlayerId=this.value;_compDetailYear='all';_compDetailTeam='all';_compDetailComp='all';renderCompetitionView()">
+        <option value="">-- Pilih Nama Pemain --</option>
+        ${playerOpts.map(p => `<option value="${p.id}" ${p.id === _compSelectedPlayerId ? 'selected' : ''}>${escHtml(p.full_name || p.name)}</option>`).join('')}
+      </select>
+    </div>`;
+
+  if (!_playerCat || !_playerGender || !_playerSchool || !_compSelectedPlayerId) {
+    return filterBarHtml + `
+      <div class="comp-empty" id="comp-detail-section">
+        <div class="comp-empty-title">Pilih Pemain Terlebih Dahulu</div>
+        <div class="comp-empty-sub">Silakan pilih Level, Gender, Nama Tim, dan Nama Pemain pada filter di atas untuk menampilkan statistik detail pemain.</div>
+      </div>`;
+  }
+
+  return filterBarHtml + renderPlayerDetailSection(playerOpts, false);
 }
 
 function renderPlayerDetailSection(pool, isPlayer) {
@@ -783,14 +860,8 @@ function renderPlayerDetailSection(pool, isPlayer) {
     ? 'Last sync: ' + new Date(active.stats_synced_at).toLocaleString('id-ID')
     : 'Belum pernah di-sync';
 
-  const playerPicker = isPlayer
-    ? ''
-    : `<select class="comp-select" onchange="selectCompPlayer(this.value)">
-        ${pool.map(p => `<option value="${p.id}" ${p.id === active.id ? 'selected' : ''}>${escHtml(p.name)} (${escHtml(p.team)} ${escHtml(p.gender)})</option>`).join('')}
-      </select>`;
-
   const syncBtn = active.has_stats_token
-    ? `<button class="comp-btn-dark" onclick="syncCompetitionPlayer('${active.id}', this)">↻ Sync</button>`
+    ? `<button type="button" class="comp-btn-dark" onclick="syncCompetitionPlayer('${active.id}', this)">↻ Sync</button>`
     : '';
 
   if (active.stats_cache) _pendingRadarMetrics = m;
@@ -878,7 +949,6 @@ function renderPlayerDetailSection(pool, isPlayer) {
           </div>
         </div>
         <div class="comp-filter-row">
-          ${playerPicker}
           <select class="comp-select" onchange="_compDetailYear=this.value;renderCompetitionView()">
             <option value="all" ${_compDetailYear === 'all' ? 'selected' : ''}>All Years</option>
             ${years.map(y => `<option value="${escHtml(y)}" ${_compDetailYear === y ? 'selected' : ''}>${escHtml(y)}</option>`).join('')}

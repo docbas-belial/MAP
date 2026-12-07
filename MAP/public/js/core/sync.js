@@ -77,6 +77,7 @@ function renderSeasonDropdown() {
   const role = sessionStorage.getItem('mo_role') || 'admin';
   const activeSeasonObj = allSeasons.find(s => s.id === currentSeasonId);
   const isArchived = activeSeasonObj?.status === 'archived';
+  const isCompetitionsView = document.getElementById('view-competitions')?.classList.contains('active');
   const staticChip = container.querySelector('.season-chip');
   if (staticChip) {
     staticChip.style.display = 'none';
@@ -86,7 +87,7 @@ function renderSeasonDropdown() {
     <select id="season-selector" onchange="switchSeason(this.value)" style="height:30px;background:rgba(245,197,24,0.12);border:1px solid rgba(245,197,24,0.35);color:#E8B800;font-size:.74rem;font-weight:700;padding:0 10px;border-radius:7px;cursor:pointer;outline:none;font-family:'Barlow Condensed',sans-serif;letter-spacing:.8px;text-transform:uppercase">
       ${allSeasons.map(s => `
         <option value="${s.id}" ${s.id === currentSeasonId ? 'selected' : ''} style="background:#1B070B;color:#FAF0E6">
-          📅 ${s.year || s.name} ${s.status === 'archived' ? '(Archived)' : '(Active)'}
+          ${s.year || s.name} ${s.status === 'archived' ? '(Archived)' : '(Active)'}
         </option>
       `).join('')}
     </select>
@@ -94,17 +95,12 @@ function renderSeasonDropdown() {
 
   if (role === 'admin') {
     html += `
-      <button onclick="openNewSeasonModal()" title="Tambah Tahun Baru (+ Years)" style="height:30px;background:rgba(184,37,56,0.22);border:1px solid rgba(184,37,56,0.5);color:#FDBA74;border-radius:7px;padding:0 10px;font-size:.7rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;white-space:nowrap">+ Years</button>
+      <button type="button" onclick="openManageYearsModal()" title="Kelola Tahun (Tambah atau Hapus Tahun)" style="height:30px;background:rgba(184,37,56,0.22);border:1px solid rgba(184,37,56,0.5);color:#FDBA74;border-radius:7px;padding:0 10px;font-size:.7rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;white-space:nowrap">Kelola Tahun</button>
     `;
-    if (allSeasons.length > 1) {
-      html += `
-        <button onclick="deleteCurrentSeason()" title="Hapus Tahun Ini" style="height:30px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.4);color:#FCA5A5;border-radius:7px;padding:0 9px;font-size:.7rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif">🗑</button>
-      `;
-    }
   }
 
-  if (isArchived) {
-    html += `<span style="font-size:.63rem;color:#FCA5A5;font-weight:700;background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.3);padding:4px 8px;border-radius:6px;white-space:nowrap">READ ONLY</span>`;
+  if (isArchived && !isCompetitionsView) {
+    html += `<span id="season-readonly-badge" title="Data tahun yang di-archive hanya bisa dibaca" style="font-size:.63rem;color:#FCA5A5;font-weight:700;background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.3);padding:4px 8px;border-radius:6px;white-space:nowrap">READ ONLY</span>`;
   }
 
   existing.innerHTML = html;
@@ -451,8 +447,73 @@ window.submitNewSeason = function() {
   });
 };
 
-window.deleteCurrentSeason = function() {
-  const s = allSeasons.find(x => x.id === currentSeasonId);
+window.openManageYearsModal = function() {
+  let modal = document.getElementById('manage-years-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'manage-years-modal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(12,3,6,.9);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.onclick = function(e) { if (e.target === modal) closeManageYearsModal(); };
+    modal.innerHTML = `
+      <div style="background:#38101A;border:1px solid rgba(245,197,24,0.3);border-radius:14px;padding:20px;max-width:460px;width:100%;color:#FAF0E6;max-height:86vh;display:flex;flex-direction:column" role="dialog" aria-modal="true" aria-labelledby="my-modal-title">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+          <div>
+            <h3 id="my-modal-title" style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.25rem;color:#E8B800;text-transform:uppercase;letter-spacing:.06em;margin:0">Kelola Tahun</h3>
+            <div style="font-size:.72rem;color:#D8B8BD;margin-top:2px">Tambah tahun baru atau hapus tahun yang tidak diperlukan.</div>
+          </div>
+          <button type="button" onclick="closeManageYearsModal()" aria-label="Tutup" style="background:none;border:none;color:#D8B8BD;font-size:1.35rem;cursor:pointer;padding:4px 8px;line-height:1">×</button>
+        </div>
+        <div id="manage-years-list" style="border:1px solid rgba(255,255,255,0.1);border-radius:10px;background:rgba(18,4,7,0.55);overflow-y:auto;max-height:280px;margin-bottom:14px;padding:6px 10px"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <button type="button" onclick="closeManageYearsModal();openNewSeasonModal()" style="padding:8px 14px;border:none;background:linear-gradient(135deg,#8C162A,#B82538);color:#fff;border-radius:7px;cursor:pointer;font-weight:700;font-size:.75rem">+ Tambah Tahun Baru</button>
+          <button type="button" onclick="closeManageYearsModal()" style="padding:8px 14px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#FAF0E6;border-radius:7px;cursor:pointer;font-size:.75rem">Tutup</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && modal.style.display === 'flex') closeManageYearsModal();
+    });
+  }
+  renderManageYearsList();
+  modal.style.display = 'flex';
+};
+
+window.closeManageYearsModal = function() {
+  const modal = document.getElementById('manage-years-modal');
+  if (modal) modal.style.display = 'none';
+};
+
+window.renderManageYearsList = function() {
+  const listEl = document.getElementById('manage-years-list');
+  if (!listEl) return;
+  if (!allSeasons.length) {
+    listEl.innerHTML = '<div style="padding:16px;text-align:center;color:#D8B8BD;font-size:.75rem">Belum ada tahun terdaftar.</div>';
+    return;
+  }
+  const canDelete = allSeasons.length > 1;
+  listEl.innerHTML = allSeasons.map(s => {
+    const isActive = s.id === currentSeasonId;
+    const statusLabel = s.status === 'archived' ? 'Archived' : 'Active';
+    const statusColor = s.status === 'archived' ? '#FCA5A5' : '#6EE7B7';
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,0.06)">
+        <div style="min-width:0;flex:1">
+          <div style="font-size:.82rem;font-weight:700;color:#FAF0E6;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span>${escHtml(s.year || s.name)}</span>
+            <span style="font-size:.64rem;font-weight:700;color:${statusColor};background:rgba(255,255,255,0.06);padding:2px 7px;border-radius:999px">${statusLabel}</span>
+            ${isActive ? '<span style="font-size:.62rem;font-weight:700;color:#E8B800">Dipilih</span>' : ''}
+          </div>
+          <div style="font-size:.68rem;color:#D8B8BD">${escHtml(s.name || '')}</div>
+        </div>
+        <button type="button" onclick="deleteSeasonById('${s.id}')" ${!canDelete ? 'disabled title="Minimal harus ada 1 tahun"' : 'title="Hapus tahun ini"'} style="padding:5px 10px;border-radius:6px;border:1px solid rgba(239,68,68,0.4);background:rgba(239,68,68,0.14);color:#FCA5A5;font-size:.7rem;font-weight:700;cursor:${canDelete ? 'pointer' : 'not-allowed'};opacity:${canDelete ? '1' : '0.45'}">Hapus</button>
+      </div>
+    `;
+  }).join('');
+};
+
+window.deleteSeasonById = function(seasonId) {
+  const s = allSeasons.find(x => x.id === seasonId);
   if (!s) return;
   if (allSeasons.length <= 1) {
     showToast('Minimal harus ada 1 season yang tersisa.', 'err');
@@ -473,10 +534,15 @@ window.deleteCurrentSeason = function() {
   .then(r => r.json())
   .then(res => {
     if (res && res.success) {
-      showToast(`🗑 Season "${s.name}" berhasil dihapus!`, 'ok', 4000);
-      currentSeasonId = null;
+      showToast(`Season "${s.name}" berhasil dihapus!`, 'ok', 4000);
+      if (currentSeasonId === s.id) currentSeasonId = null;
       loadSeasonsUI();
       loadPlayers();
+      setTimeout(() => {
+        if (document.getElementById('manage-years-modal')?.style.display === 'flex') {
+          renderManageYearsList();
+        }
+      }, 350);
     } else {
       showToast((res && res.message) || 'Gagal menghapus season', 'err');
     }
@@ -484,4 +550,8 @@ window.deleteCurrentSeason = function() {
   .catch(err => {
     showToast('Error: ' + err.message, 'err');
   });
+};
+
+window.deleteCurrentSeason = function() {
+  if (currentSeasonId) window.deleteSeasonById(currentSeasonId);
 };

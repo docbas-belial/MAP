@@ -607,6 +607,63 @@
   color: #A8969B;
 }
 
+.comp-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.comp-filter-bar {
+  background: #141013;
+  border: 1px solid rgba(255, 107, 26, 0.2);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.comp-filter-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #FF8A3D;
+  margin-right: 4px;
+}
+
+.comp-select:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.comp-admin-token-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.comp-empty-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #FAF0E6;
+  margin-bottom: 4px;
+}
+
+.comp-empty-sub {
+  font-size: 0.78rem;
+  color: #C7B3B8;
+  line-height: 1.45;
+}
+
 .comp-radar-canvas-wrap {
   position: relative;
   flex: 1;
