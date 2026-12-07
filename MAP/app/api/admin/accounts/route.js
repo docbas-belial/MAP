@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin, verifyToken, hashPassword } from '@/lib/supabase';
+import { extractStatsToken } from '@/lib/stats-token';
 
 function requireAdmin(token) {
   const session = verifyToken(token);
@@ -28,7 +29,7 @@ export async function GET(request) {
 
     const { data: users, error } = await supabaseAdmin
       .from('users')
-      .select('id, username, name, role, team, player_id, school_name, club_name, ku_age, reset_requested, reset_note, reset_requested_at, created_at, players(id, name, full_name, team, gender, grade, school_name, status)')
+      .select('id, username, name, role, team, player_id, school_name, club_name, ku_age, reset_requested, reset_note, reset_requested_at, created_at, players(id, name, full_name, team, gender, grade, school_name, status, stats_token, stats_synced_at)')
       .order('created_at', { ascending: false });
 
     if (error) throw error;
@@ -97,6 +98,10 @@ export async function POST(request) {
         if (data.tanggalLahir) patch.birth_date = String(data.tanggalLahir).trim();
         if (data.tinggiBadan) patch.height_cm = Number(data.tinggiBadan) || 0;
         if (data.beratBadan) patch.weight_kg = Number(data.beratBadan) || 0;
+        if (data.statsToken !== undefined) {
+          const tok = extractStatsToken(data.statsToken);
+          patch.stats_token = tok || null;
+        }
         if (Object.keys(patch).length > 0) {
           await supabaseAdmin.from('players').update(patch).eq('id', playerId);
         }
@@ -116,6 +121,7 @@ export async function POST(request) {
             birth_date: String(data.tanggalLahir || '').trim(),
             height_cm: Number(data.tinggiBadan) || 0,
             weight_kg: Number(data.beratBadan) || 0,
+            stats_token: extractStatsToken(data.statsToken) || null,
             status: 'active'
           })
           .select('id')
@@ -203,6 +209,14 @@ export async function PATCH(request) {
       if (data.nama !== undefined && String(data.nama).trim()) pPatch.full_name = String(data.nama).trim();
       if (data.pemain !== undefined && String(data.pemain).trim()) pPatch.name = String(data.pemain).trim();
       if (data.asalSekolah !== undefined) pPatch.school_name = String(data.asalSekolah).trim();
+      if (data.statsToken !== undefined) {
+        const tok = extractStatsToken(data.statsToken);
+        pPatch.stats_token = tok || null;
+        if (!tok) {
+          pPatch.stats_cache = null;
+          pPatch.stats_synced_at = null;
+        }
+      }
       if (Object.keys(pPatch).length > 0) {
         await supabaseAdmin.from('players').update(pPatch).eq('id', existing.player_id);
       }

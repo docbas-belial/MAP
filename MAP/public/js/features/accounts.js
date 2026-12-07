@@ -164,6 +164,8 @@ function openAccountModal(accountId) {
     if (passLbl) passLbl.textContent = 'New Password (Optional)';
     document.getElementById('ac-school').value = acc.school_name || acc.players?.school_name || '';
     document.getElementById('ac-p-nick').value = acc.players?.name || '';
+    const tokEl = document.getElementById('ac-p-stats-token');
+    if (tokEl) tokEl.value = acc.players?.stats_token || '';
     if (acc.role === 'pelatih') {
       document.getElementById('ac-coach-tim').value = acc.team || 'SMA-Putra';
       document.getElementById('ac-coach-club').value = acc.club_name || '';
@@ -202,6 +204,8 @@ function saveAccountModal(evt) {
 
   if (role === 'pemain') {
     payload.pemain = document.getElementById('ac-p-nick').value.trim();
+    const tokEl = document.getElementById('ac-p-stats-token');
+    if (tokEl) payload.statsToken = tokEl.value.trim();
     if (!id) {
       const kat = document.getElementById('ac-p-kat').value;
       const gen = document.getElementById('ac-p-gender').value;

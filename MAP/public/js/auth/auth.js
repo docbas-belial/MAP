@@ -29,10 +29,10 @@
   function applyRolePermissions(){
     var role = sessionStorage.getItem("mo_role") || "admin";
     var VIEWS_PER_ROLE = {
-      admin:   ["dashboard","rankings","roster","cards","absensi","assessment","accounts"],
-      pelatih: ["dashboard","rankings","roster","absensi"],
+      admin:   ["dashboard","rankings","roster","cards","absensi","assessment","competitions","accounts"],
+      pelatih: ["dashboard","rankings","roster","absensi","competitions"],
       guru:    ["dashboard","rankings","roster","absensi"],
-      pemain:  ["cards"]
+      pemain:  ["cards","competitions"]
     };
     var allowed = VIEWS_PER_ROLE[role] || VIEWS_PER_ROLE.admin;
     document.querySelectorAll(".nb[data-view]").forEach(function(btn){

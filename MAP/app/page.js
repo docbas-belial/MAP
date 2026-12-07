@@ -22,6 +22,7 @@ export default function Home() {
       <script src="/js/features/assessment.js"></script>
       <script src="/js/features/absensi.js"></script>
       <script src="/js/features/cards.js"></script>
+      <script src="/js/features/competitions.js"></script>
       <script src="/js/features/bulk-manager.js"></script>
       <script src="/js/features/profile.js"></script>
       <script src="/js/features/accounts.js"></script>

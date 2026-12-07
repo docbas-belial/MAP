@@ -26,6 +26,7 @@ export default function RootLayout({ children }) {
         <link rel="stylesheet" href="/css/assessment.css" />
         <link rel="stylesheet" href="/css/absensi.css" />
         <link rel="stylesheet" href="/css/cards.css" />
+        <link rel="stylesheet" href="/css/competitions.css" />
         <link rel="stylesheet" href="/css/responsive.css" />
 
         {/* Pre-render session check */}
