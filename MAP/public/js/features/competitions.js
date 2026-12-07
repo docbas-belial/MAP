@@ -5,6 +5,8 @@ let _compSubTab = 'tim'; // 'tim' | 'player'
 let _compDetailYear = 'all';
 let _compDetailTeam = 'all';
 let _compDetailComp = 'all';
+let _compRadarChart = null;
+let _pendingRadarMetrics = null;
 
 // Admin token pre-filters
 let _adminTokCat = 'all';
@@ -322,6 +324,12 @@ function renderCompetitionView() {
     ? `<button class="comp-btn-orange" onclick="syncCompetitionPlayer('all', this)">↻ Sync All</button>`
     : '';
 
+  _pendingRadarMetrics = null;
+  if (_compRadarChart) {
+    try { _compRadarChart.destroy(); } catch {}
+    _compRadarChart = null;
+  }
+
   let html = `<div class="comp-shell">
     <div class="comp-hero">
       <div>
@@ -406,6 +414,103 @@ function renderCompetitionView() {
 
   html += `</div>`;
   wrap.innerHTML = html;
+  if (_pendingRadarMetrics) {
+    const metricsForRadar = _pendingRadarMetrics;
+    requestAnimationFrame(() => renderCompRadarChart(metricsForRadar));
+  }
+}
+
+function renderCompRadarChart(m) {
+  const cvs = document.getElementById('comp-radar-canvas');
+  if (!cvs || typeof Chart === 'undefined') return;
+  if (_compRadarChart) {
+    try { _compRadarChart.destroy(); } catch {}
+    _compRadarChart = null;
+  }
+
+  const rawDisplay = [
+    `${fmtNum(m.fgPct)}%`,
+    `${fmtNum(m.p2Pct)}%`,
+    `${fmtNum(m.p3Pct)}%`,
+    `${fmtNum(m.ftPct)}%`,
+    `${fmtNum(m.rpg)} /g`,
+    `${fmtNum(m.apg)} /g`,
+    `${fmtNum(m.tovPerGame)} /g`,
+  ];
+
+  // Normalize all 7 axes to 0-100 scale for balanced spider radar
+  const dataVals = [
+    Math.min(m.fgPct, 100),
+    Math.min(m.p2Pct, 100),
+    Math.min(m.p3Pct, 100),
+    Math.min(m.ftPct, 100),
+    Math.min((m.rpg / 12) * 100, 100),
+    Math.min((m.apg / 8) * 100, 100),
+    Math.min((m.tovPerGame / 6) * 100, 100),
+  ];
+
+  _compRadarChart = new Chart(cvs.getContext('2d'), {
+    type: 'radar',
+    data: {
+      labels: [
+        `FG% (${rawDisplay[0]})`,
+        `2PT% (${rawDisplay[1]})`,
+        `3PT% (${rawDisplay[2]})`,
+        `FT% (${rawDisplay[3]})`,
+        `REB (${rawDisplay[4]})`,
+        `AST (${rawDisplay[5]})`,
+        `TO (${rawDisplay[6]})`,
+      ],
+      datasets: [{
+        label: 'Per Game Profile',
+        data: dataVals,
+        backgroundColor: 'rgba(255, 107, 26, 0.24)',
+        borderColor: '#FF6B1A',
+        borderWidth: 2.2,
+        pointBackgroundColor: '#FF8A3D',
+        pointBorderColor: '#141013',
+        pointBorderWidth: 1.5,
+        pointRadius: 3.8,
+        pointHoverRadius: 5.5,
+      }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` ${rawDisplay[ctx.dataIndex]}`,
+          },
+        },
+      },
+      scales: {
+        r: {
+          min: 0,
+          max: 100,
+          ticks: {
+            display: false,
+            stepSize: 25,
+          },
+          grid: {
+            color: 'rgba(255, 255, 255, 0.08)',
+          },
+          angleLines: {
+            color: 'rgba(255, 255, 255, 0.08)',
+          },
+          pointLabels: {
+            color: '#FAF0E6',
+            font: {
+              family: "'Barlow Condensed', sans-serif",
+              size: 11,
+              weight: '700',
+            },
+          },
+        },
+      },
+    },
+  });
 }
 
 function renderTimRosterSection(withStats) {
@@ -665,27 +770,40 @@ function renderPlayerDetailSection(pool, isPlayer) {
     ? `<button class="comp-btn-dark" onclick="syncCompetitionPlayer('${active.id}', this)">↻ Sync</button>`
     : '';
 
+  if (active.stats_cache) _pendingRadarMetrics = m;
+
   const bodyHtml = !active.stats_cache
     ? `<div class="comp-empty">Data statistik belum disinkronkan. ${active.has_stats_token ? 'Klik tombol <b>↻ Sync</b> di atas untuk mengambil data dari statsyour.vercel.app.' : 'Admin perlu mengisi token statsyour.vercel.app terlebih dahulu.'}</div>`
     : `
-      <!-- 1 Kolom Ringkasan: GP, Minutes Play, Efficiency -->
-      <div class="comp-summary-col">
-        <div class="comp-sum-box">
-          <div class="comp-sum-lbl">A. Games Played (GP)</div>
-          <div class="comp-sum-big">${m.gp}</div>
-          <div class="comp-comp-pills">
-            ${m.competitions.length ? m.competitions.map(c => `<span class="comp-pill">${escHtml(c)}</span>`).join('') : '<span class="comp-sum-sub">Belum ada kompetisi</span>'}
+      <!-- 1 Kolom Ringkasan (GP, Minutes Play, Efficiency) + Spider Radar -->
+      <div class="comp-overview-grid">
+        <div class="comp-summary-stack">
+          <div class="comp-sum-box">
+            <div class="comp-sum-lbl">A. Games Played (GP)</div>
+            <div class="comp-sum-big">${m.gp}</div>
+            <div class="comp-comp-pills">
+              ${m.competitions.length ? m.competitions.map(c => `<span class="comp-pill">${escHtml(c)}</span>`).join('') : '<span class="comp-sum-sub">Belum ada kompetisi</span>'}
+            </div>
+          </div>
+          <div class="comp-sum-box">
+            <div class="comp-sum-lbl">B. Minutes Play</div>
+            <div class="comp-sum-big">${fmtMinutes(m.minTotal)}</div>
+            <div class="comp-sum-sub">${fmtNum(m.minPerGame, 1)} min / game</div>
+          </div>
+          <div class="comp-sum-box">
+            <div class="comp-sum-lbl">C. Efficiency</div>
+            <div class="comp-sum-big">${Math.round(m.effTotal)}</div>
+            <div class="comp-sum-sub">${fmtNum(m.effAvg, 1)} eff / game</div>
           </div>
         </div>
-        <div class="comp-sum-box">
-          <div class="comp-sum-lbl">B. Minutes Play</div>
-          <div class="comp-sum-big">${fmtMinutes(m.minTotal)}</div>
-          <div class="comp-sum-sub">${fmtNum(m.minPerGame, 1)} min / game</div>
-        </div>
-        <div class="comp-sum-box">
-          <div class="comp-sum-lbl">C. Efficiency</div>
-          <div class="comp-sum-big">${Math.round(m.effTotal)}</div>
-          <div class="comp-sum-sub">${fmtNum(m.effAvg, 1)} eff / game</div>
+        <div class="comp-radar-card">
+          <div class="comp-radar-head">
+            <div class="comp-radar-title">🕸️ Spider Radar · Per Game</div>
+            <div class="comp-radar-sub">${_compDetailComp === 'all' ? 'Semua Kompetisi' : escHtml(_compDetailComp)}</div>
+          </div>
+          <div class="comp-radar-canvas-wrap">
+            <canvas id="comp-radar-canvas"></canvas>
+          </div>
         </div>
       </div>
 

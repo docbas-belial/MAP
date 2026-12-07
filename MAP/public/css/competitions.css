@@ -554,3 +554,64 @@
   color: #FCD34D;
   border: 1px solid rgba(245, 158, 11, 0.35);
 }
+
+/* Overview: Ringkasan + Spider Radar side-by-side */
+.comp-overview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 14px;
+  margin-bottom: 16px;
+  align-items: stretch;
+}
+
+@media (max-width: 860px) {
+  .comp-overview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.comp-summary-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.comp-radar-card {
+  background: linear-gradient(180deg, #1B1519 0%, #130F12 100%);
+  border: 1px solid rgba(255, 107, 26, 0.25);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.comp-radar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.comp-radar-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #FF8A3D;
+}
+
+.comp-radar-sub {
+  font-size: 0.68rem;
+  color: #A8969B;
+}
+
+.comp-radar-canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
