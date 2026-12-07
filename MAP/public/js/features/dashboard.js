@@ -23,6 +23,8 @@ function getDashGroup(t) {
 }
 
 function dashTeamMatches(t) {
+  if (_dashCat === 'SMA' && t.team !== 'SMA') return false;
+  if (_dashCat === 'SMP' && t.team !== 'SMP') return false;
   if (_dashCat === 'SEKOLAH' && t.team !== 'SMA' && t.team !== 'SMP') return false;
   if (_dashCat === 'UNIV' && t.team !== 'UNIV') return false;
   if (_dashCat === 'KU' && t.team !== 'KU') return false;
@@ -83,9 +85,7 @@ function renderDashCatBar() {
     <select class="cat-sel" onchange="setDashCat(this.value)">
       <option value="none" ${_dashCat==='none'?'selected':''}>— Select Level —</option>
       <option value="all" ${_dashCat==='all'?'selected':''}>All Levels</option>
-      <option value="SEKOLAH" ${_dashCat==='SEKOLAH'?'selected':''}>🏫 School (High & Junior High)</option>
-      <option value="UNIV" ${_dashCat==='UNIV'?'selected':''}>🎓 University</option>
-      <option value="KU" ${_dashCat==='KU'?'selected':''}>🏆 Club (U12–U18)</option>
+      ${CAT_OPTIONS.map(c => `<option value="${c.val}" ${_dashCat===c.val?'selected':''}>${c.label}</option>`).join('')}
     </select>
     ${schoolSelect}
     ${gradeSelect}
