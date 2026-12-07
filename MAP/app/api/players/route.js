@@ -83,6 +83,7 @@ export async function GET(request) {
       monthsByPlayer.get(m.player_id).push({
         id: m.id,
         label: m.month,
+        grade: m.grade || '',
         in_roster: !!m.in_roster,
         att: m.att || '',
         shoot2Made: m.shoot2_made ? String(m.shoot2_made) : '',
@@ -128,13 +129,15 @@ export async function GET(request) {
       const pMonths = monthsByPlayer.get(p.id) || [];
       const pAtt = attendanceByPlayer.get(p.id) || {};
       const inRoster = pMonths.some(m => m.in_roster);
+      const historicGrade = [...pMonths].reverse().find(m => m.grade)?.grade || '';
+      const resolvedGrade = (seasonStatus === 'archived' && historicGrade) ? historicGrade : (p.grade || historicGrade);
 
       return {
         id: p.id,
         nama: p.name,
         gender: p.gender,
         team: p.team,
-        kelas: p.grade,
+        kelas: resolvedGrade,
         school_name: p.school_name || '',
         birth_date: p.birth_date || '',
         height_cm: p.height_cm || 0,
@@ -225,18 +228,30 @@ export async function POST(request) {
 
     // Determine target season
     let seasonId = paramSeason;
+    let seasonStatus = 'active';
     if (!seasonId) {
       const { data: activeSeason } = await supabaseAdmin
         .from('seasons')
-        .select('id')
+        .select('id, status')
         .eq('status', 'active')
         .single();
       seasonId = activeSeason?.id;
+      seasonStatus = activeSeason?.status || 'active';
+    } else {
+      const { data: targetSeason } = await supabaseAdmin
+        .from('seasons')
+        .select('id, status')
+        .eq('id', seasonId)
+        .single();
+      if (targetSeason) seasonStatus = targetSeason.status;
     }
 
     if (!seasonId || !rawPlayers) {
       return NextResponse.json({ success: false, message: 'Data atau Season ID tidak valid.' }, { status: 400 });
     }
+
+    const { error: gradeColErr } = await supabaseAdmin.from('player_months').select('grade').limit(1);
+    const hasGradeCol = !gradeColErr;
 
     // Extract sessions sentinel
     const sentinel = rawPlayers.find(x => x.__absSessions);
@@ -322,8 +337,8 @@ export async function POST(request) {
           name: p.nama,
           gender: p.gender || 'Putra',
           team: p.team || 'SMA',
-          grade: p.kelas || ''
         };
+        if (seasonStatus === 'active') upd.grade = p.kelas || '';
         if (p.school_name !== undefined) upd.school_name = p.school_name || '';
         if (p.birth_date !== undefined) upd.birth_date = p.birth_date || '';
         if (p.height_cm !== undefined) upd.height_cm = Number(p.height_cm) || 0;
@@ -337,7 +352,7 @@ export async function POST(request) {
         for (const m of p.months) {
           const monthLabel = m.label || 'July';
           const key = `${playerId}|${monthLabel}`;
-          monthRowsMap.set(key, {
+          const monthRow = {
             player_id: playerId,
             season_id: seasonId,
             month: monthLabel,
@@ -358,7 +373,9 @@ export async function POST(request) {
             hustle: Number(m.hustle) || 0,
             iq: Number(m.iq) || 0,
             leadership: Number(m.leadership) || 0
-          });
+          };
+          if (hasGradeCol) monthRow.grade = m.grade || p.kelas || '';
+          monthRowsMap.set(key, monthRow);
         }
       }
 

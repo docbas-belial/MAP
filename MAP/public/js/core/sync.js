@@ -86,7 +86,7 @@ function renderSeasonDropdown() {
     <select id="season-selector" onchange="switchSeason(this.value)" style="height:30px;background:rgba(245,197,24,0.12);border:1px solid rgba(245,197,24,0.35);color:#E8B800;font-size:.74rem;font-weight:700;padding:0 10px;border-radius:7px;cursor:pointer;outline:none;font-family:'Barlow Condensed',sans-serif;letter-spacing:.8px;text-transform:uppercase">
       ${allSeasons.map(s => `
         <option value="${s.id}" ${s.id === currentSeasonId ? 'selected' : ''} style="background:#1B070B;color:#FAF0E6">
-          ${s.name} ${s.status === 'archived' ? '(Archived)' : '(Active)'}
+          📅 ${s.year || s.name} ${s.status === 'archived' ? '(Archived)' : '(Active)'}
         </option>
       `).join('')}
     </select>
@@ -94,11 +94,11 @@ function renderSeasonDropdown() {
 
   if (role === 'admin') {
     html += `
-      <button onclick="openNewSeasonModal()" title="Buat Season Baru" style="height:30px;background:rgba(184,37,56,0.22);border:1px solid rgba(184,37,56,0.5);color:#FDBA74;border-radius:7px;padding:0 10px;font-size:.7rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;white-space:nowrap">+ Season</button>
+      <button onclick="openNewSeasonModal()" title="Tambah Tahun Baru (+ Years)" style="height:30px;background:rgba(184,37,56,0.22);border:1px solid rgba(184,37,56,0.5);color:#FDBA74;border-radius:7px;padding:0 10px;font-size:.7rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;white-space:nowrap">+ Years</button>
     `;
     if (allSeasons.length > 1) {
       html += `
-        <button onclick="deleteCurrentSeason()" title="Hapus Season Ini" style="height:30px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.4);color:#FCA5A5;border-radius:7px;padding:0 9px;font-size:.7rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif">🗑</button>
+        <button onclick="deleteCurrentSeason()" title="Hapus Tahun Ini" style="height:30px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.4);color:#FCA5A5;border-radius:7px;padding:0 9px;font-size:.7rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif">🗑</button>
       `;
     }
   }
@@ -253,46 +253,76 @@ function hideAppLoading() {
   setTimeout(() => el.remove(), 420);
 }
 
-// ── Modal Create New Season ────────────────────────────────────────────────
+// ── Modal Create New Year (+ Years) ────────────────────────────────────────
 const _NEXT_GRADE_MAP = {
   'VII': 'VIII', 'VIII': 'IX', 'IX': 'X',
-  'X': 'XI', 'XI': 'XII', 'XII': 'graduated'
+  'X': 'XI', 'XI': 'XII', 'XII': 'graduated',
+  'SEM 1': 'Sem 2', 'SEM 2': 'Sem 3', 'SEM 3': 'Sem 4', 'SEM 4': 'Sem 5',
+  'SEM 5': 'Sem 6', 'SEM 6': 'Sem 7', 'SEM 7': 'Sem 8', 'SEM 8': 'graduated',
+  'U12': 'U13', 'U13': 'U14', 'U14': 'U15', 'U15': 'U16',
+  'U16': 'U17', 'U17': 'U18', 'U18': 'graduated'
 };
 
+function computeNextGradeForYear(p, targetYear) {
+  const curRaw = String(p.kelas || '').trim();
+  const curUp = curRaw.toUpperCase().replace(/^KU-?/, 'U');
+  if (p.team === 'KU' && p.birth_date && targetYear) {
+    const by = parseInt(String(p.birth_date).slice(0, 4), 10);
+    const ty = parseInt(String(targetYear), 10);
+    if (!Number.isNaN(by) && !Number.isNaN(ty) && by > 1990 && ty >= by) {
+      const age = ty - by;
+      if (age > 18) return 'graduated';
+      if (age >= 12) return 'U' + age;
+      return 'U12';
+    }
+  }
+  return _NEXT_GRADE_MAP[curUp] || curRaw;
+}
+
 window.openNewSeasonModal = function() {
+  const maxYear = allSeasons.reduce((mx, s) => Math.max(mx, Number(s.year) || 0), new Date().getFullYear());
+  const defaultNextYear = maxYear + 1;
   let modal = document.getElementById('season-modal');
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'season-modal';
     modal.style.cssText = 'position:fixed;inset:0;background:rgba(12,3,6,.9);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px;';
     modal.innerHTML = `
-      <div style="background:#38101A;border:1px solid rgba(245,197,24,0.3);border-radius:14px;padding:20px;max-width:560px;width:100%;color:#FAF0E6;max-height:90vh;display:flex;flex-direction:column">
-        <h3 style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.25rem;color:#E8B800;margin-bottom:12px;text-transform:uppercase;letter-spacing:.06em">Buat Season Baru</h3>
-        <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:12px">
-          <div>
-            <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Nama Season</label>
-            <input id="ns-name" placeholder="Misal: Season 2025-2026" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:7px;color:#FAF0E6;font-size:.82rem"/>
-          </div>
+      <div style="background:#38101A;border:1px solid rgba(245,197,24,0.3);border-radius:14px;padding:20px;max-width:580px;width:100%;color:#FAF0E6;max-height:90vh;display:flex;flex-direction:column">
+        <h3 style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.25rem;color:#E8B800;margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em">Tambah Tahun Baru (+ Years)</h3>
+        <div style="font-size:.72rem;color:#D8B8BD;margin-bottom:12px;line-height:1.45">
+          Data attendance &amp; assessment tahun sebelumnya tetap tersimpan rapi sebagai arsip dan <strong>tidak ditambahkan</strong> ke tahun baru. Kelas, Semester, dan KU Club otomatis naik.
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-bottom:12px">
           <div>
             <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Tahun</label>
-            <input id="ns-year" type="number" placeholder="2026" value="${new Date().getFullYear()}" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:7px;color:#FAF0E6;font-size:.82rem"/>
+            <input id="ns-year" type="number" placeholder="2027" value="${defaultNextYear}" oninput="var nm=document.getElementById('ns-name');if(nm&&(!nm.dataset.edited||!nm.value))nm.value='Tahun '+this.value;renderSeasonPlayerList();" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(245,197,24,0.35);border-radius:7px;color:#F5C518;font-weight:700;font-size:.88rem"/>
+          </div>
+          <div>
+            <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Label Tahun</label>
+            <input id="ns-name" placeholder="Misal: Tahun ${defaultNextYear}" value="Tahun ${defaultNextYear}" oninput="this.dataset.edited='1'" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:7px;color:#FAF0E6;font-size:.82rem"/>
           </div>
         </div>
         <div style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
           <label style="display:flex;align-items:center;gap:8px;font-size:.75rem;color:#EAD7CE;cursor:pointer">
             <input type="checkbox" id="ns-carry" checked onchange="toggleSeasonPlayerList()" style="cursor:pointer"/>
-            Lanjutkan pemain aktif &amp; atur kenaikan kelas / kelulusan
+            Otomatis naikkan Kelas / Semester / KU (Club)
           </label>
           <span id="ns-summary-badge" style="font-size:.68rem;font-weight:700;color:#E8B800"></span>
         </div>
         <div id="ns-player-list-wrap" style="border:1px solid rgba(255,255,255,0.1);border-radius:9px;background:rgba(18,4,7,0.55);overflow-y:auto;max-height:260px;margin-bottom:14px;padding:6px 10px"></div>
         <div style="display:flex;justify-content:flex-end;gap:8px">
           <button onclick="closeNewSeasonModal()" style="padding:7px 14px;border:1px solid rgba(255,255,255,0.15);background:transparent;color:#FAF0E6;border-radius:6px;cursor:pointer;font-size:.75rem">Batal</button>
-          <button onclick="submitNewSeason()" style="padding:7px 16px;border:none;background:linear-gradient(135deg,#8C162A,#B82538);color:#fff;border-radius:6px;cursor:pointer;font-weight:700;font-size:.75rem">Simpan Season</button>
+          <button onclick="submitNewSeason()" style="padding:7px 16px;border:none;background:linear-gradient(135deg,#8C162A,#B82538);color:#fff;border-radius:6px;cursor:pointer;font-weight:700;font-size:.75rem">Simpan Tahun Baru</button>
         </div>
       </div>
     `;
     document.body.appendChild(modal);
+  } else {
+    const yrEl = document.getElementById('ns-year');
+    const nmEl = document.getElementById('ns-name');
+    if (yrEl) yrEl.value = defaultNextYear;
+    if (nmEl) { nmEl.value = 'Tahun ' + defaultNextYear; delete nmEl.dataset.edited; }
   }
   renderSeasonPlayerList();
   modal.style.display = 'flex';
@@ -307,6 +337,7 @@ window.toggleSeasonPlayerList = function() {
 window.renderSeasonPlayerList = function() {
   const wrap = document.getElementById('ns-player-list-wrap');
   if (!wrap) return;
+  const targetYear = (document.getElementById('ns-year') || {}).value || (new Date().getFullYear() + 1);
   const activePlayers = (players || [])
     .filter(p => !p.__absSessions && p.status !== 'graduated')
     .sort((a, b) => (a.team + a.gender + a.kelas + a.nama).localeCompare(b.team + b.gender + b.kelas + b.nama));
@@ -317,21 +348,22 @@ window.renderSeasonPlayerList = function() {
   }
 
   wrap.innerHTML = activePlayers.map(p => {
-    const curG = (p.kelas || '').trim().toUpperCase();
-    const nxt = _NEXT_GRADE_MAP[curG] || curG;
+    const curG = (p.kelas || '').trim();
+    const nxt = computeNextGradeForYear(p, targetYear);
     const isGrad = nxt === 'graduated';
-    const defVal = isGrad ? 'graduated' : (nxt !== curG ? 'promote:' + nxt : 'stay:' + curG);
+    const defVal = isGrad ? 'graduated' : (nxt && nxt.toUpperCase() !== curG.toUpperCase() ? 'promote:' + nxt : 'stay:' + curG);
     const badgeColor = isGrad ? '#FCA5A5' : '#2ECC71';
+    const birthNote = (p.team === 'KU' && p.birth_date) ? ` · Lahir ${String(p.birth_date).slice(0, 4)}` : '';
 
     return `
       <div class="ns-player-row" data-pid="${p.id}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,0.06)">
         <div style="min-width:0;flex:1">
           <div style="font-size:.78rem;font-weight:600;color:#FAF0E6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(p.nama)}</div>
-          <div style="font-size:.62rem;color:#D8B8BD">${escHtml(p.team || '')} ${escHtml(p.gender || '')} · Kelas ${escHtml(curG || '—')}</div>
+          <div style="font-size:.62rem;color:#D8B8BD">${escHtml(p.team || '')} ${escHtml(p.gender || '')} · ${escHtml(curG || '—')}${escHtml(birthNote)}</div>
         </div>
         <select class="ns-trans-sel" data-pid="${p.id}" onchange="updateSeasonSummary()" style="background:#2A0B12;border:1px solid rgba(255,255,255,0.16);border-radius:6px;padding:4px 8px;color:${badgeColor};font-size:.7rem;font-weight:700;cursor:pointer;outline:none">
-          ${!isGrad && nxt !== curG ? `<option value="promote:${nxt}" ${defVal === 'promote:' + nxt ? 'selected' : ''} style="color:#2ECC71">⬆️ Naik Kelas → ${nxt}</option>` : ''}
-          <option value="stay:${curG}" ${defVal === 'stay:' + curG ? 'selected' : ''} style="color:#E8B800">⏸️ Tetap Kelas (${curG || '—'})</option>
+          ${!isGrad && nxt && nxt.toUpperCase() !== curG.toUpperCase() ? `<option value="promote:${escHtml(nxt)}" ${defVal === 'promote:' + nxt ? 'selected' : ''} style="color:#2ECC71">⬆️ Naik → ${escHtml(nxt)}</option>` : ''}
+          <option value="stay:${escHtml(curG)}" ${defVal === 'stay:' + curG ? 'selected' : ''} style="color:#E8B800">⏸️ Tetap (${escHtml(curG || '—')})</option>
           <option value="graduated" ${defVal === 'graduated' ? 'selected' : ''} style="color:#FCA5A5">🎓 Lulus (Alumni)</option>
         </select>
       </div>
@@ -401,20 +433,20 @@ window.submitNewSeason = function() {
   })
   .then(r => r.json())
   .then(res => {
-    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Simpan Season'; }
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Simpan Tahun Baru'; }
     if (res && res.success) {
       closeNewSeasonModal();
       currentSeasonId = res.season.id;
       loadSeasonsUI();
       loadPlayers(currentSeasonId);
-      const summaryTxt = carry ? ` (${promoteCnt} naik kelas, ${gradCnt} lulus)` : '';
-      showToast(`✅ Season "${name}" berhasil dibuat!${summaryTxt}`, 'ok', 5000);
+      const summaryTxt = carry ? ` (${promoteCnt} naik tingkat, ${gradCnt} lulus)` : '';
+      showToast(`✅ Tahun ${year} berhasil dibuat!${summaryTxt}`, 'ok', 5000);
     } else {
-      showToast((res && res.message) || 'Gagal membuat season', 'err');
+      showToast((res && res.message) || 'Gagal membuat tahun baru', 'err');
     }
   })
   .catch(err => {
-    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Simpan Season'; }
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = 'Simpan Tahun Baru'; }
     showToast('Error: ' + err.message, 'err');
   });
 };

@@ -63,17 +63,74 @@ export async function GET(request) {
   }
 }
 
+const NEXT_GRADE_MAP = {
+  'VII': 'VIII', 'VIII': 'IX', 'IX': 'X',
+  'X': 'XI', 'XI': 'XII', 'XII': 'graduated',
+  'SEM 1': 'Sem 2', 'SEM 2': 'Sem 3', 'SEM 3': 'Sem 4', 'SEM 4': 'Sem 5',
+  'SEM 5': 'Sem 6', 'SEM 6': 'Sem 7', 'SEM 7': 'Sem 8', 'SEM 8': 'graduated',
+  'U12': 'U13', 'U13': 'U14', 'U14': 'U15', 'U15': 'U16',
+  'U16': 'U17', 'U17': 'U18', 'U18': 'graduated'
+};
+
+function computeNextGrade(p, targetYear) {
+  const curRaw = String(p.grade || '').trim();
+  const curUp = curRaw.toUpperCase().replace(/^KU-?/, 'U');
+  if (p.team === 'KU' && p.birth_date && targetYear) {
+    const by = parseInt(String(p.birth_date).slice(0, 4), 10);
+    const ty = parseInt(String(targetYear), 10);
+    if (!Number.isNaN(by) && !Number.isNaN(ty) && by > 1990 && ty >= by) {
+      const age = ty - by;
+      if (age > 18) return 'graduated';
+      if (age >= 12) return 'U' + age;
+      return 'U12';
+    }
+  }
+  return NEXT_GRADE_MAP[curUp] || curRaw;
+}
+
 export async function POST(request) {
   try {
     const { name, year, startDate, endDate, carryOverPlayers, playerTransitions, token } = await request.json();
     const session = verifyToken(token);
 
     if (!session || session.role !== 'admin') {
-      return NextResponse.json({ success: false, message: 'Hanya Admin yang dapat membuat Season baru.' }, { status: 403 });
+      return NextResponse.json({ success: false, message: 'Hanya Admin yang dapat menambah Tahun baru.' }, { status: 403 });
     }
 
-    if (!name || !year) {
-      return NextResponse.json({ success: false, message: 'Nama Season dan Tahun wajib diisi.' }, { status: 400 });
+    if (!year) {
+      return NextResponse.json({ success: false, message: 'Tahun wajib diisi.' }, { status: 400 });
+    }
+
+    const seasonName = (name && String(name).trim()) || `Tahun ${year}`;
+
+    // 0. Snapshot current players.grade into player_months.grade for active season(s) before archiving
+    const { error: gradeColErr } = await supabaseAdmin.from('player_months').select('grade').limit(1);
+    if (!gradeColErr) {
+      const { data: activeSeasons } = await supabaseAdmin
+        .from('seasons')
+        .select('id')
+        .eq('status', 'active');
+      const activeIds = (activeSeasons || []).map(s => s.id);
+      if (activeIds.length > 0) {
+        const { data: allPlayers } = await supabaseAdmin.from('players').select('id, grade');
+        const byGrade = new Map();
+        (allPlayers || []).forEach(p => {
+          const g = String(p.grade || '').trim();
+          if (!g) return;
+          if (!byGrade.has(g)) byGrade.set(g, []);
+          byGrade.get(g).push(p.id);
+        });
+        for (const [g, pids] of byGrade.entries()) {
+          for (let i = 0; i < pids.length; i += 200) {
+            await supabaseAdmin
+              .from('player_months')
+              .update({ grade: g })
+              .in('season_id', activeIds)
+              .in('player_id', pids.slice(i, i + 200))
+              .is('grade', null);
+          }
+        }
+      }
     }
 
     // 1. Archive current active season(s)
@@ -82,11 +139,11 @@ export async function POST(request) {
       .update({ status: 'archived', end_date: new Date().toISOString().split('T')[0] })
       .eq('status', 'active');
 
-    // 2. Insert new season
+    // 2. Insert new year/season (no old attendance or assessment data carried over)
     const { data: newSeason, error: seasonErr } = await supabaseAdmin
       .from('seasons')
       .insert({
-        name,
+        name: seasonName,
         year: Number(year),
         status: 'active',
         start_date: startDate || new Date().toISOString().split('T')[0],
@@ -97,7 +154,7 @@ export async function POST(request) {
 
     if (seasonErr) throw seasonErr;
 
-    // 3. Carry over active players if selected
+    // 3. Apply grade/KU/semester promotions for active players
     if (carryOverPlayers) {
       if (Array.isArray(playerTransitions) && playerTransitions.length > 0) {
         for (const t of playerTransitions) {
@@ -110,21 +167,15 @@ export async function POST(request) {
       } else {
         const { data: activePlayers } = await supabaseAdmin
           .from('players')
-          .select('*')
+          .select('id, team, grade, birth_date')
           .eq('status', 'active');
 
         if (activePlayers && activePlayers.length > 0) {
-          // Grade progression map
-          const nextGrade = {
-            'VII': 'VIII', 'VIII': 'IX', 'IX': 'X',
-            'X': 'XI', 'XI': 'XII', 'XII': 'graduated'
-          };
-
           for (const p of activePlayers) {
-            const newG = nextGrade[p.grade] || p.grade;
+            const newG = computeNextGrade(p, year);
             if (newG === 'graduated') {
               await supabaseAdmin.from('players').update({ status: 'graduated' }).eq('id', p.id);
-            } else if (newG !== p.grade) {
+            } else if (newG && newG !== p.grade) {
               await supabaseAdmin.from('players').update({ grade: newG }).eq('id', p.id);
             }
           }
