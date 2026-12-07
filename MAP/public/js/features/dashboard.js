@@ -1,5 +1,5 @@
 // ════════════ DASHBOARD ════════════
-let _dashCat = 'all'; // all | SEKOLAH | UNIV | KU
+let _dashCat = 'none'; // none | all | SEKOLAH | UNIV | KU
 let _dashGender = 'all'; // all | Putra | Putri
 let _dashKu = 'all'; // all | U12..U18
 let _dashSchool = 'all';
@@ -31,8 +31,9 @@ function dashTeamMatches(t) {
 }
 
 function setDashCat(val) {
-  _dashCat = val || 'all';
+  _dashCat = val || 'none';
   if (_dashCat !== 'KU') _dashKu = 'all';
+  if (_dashCat === 'none') _dashGender = 'all';
   _dashSchool = 'all';
   renderDashboard();
 }
@@ -76,6 +77,7 @@ function renderDashCatBar() {
   `;
   bar.innerHTML = `
     <select class="cat-sel" onchange="setDashCat(this.value)">
+      <option value="none" ${_dashCat==='none'?'selected':''}>— Select Category —</option>
       <option value="all" ${_dashCat==='all'?'selected':''}>All Categories</option>
       <option value="SEKOLAH" ${_dashCat==='SEKOLAH'?'selected':''}>🏫 School (High & Junior High)</option>
       <option value="UNIV" ${_dashCat==='UNIV'?'selected':''}>🎓 University</option>
@@ -83,11 +85,11 @@ function renderDashCatBar() {
     </select>
     ${schoolSelect}
     ${kuSelect}
-    <div class="cat-sub-group">
+    ${(_dashCat !== 'none' || _dashSchool !== 'all') ? `<div class="cat-sub-group">
       <button class="cat-sub-btn ${_dashGender==='all'?'active':''}" onclick="setDashGender('all')">All</button>
       <button class="cat-sub-btn ${_dashGender==='Putra'?'active':''}" onclick="setDashGender('Putra')">Boys</button>
       <button class="cat-sub-btn ${_dashGender==='Putri'?'active':''}" onclick="setDashGender('Putri')">Girls</button>
-    </div>
+    </div>` : ''}
   `;
 }
 
@@ -97,6 +99,22 @@ function renderDashboard(){
   const __role = sessionStorage.getItem("mo_role") || "admin";
   const __myTim = sessionStorage.getItem("mo_tim") || "";
   const __scoped = (__role === "pelatih" && __myTim);
+
+  const lineCard = document.getElementById('line-chart')?.closest('.kard');
+  const radarGrid = document.getElementById('radar-grid');
+  if (!__scoped && _dashCat === 'none' && _dashSchool === 'all') {
+    const rbChip = document.getElementById('rb-chip');
+    if (rbChip) rbChip.textContent = '';
+    const summaryEl = document.getElementById('dash-summary');
+    if (summaryEl) {
+      summaryEl.innerHTML = `<div class="kard" style="padding:40px;text-align:center;color:#D8B8BD;font-size:.85rem;grid-column:1/-1">Please select a Category or School / Univ / Club filter above to view dashboard data.</div>`;
+    }
+    if (lineCard) lineCard.style.display = 'none';
+    if (radarGrid) radarGrid.style.display = 'none';
+    return;
+  }
+  if (lineCard) lineCard.style.display = '';
+  if (radarGrid) radarGrid.style.display = 'grid';
 
   const visibleTeams = TEAMS.filter(t => {
     if (__scoped) return t.key === __myTim || (__myTim==='SMP-Putra' && t.key==='SMP');
