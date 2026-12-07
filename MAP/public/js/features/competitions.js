@@ -5,6 +5,9 @@ let _compSubTab = 'tim'; // 'tim' | 'player'
 let _compDetailYear = 'all';
 let _compDetailTeam = 'all';
 let _compDetailComp = 'all';
+let _radarYear = 'all';
+let _radarTeam = 'all';
+let _radarComp = 'all';
 let _compRadarChart = null;
 let _pendingRadarMetrics = null;
 
@@ -306,6 +309,9 @@ function selectCompPlayer(pid) {
   _compDetailYear = 'all';
   _compDetailTeam = 'all';
   _compDetailComp = 'all';
+  _radarYear = 'all';
+  _radarTeam = 'all';
+  _radarComp = 'all';
   renderCompetitionView();
   const detailEl = document.getElementById('comp-detail-section');
   if (detailEl) detailEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -755,6 +761,7 @@ function renderPlayerDetailSection(pool, isPlayer) {
   const comps = [...new Set(entries.map(e => String(e.competition || '')).filter(Boolean))].sort();
 
   const m = computeCompMetrics(active, _compDetailYear, _compDetailTeam, _compDetailComp);
+  const radarM = computeCompMetrics(active, _radarYear, _radarTeam, _radarComp);
   const extInfo = active.stats_cache?.player || {};
   const syncedTxt = active.stats_synced_at
     ? 'Last sync: ' + new Date(active.stats_synced_at).toLocaleString('id-ID')
@@ -770,36 +777,49 @@ function renderPlayerDetailSection(pool, isPlayer) {
     ? `<button class="comp-btn-dark" onclick="syncCompetitionPlayer('${active.id}', this)">↻ Sync</button>`
     : '';
 
-  if (active.stats_cache) _pendingRadarMetrics = m;
+  if (active.stats_cache) _pendingRadarMetrics = radarM;
 
   const bodyHtml = !active.stats_cache
     ? `<div class="comp-empty">Data statistik belum disinkronkan. ${active.has_stats_token ? 'Klik tombol <b>↻ Sync</b> di atas untuk mengambil data dari statsyour.vercel.app.' : 'Admin perlu mengisi token statsyour.vercel.app terlebih dahulu.'}</div>`
     : `
-      <!-- 1 Kolom Ringkasan (GP, Minutes Play, Efficiency) + Spider Radar -->
+      <!-- Ringkasan (GP, Minutes Play, Efficiency) + Per Game Radar -->
       <div class="comp-overview-grid">
         <div class="comp-summary-stack">
           <div class="comp-sum-box">
-            <div class="comp-sum-lbl">A. Games Played (GP)</div>
+            <div class="comp-sum-lbl">Games Played (GP)</div>
             <div class="comp-sum-big">${m.gp}</div>
             <div class="comp-comp-pills">
               ${m.competitions.length ? m.competitions.map(c => `<span class="comp-pill">${escHtml(c)}</span>`).join('') : '<span class="comp-sum-sub">Belum ada kompetisi</span>'}
             </div>
           </div>
           <div class="comp-sum-box">
-            <div class="comp-sum-lbl">B. Minutes Play</div>
+            <div class="comp-sum-lbl">Minutes Play</div>
             <div class="comp-sum-big">${fmtMinutes(m.minTotal)}</div>
             <div class="comp-sum-sub">${fmtNum(m.minPerGame, 1)} min / game</div>
           </div>
           <div class="comp-sum-box">
-            <div class="comp-sum-lbl">C. Efficiency</div>
+            <div class="comp-sum-lbl">Efficiency</div>
             <div class="comp-sum-big">${Math.round(m.effTotal)}</div>
             <div class="comp-sum-sub">${fmtNum(m.effAvg, 1)} eff / game</div>
           </div>
         </div>
         <div class="comp-radar-card">
-          <div class="comp-radar-head">
-            <div class="comp-radar-title">🕸️ Spider Radar · Per Game</div>
-            <div class="comp-radar-sub">${_compDetailComp === 'all' ? 'Semua Kompetisi' : escHtml(_compDetailComp)}</div>
+          <div class="comp-radar-head" style="flex-wrap:wrap">
+            <div class="comp-radar-title">Per Game</div>
+            <div class="comp-filter-row">
+              <select class="comp-select" onchange="_radarYear=this.value;renderCompetitionView()">
+                <option value="all" ${_radarYear === 'all' ? 'selected' : ''}>All Years</option>
+                ${years.map(y => `<option value="${escHtml(y)}" ${_radarYear === y ? 'selected' : ''}>${escHtml(y)}</option>`).join('')}
+              </select>
+              <select class="comp-select" onchange="_radarTeam=this.value;renderCompetitionView()">
+                <option value="all" ${_radarTeam === 'all' ? 'selected' : ''}>All Teams</option>
+                ${teams.map(t => `<option value="${escHtml(t)}" ${_radarTeam === t ? 'selected' : ''}>${escHtml(t)}</option>`).join('')}
+              </select>
+              <select class="comp-select" onchange="_radarComp=this.value;renderCompetitionView()">
+                <option value="all" ${_radarComp === 'all' ? 'selected' : ''}>Semua Kompetisi</option>
+                ${comps.map(c => `<option value="${escHtml(c)}" ${_radarComp === c ? 'selected' : ''}>${escHtml(c)}</option>`).join('')}
+              </select>
+            </div>
           </div>
           <div class="comp-radar-canvas-wrap">
             <canvas id="comp-radar-canvas"></canvas>
@@ -807,8 +827,8 @@ function renderPlayerDetailSection(pool, isPlayer) {
         </div>
       </div>
 
-      <!-- Blok 1: Per Game -->
-      <div class="comp-block-title">Blok 1 · Per Game Averages</div>
+      <!-- Per Game Averages -->
+      <div class="comp-block-title">Per Game Averages</div>
       <div class="comp-stat-grid">
         <div class="comp-stat-box"><div class="comp-stat-lbl">PPG</div><div class="comp-stat-val">${fmtNum(m.ppg)}</div></div>
         <div class="comp-stat-box"><div class="comp-stat-lbl">FG / Game</div><div class="comp-stat-val">${fmtNum(m.fgPerGame)}</div><div class="comp-stat-sub">${fmtNum(m.fgaPerGame)} FGA/g</div></div>
@@ -818,8 +838,8 @@ function renderPlayerDetailSection(pool, isPlayer) {
         <div class="comp-stat-box"><div class="comp-stat-lbl">TO / Game</div><div class="comp-stat-val">${fmtNum(m.tovPerGame)}</div></div>
       </div>
 
-      <!-- Blok 2: Persentase -->
-      <div class="comp-block-title">Blok 2 · Shooting Percentages</div>
+      <!-- Shooting Percentages -->
+      <div class="comp-block-title">Shooting Percentages</div>
       <div class="comp-stat-grid">
         <div class="comp-stat-box"><div class="comp-stat-lbl">FG%</div><div class="comp-stat-val">${fmtNum(m.fgPct)}%</div><div class="comp-stat-sub">${m.fgm}/${m.fga}</div></div>
         <div class="comp-stat-box"><div class="comp-stat-lbl">2PT%</div><div class="comp-stat-val">${fmtNum(m.p2Pct)}%</div><div class="comp-stat-sub">${m.pm2}/${m.pa2}</div></div>
@@ -827,8 +847,8 @@ function renderPlayerDetailSection(pool, isPlayer) {
         <div class="comp-stat-box"><div class="comp-stat-lbl">FT%</div><div class="comp-stat-val">${fmtNum(m.ftPct)}%</div><div class="comp-stat-sub">${m.ftm}/${m.fta}</div></div>
       </div>
 
-      <!-- Blok 3: Total Semua Game -->
-      <div class="comp-block-title">Blok 3 · Total Semua Game</div>
+      <!-- Total Semua Game -->
+      <div class="comp-block-title">Total Semua Game</div>
       <div class="comp-stat-grid">
         <div class="comp-stat-box"><div class="comp-stat-lbl">PTS</div><div class="comp-stat-val">${m.pts}</div></div>
         <div class="comp-stat-box"><div class="comp-stat-lbl">FG (FGM/FGA)</div><div class="comp-stat-val">${m.fgm}/${m.fga}</div></div>
