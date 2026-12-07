@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { supabaseAdmin, verifyToken } from '@/lib/supabase';
 import { extractStatsToken, fetchStatsYourReport } from '@/lib/stats-token';
 
+export const maxDuration = 60;
+
 function timCocok(player, timKode) {
   const kode = (timKode || '').trim().toLowerCase();
   if (kode === 'smp' || kode === 'smp-putra') return player.team === 'SMP' && player.gender === 'Putra';
