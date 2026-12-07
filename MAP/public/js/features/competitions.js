@@ -5,9 +5,6 @@ let _compSubTab = 'tim'; // 'tim' | 'player'
 let _compDetailYear = 'all';
 let _compDetailTeam = 'all';
 let _compDetailComp = 'all';
-let _radarYear = 'all';
-let _radarTeam = 'all';
-let _radarComp = 'all';
 let _compRadarChart = null;
 let _pendingRadarMetrics = null;
 
@@ -70,11 +67,13 @@ function computeCompMetrics(playerRec, yearFilter = 'all', teamFilter = 'all', c
     const pm3 = Number(t.pm3) || 0;
     const fta = Number(t.fta) || 0;
     const ftm = Number(t.ftm) || 0;
+    const minTotal = parseMinutesValue({ minsText: s.minTotal });
+    const minPerGame = parseMinutesValue({ minsText: s.minPerGame }) || (gp ? minTotal / gp : 0);
     return {
       gp,
       competitions: Array.isArray(cache.filters?.competitions) ? cache.filters.competitions : [],
-      minTotal: Number(s.minTotal) || 0,
-      minPerGame: Number(s.minPerGame) || (gp ? (Number(s.minTotal) || 0) / gp : 0),
+      minTotal,
+      minPerGame,
       effTotal: Number(s.effTotal) || 0,
       effAvg: Number(s.effAvg) || (gp ? (Number(s.effTotal) || 0) / gp : 0),
       pts: Number(t.pts) || 0,
@@ -309,9 +308,6 @@ function selectCompPlayer(pid) {
   _compDetailYear = 'all';
   _compDetailTeam = 'all';
   _compDetailComp = 'all';
-  _radarYear = 'all';
-  _radarTeam = 'all';
-  _radarComp = 'all';
   renderCompetitionView();
   const detailEl = document.getElementById('comp-detail-section');
   if (detailEl) detailEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -677,8 +673,8 @@ function renderTop5Section(withStats) {
     },
     {
       title: 'TO (Turnovers)',
-      rule: isPG ? 'Terbanyak · Min. 8/game' : 'Terbanyak · Min. 10/kompetisi',
-      filter: x => isPG ? x.m.tovPerGame >= 8 : x.m.maxTovInSingleComp >= 10,
+      rule: isPG ? 'Terbanyak · Min. 8 min/game' : 'Terbanyak · Min. 10/kompetisi',
+      filter: x => isPG ? x.m.minPerGame >= 8 : x.m.maxTovInSingleComp >= 10,
       val: x => isPG ? x.m.tovPerGame : x.m.tov,
       fmt: v => isPG ? fmtNum(v, 1) : String(Math.round(v)),
     },
@@ -715,6 +711,18 @@ function renderTop5Section(withStats) {
       </div>`;
   }).join('');
 
+  const isCoachRole = (sessionStorage.getItem('mo_role') || 'admin') === 'pelatih';
+  const catGenderFiltersHtml = isCoachRole ? '' : `
+          <select class="comp-select" onchange="_top5Cat=this.value;renderCompetitionView()">
+            <option value="all" ${_top5Cat === 'all' ? 'selected' : ''}>All Categories</option>
+            ${['SMP', 'SMA', 'UNIV', 'KU'].map(c => `<option value="${c}" ${_top5Cat === c ? 'selected' : ''}>${c}</option>`).join('')}
+          </select>
+          <select class="comp-select" onchange="_top5Gender=this.value;renderCompetitionView()">
+            <option value="all" ${_top5Gender === 'all' ? 'selected' : ''}>All Gender</option>
+            <option value="Putra" ${_top5Gender === 'Putra' ? 'selected' : ''}>Putra</option>
+            <option value="Putri" ${_top5Gender === 'Putri' ? 'selected' : ''}>Putri</option>
+          </select>`;
+
   return `
     <div class="comp-card">
       <div class="comp-card-head">
@@ -728,15 +736,7 @@ function renderTop5Section(withStats) {
             <option value="all" ${_top5Team === 'all' ? 'selected' : ''}>All Teams</option>
             ${teamOpts.map(t => `<option value="${escHtml(t)}" ${_top5Team === t ? 'selected' : ''}>${escHtml(t)}</option>`).join('')}
           </select>
-          <select class="comp-select" onchange="_top5Cat=this.value;renderCompetitionView()">
-            <option value="all" ${_top5Cat === 'all' ? 'selected' : ''}>All Categories</option>
-            ${['SMP', 'SMA', 'UNIV', 'KU'].map(c => `<option value="${c}" ${_top5Cat === c ? 'selected' : ''}>${c}</option>`).join('')}
-          </select>
-          <select class="comp-select" onchange="_top5Gender=this.value;renderCompetitionView()">
-            <option value="all" ${_top5Gender === 'all' ? 'selected' : ''}>All Gender</option>
-            <option value="Putra" ${_top5Gender === 'Putra' ? 'selected' : ''}>Putra</option>
-            <option value="Putri" ${_top5Gender === 'Putri' ? 'selected' : ''}>Putri</option>
-          </select>
+          ${catGenderFiltersHtml}
           <div class="comp-mode-switch">
             <button class="comp-mode-btn ${_top5Mode === 'total' ? 'active' : ''}" onclick="_top5Mode='total';renderCompetitionView()">Total</button>
             <button class="comp-mode-btn ${_top5Mode === 'per_game' ? 'active' : ''}" onclick="_top5Mode='per_game';renderCompetitionView()">Per Game</button>
@@ -761,7 +761,6 @@ function renderPlayerDetailSection(pool, isPlayer) {
   const comps = [...new Set(entries.map(e => String(e.competition || '')).filter(Boolean))].sort();
 
   const m = computeCompMetrics(active, _compDetailYear, _compDetailTeam, _compDetailComp);
-  const radarM = computeCompMetrics(active, _radarYear, _radarTeam, _radarComp);
   const extInfo = active.stats_cache?.player || {};
   const syncedTxt = active.stats_synced_at
     ? 'Last sync: ' + new Date(active.stats_synced_at).toLocaleString('id-ID')
@@ -777,7 +776,7 @@ function renderPlayerDetailSection(pool, isPlayer) {
     ? `<button class="comp-btn-dark" onclick="syncCompetitionPlayer('${active.id}', this)">↻ Sync</button>`
     : '';
 
-  if (active.stats_cache) _pendingRadarMetrics = radarM;
+  if (active.stats_cache) _pendingRadarMetrics = m;
 
   const bodyHtml = !active.stats_cache
     ? `<div class="comp-empty">Data statistik belum disinkronkan. ${active.has_stats_token ? 'Klik tombol <b>↻ Sync</b> di atas untuk mengambil data dari statsyour.vercel.app.' : 'Admin perlu mengisi token statsyour.vercel.app terlebih dahulu.'}</div>`
@@ -804,22 +803,9 @@ function renderPlayerDetailSection(pool, isPlayer) {
           </div>
         </div>
         <div class="comp-radar-card">
-          <div class="comp-radar-head" style="flex-wrap:wrap">
+          <div class="comp-radar-head">
             <div class="comp-radar-title">Per Game</div>
-            <div class="comp-filter-row">
-              <select class="comp-select" onchange="_radarYear=this.value;renderCompetitionView()">
-                <option value="all" ${_radarYear === 'all' ? 'selected' : ''}>All Years</option>
-                ${years.map(y => `<option value="${escHtml(y)}" ${_radarYear === y ? 'selected' : ''}>${escHtml(y)}</option>`).join('')}
-              </select>
-              <select class="comp-select" onchange="_radarTeam=this.value;renderCompetitionView()">
-                <option value="all" ${_radarTeam === 'all' ? 'selected' : ''}>All Teams</option>
-                ${teams.map(t => `<option value="${escHtml(t)}" ${_radarTeam === t ? 'selected' : ''}>${escHtml(t)}</option>`).join('')}
-              </select>
-              <select class="comp-select" onchange="_radarComp=this.value;renderCompetitionView()">
-                <option value="all" ${_radarComp === 'all' ? 'selected' : ''}>Semua Kompetisi</option>
-                ${comps.map(c => `<option value="${escHtml(c)}" ${_radarComp === c ? 'selected' : ''}>${escHtml(c)}</option>`).join('')}
-              </select>
-            </div>
+            <div class="comp-radar-sub">${_compDetailComp === 'all' ? 'Semua Kompetisi' : escHtml(_compDetailComp)}</div>
           </div>
           <div class="comp-radar-canvas-wrap">
             <canvas id="comp-radar-canvas"></canvas>
