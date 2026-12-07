@@ -450,3 +450,107 @@
   align-items: center;
   gap: 8px;
 }
+
+/* Sub-tabs: Tim & Player */
+.comp-subtabs {
+  display: inline-flex;
+  gap: 6px;
+  background: #141013;
+  border: 1px solid rgba(255, 107, 26, 0.25);
+  border-radius: 10px;
+  padding: 4px;
+  align-self: flex-start;
+}
+
+.comp-subtab-btn {
+  background: transparent;
+  color: #C7B3B8;
+  border: none;
+  border-radius: 7px;
+  padding: 7px 16px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-size: 0.86rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.comp-subtab-btn.active {
+  background: linear-gradient(135deg, #FF6B1A, #E8550C);
+  color: #fff;
+}
+
+/* Admin Token Bar (with pre-filters) */
+.comp-admin-token-box {
+  background: #1A1317;
+  border: 1px solid rgba(255, 107, 26, 0.25);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.comp-admin-token-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Team Roster / Synced Table in Tim sub-tab */
+.comp-table-wrap {
+  overflow-x: auto;
+}
+
+.comp-team-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.comp-team-table th {
+  text-align: left;
+  padding: 9px 10px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 0.76rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #FF8A3D;
+  border-bottom: 1px solid rgba(255, 107, 26, 0.22);
+}
+
+.comp-team-table td {
+  padding: 9px 10px;
+  color: #FAF0E6;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.comp-team-table tr:hover td {
+  background: rgba(255, 107, 26, 0.07);
+}
+
+.comp-status-ok {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.16);
+  color: #6EE7B7;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.comp-status-wait {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  background: rgba(245, 158, 11, 0.15);
+  color: #FCD34D;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}

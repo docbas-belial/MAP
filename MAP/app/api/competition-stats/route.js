@@ -215,7 +215,7 @@ export async function POST(request) {
         }
         const toSync = scoped.filter(p => Boolean(p.stats_token));
         const results = [];
-        let failed = 0;
+        const errors = [];
 
         // Batch 4 at a time
         for (let i = 0; i < toSync.length; i += 4) {
@@ -234,18 +234,23 @@ export async function POST(request) {
               return serializePlayer(updated, isAdmin);
             })
           );
-          settled.forEach(r => {
+          settled.forEach((r, idx) => {
             if (r.status === 'fulfilled') results.push(r.value);
-            else failed += 1;
+            else {
+              const failedPlayer = batch[idx];
+              errors.push(`${failedPlayer?.name || 'Player'}: ${r.reason?.message || 'Gagal sync'}`);
+            }
           });
         }
 
+        const errPreview = errors.length ? ` (${errors[0]})` : '';
         return NextResponse.json({
-          success: true,
+          success: results.length > 0 || errors.length === 0,
           synced: results.length,
-          failed,
+          failed: errors.length,
+          errors,
           players: results,
-          message: `Sync selesai: ${results.length} berhasil${failed ? `, ${failed} gagal` : ''}.`,
+          message: `Sync selesai: ${results.length} berhasil, ${errors.length} gagal.${errPreview}`,
         });
       }
 

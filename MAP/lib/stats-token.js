@@ -14,6 +14,8 @@ export function extractStatsToken(input) {
       const parsed = new URL(raw.startsWith('http') ? raw : `https://${raw}`);
       const tok = parsed.searchParams.get('token');
       if (tok) return tok.trim();
+      const segs = parsed.pathname.split('/').filter(Boolean);
+      if (segs.length > 0) return segs[segs.length - 1].trim();
     } catch {
       // Fallback regex if URL is malformed
     }
@@ -47,7 +49,14 @@ export async function fetchStatsYourReport(token) {
     });
 
     if (!res.ok) {
-      throw new Error(`Gagal mengambil data dari statsyour.vercel.app (HTTP ${res.status}).`);
+      let detail = '';
+      try {
+        const errJson = await res.json();
+        detail = errJson?.error || errJson?.message || '';
+      } catch {
+        // ignore parse error
+      }
+      throw new Error(`statsyour.vercel.app HTTP ${res.status}${detail ? ': ' + detail : ''}`);
     }
 
     const data = await res.json();
