@@ -75,10 +75,15 @@ function renderSeasonDropdown() {
   }
 
   const role = sessionStorage.getItem('mo_role') || 'admin';
-  const isArchived = allSeasons.find(s => s.id === currentSeasonId)?.status === 'archived';
+  const activeSeasonObj = allSeasons.find(s => s.id === currentSeasonId);
+  const isArchived = activeSeasonObj?.status === 'archived';
+  const staticChip = container.querySelector('.season-chip');
+  if (staticChip) {
+    staticChip.style.display = 'none';
+  }
 
   let html = `
-    <select id="season-selector" onchange="switchSeason(this.value)" style="background:rgba(245,197,24,0.12);border:1px solid rgba(245,197,24,0.35);color:#E8B800;font-size:.72rem;font-weight:700;padding:4px 8px;border-radius:7px;cursor:pointer;outline:none;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;text-transform:uppercase">
+    <select id="season-selector" onchange="switchSeason(this.value)" style="height:30px;background:rgba(245,197,24,0.12);border:1px solid rgba(245,197,24,0.35);color:#E8B800;font-size:.74rem;font-weight:700;padding:0 10px;border-radius:7px;cursor:pointer;outline:none;font-family:'Barlow Condensed',sans-serif;letter-spacing:.8px;text-transform:uppercase">
       ${allSeasons.map(s => `
         <option value="${s.id}" ${s.id === currentSeasonId ? 'selected' : ''} style="background:#1B070B;color:#FAF0E6">
           ${s.name} ${s.status === 'archived' ? '(Archived)' : '(Active)'}
@@ -89,17 +94,17 @@ function renderSeasonDropdown() {
 
   if (role === 'admin') {
     html += `
-      <button onclick="openNewSeasonModal()" title="Buat Season Baru" style="background:rgba(184,37,56,0.2);border:1px solid rgba(184,37,56,0.5);color:#FDBA74;border-radius:6px;padding:3px 7px;font-size:.68rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif">+ Season</button>
+      <button onclick="openNewSeasonModal()" title="Buat Season Baru" style="height:30px;background:rgba(184,37,56,0.22);border:1px solid rgba(184,37,56,0.5);color:#FDBA74;border-radius:7px;padding:0 10px;font-size:.7rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;white-space:nowrap">+ Season</button>
     `;
     if (allSeasons.length > 1) {
       html += `
-        <button onclick="deleteCurrentSeason()" title="Hapus Season Ini" style="background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.4);color:#FCA5A5;border-radius:6px;padding:3px 7px;font-size:.68rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif">🗑</button>
+        <button onclick="deleteCurrentSeason()" title="Hapus Season Ini" style="height:30px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.4);color:#FCA5A5;border-radius:7px;padding:0 9px;font-size:.7rem;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif">🗑</button>
       `;
     }
   }
 
   if (isArchived) {
-    html += `<span style="font-size:.62rem;color:#FCA5A5;font-weight:700;background:rgba(239,68,68,0.15);padding:2px 6px;border-radius:4px">READ ONLY</span>`;
+    html += `<span style="font-size:.63rem;color:#FCA5A5;font-weight:700;background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.3);padding:4px 8px;border-radius:6px;white-space:nowrap">READ ONLY</span>`;
   }
 
   existing.innerHTML = html;

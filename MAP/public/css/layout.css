@@ -1,57 +1,44 @@
 /* ── Layout ── */
 #app{display:block;min-height:100vh;width:100%;max-width:100vw;overflow-x:hidden}
-#sidebar{width:100%;height:52px;background:#120407;border-bottom:1px solid rgba(245,197,24,0.12);display:flex;flex-direction:row;align-items:center;padding:0 10px;gap:2px;position:fixed;top:0;left:0;z-index:50;overflow-x:auto;scrollbar-width:none}
+#sidebar{width:100%;height:54px;background:rgba(18,4,7,0.96);backdrop-filter:blur(10px);border-bottom:1px solid rgba(245,197,24,0.14);display:flex;flex-direction:row;align-items:center;padding:0 18px;gap:4px;position:fixed;top:0;left:0;z-index:60;overflow-x:auto;scrollbar-width:none}
 #sidebar::-webkit-scrollbar{display:none}
-#content{margin-left:0;margin-top:52px;flex:1;min-width:0;width:100%;max-width:100%;display:flex;flex-direction:column;min-height:100vh}
-#topbar{min-height:56px;background:#1B070B;border-bottom:1px solid rgba(245,197,24,0.1);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 20px;position:sticky;top:52px;z-index:55;min-width:0;max-width:100%}
-.view{display:none;padding:20px;min-width:0;max-width:100%;overflow-x:hidden}
+#content{margin-left:0;margin-top:54px;flex:1;min-width:0;width:100%;max-width:100%;display:flex;flex-direction:column;min-height:calc(100vh - 54px)}
+#topbar{min-height:52px;background:#1B070B;border-bottom:1px solid rgba(245,197,24,0.1);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:8px 20px;position:sticky;top:54px;z-index:55;min-width:0;max-width:100%}
+.view{display:none;padding:18px 20px 28px;min-width:0;max-width:100%;overflow-x:hidden}
 .view.active{display:block}
 
-/* ── Sidebar ── */
-.sb-logo{height:36px;display:flex;align-items:center;justify-content:center;margin-right:10px;flex-shrink:0}
+/* ── Sidebar (Desktop Top Nav) ── */
+.sb-logo{height:36px;display:flex;align-items:center;justify-content:center;margin-right:14px;flex-shrink:0}
 .sb-logo img{height:34px;width:auto;object-fit:contain}
-.nb{height:40px;padding:0 9px;border-radius:8px;display:flex;flex-direction:row;align-items:center;gap:5px;cursor:pointer;transition:all .18s;background:transparent;border:none;position:relative;white-space:nowrap}
+.nb{height:38px;padding:0 12px;border-radius:8px;display:flex;flex-direction:row;align-items:center;gap:7px;cursor:pointer;transition:all .18s;background:transparent;border:none;position:relative;white-space:nowrap;flex-shrink:0}
 .nb:hover{background:rgba(245,197,24,0.1)}
-.nb.active{background:rgba(245,197,24,0.14)}
-.nb.active::before{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:70%;height:2px;background:#F5C518;border-radius:2px}
+.nb.active{background:rgba(245,197,24,0.15)}
+.nb.active::before{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:65%;height:2px;background:#F5C518;border-radius:2px}
 .nb svg{width:17px;height:17px;stroke:#B8868E;fill:none;stroke-width:1.8;transition:stroke .18s;flex-shrink:0}
-.nb-label{font-family:'Inter',sans-serif;font-size:.62rem;font-weight:600;color:#D8B8BD;transition:color .18s}
+.nb-label{font-family:'Inter',sans-serif;font-size:.72rem;font-weight:600;color:#D8B8BD;transition:color .18s;letter-spacing:.01em}
 .nb.active .nb-label{color:#F5C518}
 .nb:hover .nb-label{color:#FAF0E6}
 .nb.active svg{stroke:#F5C518}
-.nb-div{width:1px;height:28px;background:rgba(255,255,255,0.1);margin:0 8px;flex-shrink:0}
+.nb-div{width:1px;height:24px;background:rgba(255,255,255,0.12);margin:0 8px;flex-shrink:0}
 .nb-tooltip{position:absolute;left:54px;background:#38101A;border:1px solid rgba(245,197,24,0.25);color:#E8B800;font-size:.67rem;font-weight:600;padding:4px 9px;border-radius:6px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;z-index:100;font-family:'Inter',sans-serif}
 .nb:hover .nb-tooltip{opacity:0}
 
 /* ── Topbar ── */
-.tb-title{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.15rem;letter-spacing:.08em;text-transform:uppercase;color:#FAF0E6;white-space:nowrap}
-.tb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.tb-title{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.2rem;letter-spacing:.08em;text-transform:uppercase;color:#FAF0E6;white-space:nowrap}
+.tb-right{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-width:0}
 
-@media(min-width:1180px){
-  #sidebar{padding-right:540px}
-  #topbar{min-height:42px;padding:6px 20px}
-  .tb-right{
-    position:fixed;top:0;right:12px;height:52px;z-index:55;
-    flex-wrap:nowrap;gap:6px;align-items:center;
-  }
-  .tb-right .season-chip,.tb-right .roster-chip{font-size:.63rem;padding:3px 8px}
-  .tb-right .export-btn{padding:5px 10px;font-size:.66rem}
-  .tb-right .user-chip{padding:3px 9px 3px 5px}
-  .tb-right .btn-logout{padding:5px 9px;font-size:.66rem}
-}
-@media(max-width:1340px) and (min-width:1180px){
-  #sidebar{padding-right:390px}
-  .tb-right .season-chip,.tb-right .roster-chip{display:none}
-}
-.season-chip{background:rgba(245,197,24,0.12);border:1px solid rgba(245,197,24,0.28);color:#E8B800;font-size:.68rem;font-weight:700;letter-spacing:.08em;padding:3px 10px;border-radius:99px;text-transform:uppercase}
-.roster-chip{font-size:.68rem;font-weight:600;padding:3px 10px;border-radius:99px;border:1px solid rgba(255,255,255,0.1);color:#E2C8CC}
-.cat-filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:10px;margin-bottom:14px}
-.cat-sel{background:#2A0B12;border:1px solid rgba(245,197,24,0.3);color:#E8B800;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:7px;cursor:pointer;outline:none}
+.season-chip{background:rgba(245,197,24,0.12);border:1px solid rgba(245,197,24,0.28);color:#E8B800;font-size:.68rem;font-weight:700;letter-spacing:.08em;padding:4px 10px;border-radius:99px;text-transform:uppercase;white-space:nowrap}
+.roster-chip{font-size:.68rem;font-weight:600;padding:4px 10px;border-radius:99px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.03);color:#E2C8CC;white-space:nowrap}
+.cat-filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;background:rgba(255,255,255,0.035);border:1px solid rgba(245,197,24,0.12);border-radius:11px;margin-bottom:16px}
+.cat-sel{height:34px;background:#2A0B12;border:1px solid rgba(245,197,24,0.3);color:#E8B800;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;padding:0 12px;border-radius:7px;cursor:pointer;outline:none;transition:border-color .15s}
+.cat-sel:hover,.cat-sel:focus{border-color:rgba(245,197,24,0.6)}
 .cat-sel option{background:#1B070B;color:#FAF0E6}
 .cat-sub-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.cat-sub-btn{padding:6px 12px;border-radius:7px;border:1px solid rgba(255,255,255,0.12);background:#2A0B12;color:#EAD7CE;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:all .15s}
+.cat-sub-btn{height:34px;padding:0 13px;border-radius:7px;border:1px solid rgba(255,255,255,0.12);background:#2A0B12;color:#EAD7CE;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center}
 .cat-sub-btn:hover{border-color:rgba(245,197,24,0.4);color:#E8B800}
 .cat-sub-btn.active{background:#B82538;border-color:#B82538;color:#fff}
-.cat-age-sel{background:#2A0B12;border:1px solid rgba(16,185,129,0.4);color:#6EE7B7;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.82rem;letter-spacing:.05em;padding:6px 10px;border-radius:7px;cursor:pointer;outline:none}
+.cat-age-sel{height:34px;background:#2A0B12;border:1px solid rgba(16,185,129,0.4);color:#6EE7B7;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.82rem;letter-spacing:.05em;padding:0 10px;border-radius:7px;cursor:pointer;outline:none;transition:border-color .15s}
+.cat-age-sel:hover,.cat-age-sel:focus{border-color:rgba(245,197,24,0.6)}
+.cat-age-sel.season-year-sel{border-color:rgba(245,197,24,0.42);color:#F5C518;font-weight:800}
 .cat-age-sel option{background:#1B070B;color:#FAF0E6}
 
