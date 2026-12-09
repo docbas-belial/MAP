@@ -1,4 +1,52 @@
 (function(){
+  var staffRegMode = 'closed';
+  var authConfigPromise = null;
+
+  function loadAuthConfig(){
+    if(!authConfigPromise){
+      authConfigPromise = fetch('/api/auth/config')
+        .then(function(r){ return r.json(); })
+        .then(function(cfg){
+          staffRegMode = (cfg && cfg.staffRegistrationMode) || 'closed';
+          return staffRegMode;
+        })
+        .catch(function(){
+          staffRegMode = 'closed';
+          return staffRegMode;
+        });
+    }
+    return authConfigPromise;
+  }
+
+  function updateStaffCodeField(){
+    var role = (document.getElementById('rg-role') || {}).value || '';
+    var field = document.getElementById('rg-staff-code-field');
+    if(!field) return;
+    var show = staffRegMode === 'code' && (role === 'pelatih' || role === 'guru');
+    field.style.display = show ? '' : 'none';
+    if(!show){
+      var input = document.getElementById('rg-staff-code');
+      if(input) input.value = '';
+    }
+  }
+
+  function applyStaffRegistrationMode(){
+    var roleSel = document.getElementById('rg-role');
+    if(!roleSel) return;
+    var closed = staffRegMode === 'closed';
+    roleSel.querySelectorAll('option[value="pelatih"], option[value="guru"]').forEach(function(opt){
+      opt.hidden = closed;
+      opt.disabled = closed;
+    });
+    if(closed && (roleSel.value === 'pelatih' || roleSel.value === 'guru')) roleSel.value = 'pemain';
+    var hint = document.getElementById('rg-role-hint');
+    if(hint){
+      hint.style.display = closed ? 'block' : 'none';
+      hint.textContent = 'Akun Coach/Teacher dibuat oleh admin. Hubungi admin MAP.';
+    }
+    updateStaffCodeField();
+  }
+
   function showGateError(msg){
     var box = document.getElementById("lg-error");
     document.getElementById("lg-error-text").textContent = msg;
@@ -182,18 +230,12 @@
     document.getElementById("login-gate").classList.add("mode-register");
     document.getElementById("lg-switch-to-register").style.display = "none";
     document.getElementById("lg-switch-to-login").style.display = "block";
-    var adminOpt = document.querySelector("#rg-role option[value=admin]");
-    if(adminOpt) adminOpt.disabled = true;
+    applyStaffRegistrationMode();
     handleRoleChangeGate();
-
-    fetch('/api/auth/admin-exists')
-      .then(function(r){ return r.json(); })
-      .then(function(data){
-        var opt = document.querySelector("#rg-role option[value=admin]");
-        if(opt) opt.style.display = data.exists ? "none" : "";
-        if(opt) opt.disabled = !!data.exists;
-      })
-      .catch(function(){});
+    loadAuthConfig().then(function(){
+      applyStaffRegistrationMode();
+      handleRoleChangeGate();
+    });
   };
 
   window.switchToLoginGate = function(){
@@ -314,6 +356,7 @@
     } else {
       field.style.display = "none";
     }
+    updateStaffCodeField();
   };
 
   window.updateCoachKuOptions = function(){
@@ -360,6 +403,8 @@
     }
 
     var payload = { nama: nama, username: username, password: password, role: role, tim: "", pemain: "" };
+    var staffCodeEl = document.getElementById("rg-staff-code");
+    if(staffCodeEl) payload.staffCode = staffCodeEl.value.trim();
     if(role === "pelatih") {
       payload.tim = timVal;
       payload.asalClub = ((document.getElementById("rg-coach-club") || {}).value || "").trim();

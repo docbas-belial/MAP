@@ -1,18 +1,41 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin, verifyToken } from '@/lib/supabase';
+import { pelatihCanAccess, orgsMatch } from '@/lib/scoping';
 
-// Helper to match team role
-function timCocok(player, timKode) {
-  const kode = (timKode || '').trim().toLowerCase();
-  if (kode === 'smp' || kode === 'smp-putra') return player.team === 'SMP' && player.gender === 'Putra';
-  if (kode === 'smp-putri') return player.team === 'SMP' && player.gender === 'Putri';
-  if (kode === 'sma-putra') return player.team === 'SMA' && player.gender === 'Putra';
-  if (kode === 'sma-putri') return player.team === 'SMA' && player.gender === 'Putri';
-  if (kode === 'univ-putra') return player.team === 'UNIV' && player.gender === 'Putra';
-  if (kode === 'univ-putri') return player.team === 'UNIV' && player.gender === 'Putri';
-  if (kode === 'ku-putra') return player.team === 'KU' && player.gender === 'Putra';
-  if (kode === 'ku-putri') return player.team === 'KU' && player.gender === 'Putri';
-  return false;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Coaches may only write players that match the team/KU/school scope on their
+// account. Existing records are checked against the database, not the payload,
+// so a request cannot move another team's player into its own scope.
+async function deniedCoachPlayers(cleanPlayers, session) {
+  if (session.role !== 'pelatih') return [];
+
+  const ids = [...new Set(cleanPlayers.map(p => p.id).filter(id => UUID_RE.test(id)))];
+  const existingById = new Map();
+  if (ids.length > 0) {
+    const { data, error } = await supabaseAdmin
+      .from('players')
+      .select('id, team, gender, grade, school_name')
+      .in('id', ids);
+    if (error) throw error;
+    (data || []).forEach(row => existingById.set(row.id, row));
+  }
+
+  const denied = [];
+  for (const p of cleanPlayers) {
+    const isExisting = UUID_RE.test(p.id);
+    if (isExisting) {
+      const row = existingById.get(p.id);
+      if (!row) {
+        denied.push(p.nama || p.id);
+        continue;
+      }
+      if (!pelatihCanAccess(row, session)) denied.push(p.nama || p.id);
+    } else if (!pelatihCanAccess({ team: p.team, gender: p.gender, kelas: p.kelas, school_name: p.school_name }, session)) {
+      denied.push(p.nama || '(tanpa nama)');
+    }
+  }
+  return denied;
 }
 
 export async function GET(request) {
@@ -153,44 +176,15 @@ export async function GET(request) {
       };
     });
 
-    // Filter by role
-    const matchOrg = (playerSchool, targetOrg) => {
-      const ps = (playerSchool || '').toLowerCase().trim();
-      const tg = (targetOrg || '').toLowerCase().trim();
-      if (!ps || !tg) return false;
-      return ps === tg || ps.includes(tg) || tg.includes(ps);
-    };
-
+    // Filter by role. Scoping lives in lib/scoping.js so reads and writes agree.
     if (session.role === 'pelatih') {
-      if (session.team) {
-        playerList = playerList.filter(p => timCocok(p, session.team));
-      }
-      if (session.kuAge && session.kuAge !== 'all') {
-        const targetKu = session.kuAge.toUpperCase().replace(/^KU-?/, 'U');
-        playerList = playerList.filter(p => {
-          const pk = String(p.kelas || '').toUpperCase().trim().replace(/^KU-?/, 'U');
-          return pk === targetKu || pk === targetKu.replace(/^U/, '');
-        });
-      }
-      if (session.schoolName || session.clubName) {
-        playerList = playerList.filter(p =>
-          (session.schoolName && matchOrg(p.school_name, session.schoolName)) ||
-          (session.clubName && matchOrg(p.school_name, session.clubName))
-        );
-      }
+      playerList = playerList.filter(p => pelatihCanAccess(p, session));
     } else if (session.role === 'guru') {
-      if (session.schoolName) {
-        playerList = playerList.filter(p => matchOrg(p.school_name, session.schoolName));
-      }
+      playerList = session.schoolName
+        ? playerList.filter(p => orgsMatch(p.school_name, session.schoolName))
+        : [];
     } else if (session.role === 'pemain') {
-      if (session.playerId) {
-        playerList = playerList.filter(p => p.id === session.playerId);
-      } else if (session.playerName) {
-        const nameLower = session.playerName.toLowerCase().trim();
-        playerList = playerList.filter(p => (p.nama || '').toLowerCase().trim() === nameLower);
-      } else {
-        playerList = [];
-      }
+      playerList = session.playerId ? playerList.filter(p => p.id === session.playerId) : [];
     }
 
     // Attendance sessions array for sentinel
@@ -257,6 +251,34 @@ export async function POST(request) {
     const sentinel = rawPlayers.find(x => x.__absSessions);
     const cleanPlayers = rawPlayers.filter(x => !x.__absSessions && x.nama);
 
+    // Attach the coach's org to new players so the record stays in scope on
+    // later saves.
+    if (session.role === 'pelatih') {
+      cleanPlayers.forEach(p => {
+        if (!p.school_name) p.school_name = session.schoolName || session.clubName || '';
+      });
+    }
+
+    const deniedPlayers = await deniedCoachPlayers(cleanPlayers, session);
+    if (deniedPlayers.length > 0) {
+      const preview = deniedPlayers.slice(0, 3).join(', ');
+      return NextResponse.json(
+        { success: false, message: `Anda tidak berhak menyimpan data di luar tim/sekolah Anda: ${preview}` },
+        { status: 403 }
+      );
+    }
+
+    const isAdminUser = session.role === 'admin';
+    const coachTeamKey = String(session.team || '').trim();
+    // Legacy sessions without a team stay writable; everything else must match
+    // the coach's own team.
+    const canWriteSessionTeam = (teamValue) => {
+      if (isAdminUser) return true;
+      const value = String(teamValue || '').trim().toLowerCase();
+      return !value || value === coachTeamKey.toLowerCase();
+    };
+    let writableSessionIds = null;
+
     // Save attendance sessions if provided
     if (sentinel && sentinel.__absSessions) {
       const MONTH_NUM = {
@@ -270,41 +292,47 @@ export async function POST(request) {
       const incomingIds = new Set(sentinel.__absSessions.map(s => s.id).filter(Boolean));
       const { data: existingSessions } = await supabaseAdmin
         .from('attendance_sessions')
-        .select('id')
+        .select('id, team')
         .eq('season_id', seasonId);
 
+      const existingById = new Map((existingSessions || []).map(s => [s.id, s]));
+      const existingIds = new Set(existingById.keys());
+      writableSessionIds = new Set([...existingIds].filter(id => canWriteSessionTeam(existingById.get(id)?.team)));
+
       // Batch delete sessions that were removed on the client
-      const existingIds = new Set((existingSessions || []).map(s => s.id));
-      const toDeleteIds = [...existingIds].filter(id => !incomingIds.has(id));
+      const toDeleteIds = [...writableSessionIds].filter(id => !incomingIds.has(id));
       if (toDeleteIds.length > 0) {
         await supabaseAdmin.from('attendance_sessions').delete().in('id', toDeleteIds);
       }
 
-      // Batch insert new sessions
+      // Batch insert new sessions (coaches cannot add sessions for other teams)
       const toInsertSessions = [];
       for (const s of sentinel.__absSessions) {
-        if (!existingIds.has(s.id)) {
-          const yr = s.year || new Date().getFullYear();
-          const mo = MONTH_NUM[s.month] || '07';
-          const day = String(s.date || 1).padStart(2, '0');
-          const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s.id);
-          toInsertSessions.push({
-            id: isUUID ? s.id : undefined,
-            season_id: seasonId,
-            date: `${yr}-${mo}-${day}`,
-            day_name: s.day || '',
-            month: s.month || 'July',
-            year: yr,
-            team: s.team || ''
-          });
+        if (existingIds.has(s.id)) continue;
+        if (!canWriteSessionTeam(s.team)) {
+          return NextResponse.json(
+            { success: false, message: `Anda tidak berhak menambah sesi untuk tim ${s.team}.` },
+            { status: 403 }
+          );
         }
+        const yr = s.year || new Date().getFullYear();
+        const mo = MONTH_NUM[s.month] || '07';
+        const day = String(s.date || 1).padStart(2, '0');
+        toInsertSessions.push({
+          id: UUID_RE.test(s.id) ? s.id : undefined,
+          season_id: seasonId,
+          date: `${yr}-${mo}-${day}`,
+          day_name: s.day || '',
+          month: s.month || 'July',
+          year: yr,
+          team: s.team || coachTeamKey
+        });
       }
       if (toInsertSessions.length > 0) {
         await supabaseAdmin.from('attendance_sessions').insert(toInsertSessions);
       }
     }
 
-    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const playerUpdates = [];
     const monthRowsMap = new Map();
     const attRows = [];
@@ -383,6 +411,7 @@ export async function POST(request) {
       if (p.attendance) {
         for (const [sessId, status] of Object.entries(p.attendance)) {
           if (!UUID_RE.test(sessId)) continue;
+          if (!isAdminUser && !(writableSessionIds && writableSessionIds.has(sessId))) continue;
           if (['H', 'S', 'I', 'A'].includes(status)) {
             attRows.push({
               session_id: sessId,

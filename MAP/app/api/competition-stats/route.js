@@ -1,64 +1,16 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin, verifyToken } from '@/lib/supabase';
+import { pelatihCanAccess } from '@/lib/scoping';
 import { extractStatsToken, fetchStatsYourReport } from '@/lib/stats-token';
 
 export const maxDuration = 60;
 
-function timCocok(player, timKode) {
-  const kode = (timKode || '').trim().toLowerCase();
-  if (kode === 'smp' || kode === 'smp-putra') return player.team === 'SMP' && player.gender === 'Putra';
-  if (kode === 'smp-putri') return player.team === 'SMP' && player.gender === 'Putri';
-  if (kode === 'sma-putra') return player.team === 'SMA' && player.gender === 'Putra';
-  if (kode === 'sma-putri') return player.team === 'SMA' && player.gender === 'Putri';
-  if (kode === 'univ-putra') return player.team === 'UNIV' && player.gender === 'Putra';
-  if (kode === 'univ-putri') return player.team === 'UNIV' && player.gender === 'Putri';
-  if (kode === 'ku-putra') return player.team === 'KU' && player.gender === 'Putra';
-  if (kode === 'ku-putri') return player.team === 'KU' && player.gender === 'Putri';
-  return false;
-}
-
-function matchOrg(playerSchool, targetOrg) {
-  const ps = (playerSchool || '').toLowerCase().trim();
-  const tg = (targetOrg || '').toLowerCase().trim();
-  if (!ps || !tg) return false;
-  return ps === tg || ps.includes(tg) || tg.includes(ps);
-}
-
 function filterPlayersBySession(list, session) {
   if (session.role === 'admin') return list;
-
-  if (session.role === 'pelatih') {
-    let out = list;
-    if (session.team) {
-      out = out.filter(p => timCocok(p, session.team));
-    }
-    if (session.kuAge && session.kuAge !== 'all') {
-      const targetKu = session.kuAge.toUpperCase().replace(/^KU-?/, 'U');
-      out = out.filter(p => {
-        const pk = String(p.grade || '').toUpperCase().trim().replace(/^KU-?/, 'U');
-        return pk === targetKu || pk === targetKu.replace(/^U/, '');
-      });
-    }
-    if (session.schoolName || session.clubName) {
-      out = out.filter(p =>
-        (session.schoolName && matchOrg(p.school_name, session.schoolName)) ||
-        (session.clubName && matchOrg(p.school_name, session.clubName))
-      );
-    }
-    return out;
-  }
-
+  if (session.role === 'pelatih') return list.filter(p => pelatihCanAccess(p, session));
   if (session.role === 'pemain') {
-    if (session.playerId) {
-      return list.filter(p => p.id === session.playerId);
-    }
-    if (session.playerName) {
-      const target = session.playerName.toLowerCase().trim();
-      return list.filter(p => (p.name || '').toLowerCase().trim() === target);
-    }
-    return [];
+    return session.playerId ? list.filter(p => p.id === session.playerId) : [];
   }
-
   return [];
 }
 

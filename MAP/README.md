@@ -40,3 +40,16 @@ Buka `http://localhost:3000`. Pastikan `.env.local` berisi:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`
+
+Opsional:
+- `JWT_SECRET` — wajib diisi di production agar token tidak bisa dipalsukan.
+- `STAFF_REGISTRATION_MODE` — `closed` (default), `code`, atau `open`.
+- `STAFF_REGISTER_CODE` — kode bersama saat mode `code`.
+
+## Registrasi & Role
+
+- **Pemain** boleh mendaftar sendiri. Akun ditautkan ke record pemain dengan nama yang sama persis, tanpa menimpa profil yang sudah ada. Satu record hanya bisa diklaim satu akun.
+- **Coach dan Teacher** dibuat oleh Admin lewat Account Center. Ini perilaku default (`STAFF_REGISTRATION_MODE=closed`).
+- Untuk membuka pendaftaran staff mandiri, set `STAFF_REGISTRATION_MODE=code` dan `STAFF_REGISTER_CODE=<kode rahasia>`. Mode `open` hanya untuk uji coba, jangan dipakai di production.
+- Akun `admin` tidak bisa dibuat dari halaman register.
+

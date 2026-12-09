@@ -85,8 +85,15 @@
             <option value="pemain">Player</option>
             <option value="pelatih">Coach</option>
             <option value="guru">Teacher</option>
-            <option value="admin">Admin</option>
           </select>
+          <div id="rg-role-hint" style="display:none;margin-top:6px;font-size:.68rem;line-height:1.4;color:#D8B8BD">Akun Coach/Teacher dibuat oleh admin. Hubungi admin MAP.</div>
+        </div>
+        <div class="lg-field" id="rg-staff-code-field" style="display:none">
+          <label class="lg-label" for="rg-staff-code">Kode Staff</label>
+          <div class="lg-input-wrap">
+            <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <input type="text" id="rg-staff-code" class="lg-input" placeholder="Kode dari admin" autocomplete="off"/>
+          </div>
         </div>
         <div class="lg-field" id="rg-tim-field">
           <label class="lg-label" for="rg-tim">Player Name (must match exactly with Input Data)</label>
