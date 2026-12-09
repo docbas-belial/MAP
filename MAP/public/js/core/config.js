@@ -182,3 +182,12 @@ function showToast(msg, type='ok', duration){
   _tt = setTimeout(() => t.className = '', dur);
 }
 
+// ════════════ ROLE-BASED VIEW ACCESS ════════════
+// Views that can be accessed by each role - used by applyRolePermissions in auth.js
+const VIEWS_PER_ROLE={
+  admin:   ["dashboard","rankings","input","roster","cards","absensi","assessment","competitions","accounts"],
+  pelatih: ["dashboard","rankings","input","roster","absensi","competitions"],
+  guru:    ["dashboard","rankings","input","roster","absensi"],
+  pemain:  ["cards","competitions"]
+};
+
