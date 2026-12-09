@@ -76,12 +76,6 @@
   }
   function applyRolePermissions(){
     var role = sessionStorage.getItem("mo_role") || "admin";
-    var VIEWS_PER_ROLE = {
-      admin:   ["dashboard","rankings","roster","cards","absensi","assessment","competitions","accounts"],
-      pelatih: ["dashboard","rankings","roster","absensi","competitions"],
-      guru:    ["dashboard","rankings","roster","absensi"],
-      pemain:  ["cards","competitions"]
-    };
     var allowed = VIEWS_PER_ROLE[role] || VIEWS_PER_ROLE.admin;
     document.querySelectorAll(".nb[data-view]").forEach(function(btn){
       var v = btn.getAttribute("data-view");
@@ -157,8 +151,9 @@
     if(bulkMonthBtn) bulkMonthBtn.style.display = (role === 'admin') ? '' : 'none';
 
     if(typeof switchView === "function" && allowed.length){
-      var firstAllowed = allowed[0];
-      try { switchView(firstAllowed); } catch(e){}
+      var hashView = typeof viewFromHash === "function" ? viewFromHash() : "";
+      var target = allowed.indexOf(hashView) !== -1 ? hashView : allowed[0];
+      try { switchView(target, { replace: true }); } catch(e){}
     }
   }
 

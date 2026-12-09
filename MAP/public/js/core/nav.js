@@ -1,5 +1,31 @@
 // ════════════ NAV ════════════
 const TITLES={dashboard:'📊 Dashboard',rankings:'🏆 Player Rankings',input:'✏️ Input Data',roster:'⭐ Roster 12',cards:'🃏 Player Cards',absensi:'✅ Training Attendance',assessment:'📋 Assessment',competitions:'🏆 Statistics Competitions',accounts:'👥 Account Center'};
+
+// Views that can be reached from the URL. "input" has no sidebar button but is
+// opened from dashboard rows, so it is allowed wherever the dashboard is.
+const VIEWS_PER_ROLE={
+  admin:   ["dashboard","rankings","input","roster","cards","absensi","assessment","competitions","accounts"],
+  pelatih: ["dashboard","rankings","input","roster","absensi","competitions"],
+  guru:    ["dashboard","rankings","input","roster","absensi"],
+  pemain:  ["cards","competitions"]
+};
+
+function currentRoleForNav(){
+  return sessionStorage.getItem('mo_role') || 'admin';
+}
+function allowedViewsForRole(role){
+  return VIEWS_PER_ROLE[role] || VIEWS_PER_ROLE.admin;
+}
+function canAccessView(name){
+  return allowedViewsForRole(currentRoleForNav()).indexOf(name) !== -1;
+}
+function defaultViewForRole(){
+  return allowedViewsForRole(currentRoleForNav())[0] || 'dashboard';
+}
+function viewFromHash(){
+  return String(location.hash || '').replace(/^#\/?/, '').trim();
+}
+
 function toggleAbsAdd(){
   var panel = document.querySelector('.abs-add-session');
   if(!panel) return;
@@ -40,7 +66,13 @@ if(typeof document!=='undefined'){
   });
 }
 
-function switchView(name){
+function switchView(name, opts){
+  opts = opts || {};
+  if(!canAccessView(name)){
+    const fallback = defaultViewForRole();
+    if(!fallback || fallback === name) return;
+    return switchView(fallback, { replace: true });
+  }
   closeAllTopbarDropdowns();
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.querySelectorAll('.nb[data-view]').forEach(b=>b.classList.remove('active'));
@@ -49,6 +81,11 @@ function switchView(name){
   const nb=document.querySelector(`.nb[data-view="${navKey}"]`);
   if(nb)nb.classList.add('active');
   document.getElementById('tb-title').textContent=TITLES[name]||name;
+  if(!opts.fromHistory){
+    const hash = '#' + name;
+    if(opts.replace) history.replaceState({ view: name }, '', hash);
+    else if(location.hash !== hash) history.pushState({ view: name }, '', hash);
+  }
   if(typeof renderSeasonDropdown==='function') renderSeasonDropdown();
   if(name==='dashboard')renderDashboard();
   if(name==='rankings')renderRankings();
@@ -59,5 +96,19 @@ function switchView(name){
   if(name==='assessment')renderAssessmentView();
   if(name==='competitions' && typeof loadCompetitionStats==='function')loadCompetitionStats();
   if(name==='accounts' && typeof loadAccountsCenter==='function')loadAccountsCenter();
+}
+
+// Browser back/forward should move between app views instead of leaving the app.
+if(typeof window!=='undefined'){
+  window.addEventListener('popstate', function(){
+    if(!sessionStorage.getItem('mo_token')) return;
+    const name = viewFromHash();
+    if(!name) return;
+    if(!canAccessView(name)){
+      switchView(defaultViewForRole(), { replace: true });
+      return;
+    }
+    switchView(name, { fromHistory: true });
+  });
 }
 
