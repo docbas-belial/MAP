@@ -12,7 +12,6 @@ export default function Home() {
 
       {/* Critical Scripts - beforeInteractive for auth/session check */}
       <Script src="/js/core/config.js" key="config" strategy="beforeInteractive" />
-      <Script src="/js/auth/session-check.js" key="session-check" strategy="beforeInteractive" />
       <Script src="/js/auth/auth.js" key="auth" strategy="beforeInteractive" />
       <Script src="/js/core/sync.js" key="sync" strategy="beforeInteractive" />
 
