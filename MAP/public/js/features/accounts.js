@@ -172,6 +172,7 @@ function renderAccountsList() {
       <td><span class="pill" style="background:${rb.bg};color:${rb.color};border:1px solid ${rb.border}">${rb.label}</span></td>
       <td style="font-size:.75rem;color:#EAD7CE;white-space:normal;max-width:300px">${escHtml(details.join(' · ') || '—')}</td>
       <td style="text-align:right;white-space:nowrap">
+        ${(a.role === 'pelatih' || a.role === 'guru') ? `<button class="btn-ghost" style="padding:5px 10px;font-size:.7rem;margin-right:4px" onclick="startRolePreview('${a.id}')" title="Lihat aplikasi sebagai akun ini (hanya baca)">👁 Preview</button>` : ''}
         <button class="btn-ghost" style="padding:5px 10px;font-size:.7rem;margin-right:4px" onclick="openAccountModal('${a.id}')">✎ Edit / Password</button>
         <button class="btn-del" style="padding:5px 10px;font-size:.7rem" onclick="deleteAccountItem('${a.id}')">🗑 Delete</button>
       </td>

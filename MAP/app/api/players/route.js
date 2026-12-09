@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin, verifyToken } from '@/lib/supabase';
 import { pelatihCanAccess, orgsMatch } from '@/lib/scoping';
+import { isPreviewSession, PREVIEW_WRITE_MESSAGE } from '@/lib/preview';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -218,6 +219,9 @@ export async function POST(request) {
 
     if (!session || (session.role !== 'admin' && session.role !== 'pelatih')) {
       return NextResponse.json({ success: false, message: 'Hanya Admin atau Pelatih yang diizinkan menyimpan data.' }, { status: 403 });
+    }
+    if (isPreviewSession(session)) {
+      return NextResponse.json({ success: false, message: PREVIEW_WRITE_MESSAGE }, { status: 403 });
     }
 
     // Determine target season

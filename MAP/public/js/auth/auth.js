@@ -490,6 +490,9 @@
       if(res && res.valid){
         unlockApp(sessionStorage.getItem('mo_name'));
       } else {
+        if(window.MOPreview && window.MOPreview.isActive()){
+          if(window.MOPreview.handleInvalid()) return;
+        }
         sessionStorage.removeItem('mo_token');
         sessionStorage.removeItem('mo_name');
         sessionStorage.removeItem('mo_role');
@@ -499,8 +502,201 @@
       }
     })
     .catch(function(){
+      if(window.MOPreview && window.MOPreview.isActive()){
+        if(window.MOPreview.handleInvalid()) return;
+      }
       var hideStyle = document.getElementById('sess-hide-style');
       if(hideStyle) hideStyle.remove();
     });
+  });
+})();
+
+// ════════════ ADMIN PREVIEW ROLE ════════════
+// Open the app as a Coach or Teacher without logging out. The real admin token
+// stays under separate sessionStorage keys so exiting the preview restores it.
+(function () {
+  var PREVIEW_KEY = 'mo_preview';
+  var ADMIN_KEYS = {
+    token: 'mo_admin_token',
+    name: 'mo_admin_name',
+    role: 'mo_admin_role',
+    tim: 'mo_admin_tim',
+    pemain: 'mo_admin_pemain'
+  };
+
+  function readPreview() {
+    try {
+      var raw = sessionStorage.getItem(PREVIEW_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function isActive() {
+    return !!readPreview() && !!sessionStorage.getItem('mo_token');
+  }
+
+  function clearPreviewKeys() {
+    sessionStorage.removeItem(PREVIEW_KEY);
+    Object.keys(ADMIN_KEYS).forEach(function (k) {
+      sessionStorage.removeItem(ADMIN_KEYS[k]);
+    });
+  }
+
+  function restoreAdmin() {
+    var token = sessionStorage.getItem(ADMIN_KEYS.token);
+    if (!token) return false;
+
+    sessionStorage.setItem('mo_token', token);
+    sessionStorage.setItem('mo_name', sessionStorage.getItem(ADMIN_KEYS.name) || 'Admin');
+    sessionStorage.setItem('mo_role', sessionStorage.getItem(ADMIN_KEYS.role) || 'admin');
+    sessionStorage.setItem('mo_tim', sessionStorage.getItem(ADMIN_KEYS.tim) || '');
+    sessionStorage.setItem('mo_pemain', sessionStorage.getItem(ADMIN_KEYS.pemain) || '');
+    clearPreviewKeys();
+    return true;
+  }
+
+  function roleLabel(role) {
+    if (role === 'pelatih') return 'Coach';
+    if (role === 'guru') return 'Teacher';
+    if (role === 'pemain') return 'Player';
+    return role || 'Account';
+  }
+
+  function teamLabel(key) {
+    if (typeof TEAMS !== 'undefined' && Array.isArray(TEAMS)) {
+      var found = TEAMS.find(function (t) { return t.key === key; });
+      if (found) return key + ' · ' + found.label;
+    }
+    return key;
+  }
+
+  function renderBanner(p) {
+    var topbar = document.getElementById('topbar');
+    if (!topbar || document.getElementById('preview-banner')) return;
+
+    var bits = [];
+    if (p.team) bits.push(teamLabel(p.team));
+    if (p.schoolName) bits.push('School: ' + p.schoolName);
+    else if (p.clubName) bits.push('Club: ' + p.clubName);
+
+    var meta = [roleLabel(p.role)].concat(bits).join(' · ');
+    var el = document.createElement('div');
+    el.id = 'preview-banner';
+    el.setAttribute('role', 'status');
+    el.innerHTML =
+      '<div class="pv-info">' +
+        '<span class="pv-eye" aria-hidden="true">👁</span>' +
+        '<span class="pv-title">MODE PREVIEW</span>' +
+        '<span class="pv-meta">' + escHtml(meta) + '</span>' +
+        '<span class="pv-readonly">Hanya baca</span>' +
+      '</div>' +
+      '<button type="button" class="pv-exit" onclick="exitRolePreview()">Keluar Preview</button>';
+
+    topbar.insertBefore(el, topbar.firstChild);
+  }
+
+  // Every edit path in the UI ends in savePlayers(), so replacing it keeps the
+  // preview read-only in the browser. The API also rejects preview tokens.
+  function lockWrites() {
+    if (typeof window.savePlayers === 'function' && !window.savePlayers.__previewLocked) {
+      var locked = function () {
+        if (typeof showToast === 'function') {
+          showToast('Mode preview hanya baca. Keluar preview untuk mengedit.', 'err');
+        }
+        return Promise.resolve(false);
+      };
+      locked.__previewLocked = true;
+      window.savePlayers = locked;
+    }
+  }
+
+  window.startRolePreview = function (accountId) {
+    var token = sessionStorage.getItem('mo_token') || '';
+    if (!token) {
+      if (typeof showToast === 'function') showToast('Sesi admin tidak ditemukan.', 'err');
+      return;
+    }
+    if (readPreview()) return;
+
+    if (typeof showToast === 'function') showToast('Membuka preview...', 'ok');
+
+    fetch('/api/admin/preview', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: token, accountId: accountId })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.success) {
+          if (typeof showToast === 'function') showToast((res && res.message) || 'Gagal membuka preview.', 'err');
+          return;
+        }
+
+        sessionStorage.setItem(ADMIN_KEYS.token, token);
+        sessionStorage.setItem(ADMIN_KEYS.name, sessionStorage.getItem('mo_name') || 'Admin');
+        sessionStorage.setItem(ADMIN_KEYS.role, sessionStorage.getItem('mo_role') || 'admin');
+        sessionStorage.setItem(ADMIN_KEYS.tim, sessionStorage.getItem('mo_tim') || '');
+        sessionStorage.setItem(ADMIN_KEYS.pemain, sessionStorage.getItem('mo_pemain') || '');
+
+        sessionStorage.setItem(PREVIEW_KEY, JSON.stringify({
+          accountId: accountId,
+          name: res.name || '',
+          role: res.role || '',
+          team: res.tim || '',
+          schoolName: res.schoolName || '',
+          clubName: res.clubName || '',
+          expiresAt: Date.now() + (Number(res.expiresInMs) || 0)
+        }));
+
+        sessionStorage.setItem('mo_token', res.token);
+        sessionStorage.setItem('mo_name', res.name || 'Preview');
+        sessionStorage.setItem('mo_role', res.role || '');
+        sessionStorage.setItem('mo_tim', res.tim || '');
+        sessionStorage.setItem('mo_pemain', res.pemain || '');
+
+        window.location.reload();
+      })
+      .catch(function (err) {
+        if (typeof showToast === 'function') showToast('Gagal membuka preview: ' + err.message, 'err');
+      });
+  };
+
+  window.exitRolePreview = function () {
+    if (!restoreAdmin()) clearPreviewKeys();
+    window.location.reload();
+  };
+
+  window.MOPreview = {
+    isActive: isActive,
+    info: readPreview,
+    exit: window.exitRolePreview,
+    handleInvalid: function () {
+      if (restoreAdmin()) {
+        window.location.reload();
+        return true;
+      }
+      clearPreviewKeys();
+      return false;
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var p = readPreview();
+    if (!p) return;
+
+    // Expired preview: quietly return to the admin session.
+    if (p.expiresAt && Date.now() >= p.expiresAt) {
+      if (restoreAdmin()) {
+        window.location.reload();
+        return;
+      }
+      clearPreviewKeys();
+      return;
+    }
+
+    renderBanner(p);
+    lockWrites();
   });
 })();

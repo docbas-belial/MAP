@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin, verifyToken } from '@/lib/supabase';
 import { pelatihCanAccess } from '@/lib/scoping';
+import { isPreviewSession, PREVIEW_WRITE_MESSAGE } from '@/lib/preview';
 import { extractStatsToken, fetchStatsYourReport } from '@/lib/stats-token';
 
 export const maxDuration = 60;
@@ -89,6 +90,9 @@ export async function POST(request) {
     }
     if (!['admin', 'pelatih', 'pemain'].includes(session.role)) {
       return NextResponse.json({ success: false, message: 'Akses ditolak.' }, { status: 403 });
+    }
+    if (isPreviewSession(session)) {
+      return NextResponse.json({ success: false, message: PREVIEW_WRITE_MESSAGE }, { status: 403 });
     }
 
     const action = body.action || 'sync';

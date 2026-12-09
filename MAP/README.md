@@ -53,3 +53,14 @@ Opsional:
 - Untuk membuka pendaftaran staff mandiri, set `STAFF_REGISTRATION_MODE=code` dan `STAFF_REGISTER_CODE=<kode rahasia>`. Mode `open` hanya untuk uji coba, jangan dipakai di production.
 - Akun `admin` tidak bisa dibuat dari halaman register.
 
+## Preview Role (Admin)
+
+Admin bisa melihat aplikasi dari sudut pandang Coach atau Teacher tanpa logout:
+
+1. Buka **Account Center**.
+2. Klik **👁 Preview** pada baris akun Coach/Teacher.
+3. Aplikasi reload memakai role dan scope akun tersebut. Banner kuning di atas menandai **MODE PREVIEW**.
+4. Klik **Keluar Preview** untuk kembali ke sesi admin.
+
+Preview bersifat **hanya baca**: tombol simpan diblokir di browser dan API menolak token preview (`403`), jadi data tidak bisa berubah. Token preview berlaku 30 menit dan hanya ada di tab tersebut; sesi admin asli tetap tersimpan.
+

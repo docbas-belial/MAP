@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin, verifyToken } from '@/lib/supabase';
+import { isPreviewSession, PREVIEW_WRITE_MESSAGE } from '@/lib/preview';
 
 export async function GET(request) {
   try {
@@ -67,6 +68,9 @@ export async function POST(request) {
     const session = verifyToken(body.token);
     if (!session) {
       return NextResponse.json({ success: false, message: 'Tidak terotentikasi.' }, { status: 401 });
+    }
+    if (isPreviewSession(session)) {
+      return NextResponse.json({ success: false, message: PREVIEW_WRITE_MESSAGE }, { status: 403 });
     }
 
     const { data: user } = await supabaseAdmin
