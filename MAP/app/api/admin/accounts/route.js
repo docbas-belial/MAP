@@ -22,7 +22,8 @@ const TEAM_MAP = {
 
 export async function GET(request) {
   try {
-    const token = request.nextUrl?.searchParams?.get('token') || '';
+    const authHeader = request.headers.get('authorization') || '';
+    const token = authHeader.replace('Bearer ', '') || request.nextUrl?.searchParams?.get('token') || '';
     if (!requireAdmin(token)) {
       return NextResponse.json({ success: false, message: 'Akses ditolak. Khusus Admin.' }, { status: 403 });
     }
@@ -42,8 +43,10 @@ export async function GET(request) {
 
 export async function POST(request) {
   try {
-    const data = await request.json();
-    if (!requireAdmin(data.token)) {
+    const authHeader = request.headers.get('authorization') || '';
+    const data = await request.json().catch(() => ({}));
+    const token = authHeader.replace('Bearer ', '') || data.token;
+    if (!requireAdmin(token)) {
       return NextResponse.json({ success: false, message: 'Akses ditolak. Khusus Admin.' }, { status: 403 });
     }
 

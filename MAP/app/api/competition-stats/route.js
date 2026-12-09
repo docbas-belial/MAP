@@ -108,6 +108,9 @@ export async function POST(request) {
       }
 
       const extracted = extractStatsToken(body.statsTokenInput);
+      if (extracted && extracted.length > 500) {
+        return NextResponse.json({ success: false, message: 'Token/link StatsYour terlalu panjang (maks 500 karakter).' }, { status: 400 });
+      }
       const syncNow = body.syncNow !== false;
 
       if (!extracted) {
@@ -131,7 +134,7 @@ export async function POST(request) {
 
       if (syncNow) {
         try {
-          cache = await fetchStatsYourReport(extracted);
+          cache = await fetchStatsYourReport(extracted, { timeoutMs: 15000 });
           syncedAt = new Date().toISOString();
         } catch (syncErr) {
           syncWarning = syncErr.message;
@@ -180,7 +183,7 @@ export async function POST(request) {
           const batch = toSync.slice(i, i + 4);
           const settled = await Promise.allSettled(
             batch.map(async p => {
-              const report = await fetchStatsYourReport(p.stats_token);
+              const report = await fetchStatsYourReport(p.stats_token, { timeoutMs: 15000 });
               const syncedAt = new Date().toISOString();
               const { data: updated, error } = await supabaseAdmin
                 .from('players')
@@ -220,7 +223,7 @@ export async function POST(request) {
         return NextResponse.json({ success: false, message: 'Pemain belum memiliki token statsyour.' }, { status: 400 });
       }
 
-      const report = await fetchStatsYourReport(targetPlayer.stats_token);
+      const report = await fetchStatsYourReport(targetPlayer.stats_token, { timeoutMs: 15000 });
       const syncedAt = new Date().toISOString();
       const { data: updated, error } = await supabaseAdmin
         .from('players')

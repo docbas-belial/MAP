@@ -62,7 +62,9 @@ function loadAccountsCenter() {
   const listEl = document.getElementById('accounts-list');
   if (listEl) listEl.innerHTML = '<div style="padding:28px;text-align:center;color:#D8B8BD;font-size:.82rem">Loading accounts...</div>';
 
-  fetch('/api/admin/accounts?token=' + encodeURIComponent(token))
+  fetch('/api/admin/accounts', {
+    headers: token ? { 'Authorization': 'Bearer ' + token } : {}
+  })
     .then(r => r.json())
     .then(res => {
       if (!res || !res.success) {
@@ -276,7 +278,7 @@ function saveAccountModal(evt) {
   const password = document.getElementById('ac-password').value;
   const asalSekolah = document.getElementById('ac-school').value.trim();
 
-  const payload = { token, id: id || undefined, role, nama, username, password, asalSekolah };
+  const payload = { id: id || undefined, role, nama, username, password, asalSekolah };
 
   if (role === 'pemain') {
     payload.pemain = document.getElementById('ac-p-nick').value.trim();
@@ -301,7 +303,7 @@ function saveAccountModal(evt) {
 
   fetch('/api/admin/accounts', {
     method: id ? 'PATCH' : 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { 'Authorization': 'Bearer ' + token } : {}),
     body: JSON.stringify(payload)
   })
   .then(r => r.json())
@@ -333,8 +335,8 @@ function deleteAccountItem(id) {
   const token = sessionStorage.getItem('mo_token') || '';
   fetch('/api/admin/accounts', {
     method: 'DELETE',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token, id, deletePlayerRecord })
+    headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { 'Authorization': 'Bearer ' + token } : {}),
+    body: JSON.stringify({ id, deletePlayerRecord })
   })
   .then(r => r.json())
   .then(res => {
