@@ -55,10 +55,10 @@ Opsional:
 
 ## Preview Role (Admin)
 
-Admin bisa melihat aplikasi dari sudut pandang Coach atau Teacher tanpa logout:
+Admin bisa melihat aplikasi dari sudut pandang Player, Coach, atau Teacher tanpa logout:
 
 1. Buka **Account Center**.
-2. Klik **👁 Preview** pada baris akun Coach/Teacher.
+2. Klik **👁 Preview** pada baris akun Player/Coach/Teacher.
 3. Aplikasi reload memakai role dan scope akun tersebut. Banner kuning di atas menandai **MODE PREVIEW**.
 4. Klik **Keluar Preview** untuk kembali ke sesi admin.
 

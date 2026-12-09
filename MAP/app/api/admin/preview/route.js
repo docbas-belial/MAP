@@ -31,9 +31,9 @@ export async function POST(request) {
     if (target.role === 'admin') {
       return NextResponse.json({ success: false, message: 'Akun Admin tidak bisa dipreview.' }, { status: 400 });
     }
-    if (target.role !== 'pelatih' && target.role !== 'guru') {
+    if (target.role !== 'pelatih' && target.role !== 'guru' && target.role !== 'pemain') {
       return NextResponse.json(
-        { success: false, message: 'Preview hanya tersedia untuk akun Coach dan Teacher.' },
+        { success: false, message: 'Preview hanya tersedia untuk akun Player, Coach, dan Teacher.' },
         { status: 400 }
       );
     }

@@ -575,6 +575,8 @@
     if (p.team) bits.push(teamLabel(p.team));
     if (p.schoolName) bits.push('School: ' + p.schoolName);
     else if (p.clubName) bits.push('Club: ' + p.clubName);
+    if (p.playerName) bits.push('Card: ' + p.playerName);
+    if (!bits.length && p.name) bits.push(p.name);
 
     var meta = [roleLabel(p.role)].concat(bits).join(' · ');
     var el = document.createElement('div');
@@ -642,6 +644,7 @@
           team: res.tim || '',
           schoolName: res.schoolName || '',
           clubName: res.clubName || '',
+          playerName: res.pemain || '',
           expiresAt: Date.now() + (Number(res.expiresInMs) || 0)
         }));
 
