@@ -3,7 +3,8 @@ const TITLES={dashboard:'📊 Dashboard',rankings:'🏆 Player Rankings',input:'
 
 // Views that can be reached from the URL. "input" has no sidebar button but is
 // opened from dashboard rows, so it is allowed wherever the dashboard is.
-const VIEWS_PER_ROLE={
+// NOTE: VIEWS_PER_ROLE is now defined in config.js (beforeInteractive) for auth.js access.
+const VIEWS_PER_ROLE = window.VIEWS_PER_ROLE || {
   admin:   ["dashboard","rankings","input","roster","cards","absensi","assessment","competitions","accounts"],
   pelatih: ["dashboard","rankings","input","roster","absensi","competitions"],
   guru:    ["dashboard","rankings","input","roster","absensi"],
