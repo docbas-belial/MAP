@@ -153,6 +153,7 @@ function renderAccountsList() {
       if (a.players?.team) details.push(a.players.team + ' ' + (a.players.gender || ''));
       if (a.players?.grade) details.push(a.players.grade);
       if (a.school_name || a.players?.school_name) details.push(a.school_name || a.players.school_name);
+      if (!a.player_id) details.push('⚠ Belum terhubung ke Player Card');
     } else if (a.role === 'pelatih') {
       if (a.team) details.push('Team: ' + a.team);
       if (a.ku_age && a.ku_age !== 'all') details.push(a.ku_age);
