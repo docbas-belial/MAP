@@ -5,9 +5,7 @@ let _pendingPhotoDataUrl = null;
 function loadUserProfileChip() {
   const token = sessionStorage.getItem('mo_token');
   if (!token) return;
-  fetch('/api/profile', {
-    headers: token ? { 'Authorization': 'Bearer ' + token } : {}
-  })
+  fetch('/api/profile?token=' + encodeURIComponent(token))
     .then(r => r.json())
     .then(res => {
       if (res && res.success && res.profile) {
@@ -127,9 +125,7 @@ window.openProfileModal = function() {
   _pendingPhotoDataUrl = null;
   modal.style.display = 'flex';
 
-  fetch('/api/profile', {
-    headers: token ? { 'Authorization': 'Bearer ' + token } : {}
-  })
+  fetch('/api/profile?token=' + encodeURIComponent(token))
     .then(r => r.json())
     .then(res => {
       if (!res || !res.success || !res.profile) {
@@ -211,7 +207,7 @@ window.saveProfileModal = function() {
   btn.disabled = true;
   btn.textContent = 'Menyimpan...';
 
-  const payload = {};
+  const payload = { token };
   if (_pendingPhotoDataUrl !== null) payload.photo_url = _pendingPhotoDataUrl;
 
   if (_currentProfile.role === 'pemain') {
@@ -229,7 +225,7 @@ window.saveProfileModal = function() {
 
   fetch('/api/profile', {
     method: 'POST',
-    headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { 'Authorization': 'Bearer ' + token } : {}),
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)
   })
   .then(r => r.json())

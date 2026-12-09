@@ -37,12 +37,6 @@ export async function POST(request) {
         { status: 400 }
       );
     }
-    if (target.role === 'pemain' && !target.player_id) {
-      return NextResponse.json(
-        { success: false, message: 'Akun player ini belum terhubung ke Player Card. Hubungkan dulu lewat Edit akun.' },
-        { status: 400 }
-      );
-    }
 
     const playerName = target.players?.name || '';
 

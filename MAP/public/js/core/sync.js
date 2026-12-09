@@ -30,8 +30,8 @@ function showAutoSave(state, errMsg){
 // ── Multi-Season UI Selector ────────────────────────────────────────────────
 function loadSeasonsUI() {
   const token = sessionStorage.getItem('mo_token') || '';
-  const url = '/api/seasons';
-  fetch(url, { headers: token ? { 'Authorization': 'Bearer ' + token } : {} })
+  const url = token ? '/api/seasons?token=' + encodeURIComponent(token) : '/api/seasons';
+  fetch(url)
     .then(r => r.json())
     .then(res => {
       if (res && res.success && res.seasons && res.seasons.length > 0) {
@@ -176,9 +176,9 @@ function loadPlayers(targetSeasonId){
     dashSummary.innerHTML = '<div style="color:#E8B800; padding:20px;">Memuat data dari Supabase...</div>';
   }
 
-  const qs = currentSeasonId ? '?season_id=' + encodeURIComponent(currentSeasonId) : '';
+  const url = '/api/players?token=' + encodeURIComponent(token || '') + (currentSeasonId ? '&season_id=' + encodeURIComponent(currentSeasonId) : '');
 
-  fetch('/api/players' + qs, { headers: token ? { 'Authorization': 'Bearer ' + token } : {} })
+  fetch(url)
     .then(r => r.json())
     .then(data => {
       hideAppLoading();

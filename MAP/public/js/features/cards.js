@@ -152,11 +152,7 @@ function renderCards(){
     .map(t => `${t.short} ${realPlayers.filter(p=>p.inRoster&&p.team===t.team&&p.gender===t.gender).length}/12`);
   document.getElementById('rb-chip').textContent=chipParts.slice(0,4).join(' · ');
   if(!filtered.length){
-  var emptyMsg = players.length
-    ? 'No players found'
-    : (role==='pemain'
-      ? 'Player card belum terhubung. Minta admin buka Account Center → Edit akun ini → isi Nama Pemain (Card Name) yang sama persis.'
-      : 'No players yet — add them in Account Center');
+  var emptyMsg = players.length ? 'No players found' : (role==='pemain' ? 'Your player card was not found. Ask the admin to verify your Player Name matches.' : 'No players yet — add them in Account Center');
   grid.innerHTML='<div class="cards-empty">'+emptyMsg+'</div>';
     return;
   }

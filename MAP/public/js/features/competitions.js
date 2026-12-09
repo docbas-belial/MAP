@@ -185,14 +185,8 @@ function loadCompetitionStats() {
   wrap.innerHTML = `<div class="comp-empty">Memuat data statistik kompetisi...</div>`;
   const token = sessionStorage.getItem('mo_token') || '';
 
-  fetch('/api/competition-stats', {
-    headers: token ? { 'Authorization': 'Bearer ' + token } : {}
-  })
-    .then(async r => {
-      const res = await r.json().catch(() => null);
-      if (!r.ok || !res) throw new Error((res && res.message) || 'Gagal memuat data (' + r.status + ').');
-      return res;
-    })
+  fetch('/api/competition-stats?token=' + encodeURIComponent(token))
+    .then(r => r.json())
     .then(res => {
       if (!res || !res.success) {
         wrap.innerHTML = `<div class="comp-empty" style="color:#FCA5A5">${escHtml(res?.message || 'Gagal memuat data.')}</div>`;
@@ -214,14 +208,10 @@ function syncCompetitionPlayer(playerId, btnEl) {
   }
   fetch('/api/competition-stats', {
     method: 'POST',
-    headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { 'Authorization': 'Bearer ' + token } : {}),
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ token, action: 'sync', playerId })
   })
-    .then(async r => {
-      const res = await r.json().catch(() => null);
-      if (!r.ok || !res) throw new Error((res && res.message) || 'Sync gagal (' + r.status + ').');
-      return res;
-    })
+    .then(r => r.json())
     .then(res => {
       if (!res || !res.success) {
         if (typeof showToast === 'function') showToast(res?.message || 'Sync gagal.', 'err');
@@ -264,14 +254,10 @@ function saveAdminPlayerStatsToken() {
 
   fetch('/api/competition-stats', {
     method: 'POST',
-    headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { 'Authorization': 'Bearer ' + token } : {}),
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ token, action: 'save_token', playerId, statsTokenInput: inputVal, syncNow: true })
   })
-    .then(async r => {
-      const res = await r.json().catch(() => null);
-      if (!r.ok || !res) throw new Error((res && res.message) || 'Gagal menyimpan token (' + r.status + ').');
-      return res;
-    })
+    .then(r => r.json())
     .then(res => {
       if (!res || !res.success) {
         if (typeof showToast === 'function') showToast(res?.message || 'Gagal menyimpan token.', 'err');

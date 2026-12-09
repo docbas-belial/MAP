@@ -64,10 +64,8 @@ export async function GET(request) {
 
 export async function POST(request) {
   try {
-    const authHeader = request.headers.get('authorization') || '';
-    const body = await request.json().catch(() => ({}));
-    const token = authHeader.replace('Bearer ', '') || body.token;
-    const session = verifyToken(token);
+    const body = await request.json();
+    const session = verifyToken(body.token);
     if (!session) {
       return NextResponse.json({ success: false, message: 'Tidak terotentikasi.' }, { status: 401 });
     }

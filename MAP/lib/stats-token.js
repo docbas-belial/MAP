@@ -31,15 +31,14 @@ export function extractStatsToken(input) {
  * @param {string} token
  * @returns {Promise<object>}
  */
-export async function fetchStatsYourReport(token, options = {}) {
+export async function fetchStatsYourReport(token) {
   const clean = extractStatsToken(token);
   if (!clean || !/^[a-zA-Z0-9_-]{4,128}$/.test(clean)) {
     throw new Error('Token statsyour tidak valid.');
   }
 
-  const timeoutMs = Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : 15000;
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  const timeout = setTimeout(() => controller.abort(), 30000);
 
   try {
     const res = await fetch(`${STATSYOUR_API_BASE}?token=${encodeURIComponent(clean)}`, {
@@ -55,10 +54,7 @@ export async function fetchStatsYourReport(token, options = {}) {
         const errJson = await res.json();
         detail = errJson?.error || errJson?.message || '';
       } catch {
-        // ignore
-      }
-      if (res.status === 404) {
-        throw new Error('Token statsyour tidak ditemukan. Pastikan link/token benar.');
+        // ignore parse error
       }
       throw new Error(`statsyour.vercel.app HTTP ${res.status}${detail ? ': ' + detail : ''}`);
     }
@@ -75,8 +71,8 @@ export async function fetchStatsYourReport(token, options = {}) {
       entries: Array.isArray(data.entries) ? data.entries : [],
     };
   } catch (err) {
-    if (err && err.name === 'AbortError') {
-      throw new Error(`Timeout saat menghubungi statsyour.vercel.app (${Math.round(timeoutMs / 1000)} detik). Coba lagi.`);
+    if (err.name === 'AbortError') {
+      throw new Error('Timeout saat menghubungi statsyour.vercel.app.');
     }
     throw err;
   } finally {

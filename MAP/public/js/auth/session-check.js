@@ -1,4 +1,4 @@
-(function(){
+  (function(){
     if (sessionStorage.getItem('mo_token')) {
       var s = document.createElement('style');
       s.id = 'sess-hide-style';

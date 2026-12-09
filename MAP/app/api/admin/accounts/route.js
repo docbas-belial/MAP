@@ -22,8 +22,7 @@ const TEAM_MAP = {
 
 export async function GET(request) {
   try {
-    const authHeader = request.headers.get('authorization') || '';
-    const token = authHeader.replace('Bearer ', '') || request.nextUrl?.searchParams?.get('token') || '';
+    const token = request.nextUrl?.searchParams?.get('token') || '';
     if (!requireAdmin(token)) {
       return NextResponse.json({ success: false, message: 'Akses ditolak. Khusus Admin.' }, { status: 403 });
     }
@@ -43,10 +42,8 @@ export async function GET(request) {
 
 export async function POST(request) {
   try {
-    const authHeader = request.headers.get('authorization') || '';
-    const data = await request.json().catch(() => ({}));
-    const token = authHeader.replace('Bearer ', '') || data.token;
-    if (!requireAdmin(token)) {
+    const data = await request.json();
+    if (!requireAdmin(data.token)) {
       return NextResponse.json({ success: false, message: 'Akses ditolak. Khusus Admin.' }, { status: 403 });
     }
 
@@ -204,41 +201,6 @@ export async function PATCH(request) {
     if (Object.keys(patch).length > 0) {
       const { error: updErr } = await supabaseAdmin.from('users').update(patch).eq('id', id);
       if (updErr) throw updErr;
-    }
-
-    // Link / relink a player account to a Player Card by exact nickname.
-    // This fixes accounts that were created before linking or with a mismatched name.
-    if (existing.role === 'pemain' && data.pemain !== undefined) {
-      const pemainName = String(data.pemain).trim();
-      if (pemainName) {
-        const { data: matchedPlayer } = await supabaseAdmin
-          .from('players')
-          .select('id, name')
-          .ilike('name', pemainName)
-          .limit(1)
-          .maybeSingle();
-
-        if (!matchedPlayer) {
-          return NextResponse.json({ success: false, message: `Player Card "${pemainName}" tidak ditemukan. Nama harus sama persis.` }, { status: 400 });
-        }
-
-        const { data: linkedUser } = await supabaseAdmin
-          .from('users')
-          .select('id')
-          .eq('player_id', matchedPlayer.id)
-          .neq('id', id)
-          .limit(1);
-
-        if (linkedUser && linkedUser.length > 0) {
-          return NextResponse.json({ success: false, message: 'Player Card ini sudah terhubung ke akun lain.' }, { status: 409 });
-        }
-
-        if (String(existing.player_id || '') !== String(matchedPlayer.id)) {
-          const { error: linkErr } = await supabaseAdmin.from('users').update({ player_id: matchedPlayer.id }).eq('id', id);
-          if (linkErr) throw linkErr;
-          existing.player_id = matchedPlayer.id;
-        }
-      }
     }
 
     // Sync player name / full_name / school_name if player_id exists
