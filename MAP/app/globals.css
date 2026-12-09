@@ -1,0 +1,11 @@
+/* Global CSS - loaded by Next.js App Router */
+@import url('/css/base.css');
+@import url('/css/layout.css');
+@import url('/css/auth.css');
+@import url('/css/dashboard.css');
+@import url('/css/input-form.css');
+@import url('/css/assessment.css');
+@import url('/css/absensi.css');
+@import url('/css/cards.css');
+@import url('/css/competitions.css');
+@import url('/css/responsive.css');
