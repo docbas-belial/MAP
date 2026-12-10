@@ -344,67 +344,7 @@
 <!-- ════════════════════════ ABSENSI -->
 <div id="view-absensi" class="view"></div>
 
-<div id="view-assessment" class="view">
-  
-  <div class="tab-bar" style="margin-bottom:14px">
-    <button class="tab-btn" onclick="switchView('absensi')">✅ Attendance</button>
-    <button class="tab-btn active" onclick="switchView('assessment')">📋 Assessment</button>
-  </div>
-  <div class="asmt-view-header">
-    <div>
-      <div class="asmt-view-title">ASSESSMENT</div>
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:.7rem;letter-spacing:3px;color:#EAD7CE;text-transform:uppercase;margin-top:2px">Shooting Test &amp; Physical Test — bulk player data entry</div>
-    </div>
-    <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
-      <span id="asmt-save-info" style="font-size:.65rem;color:#D8B8BD"></span>
-      <button class="btn-add" id="bulk-month-btn" onclick="openBulkMonthModal()" style="white-space:nowrap;font-size:.72rem">⚙ Manage Months</button>
-      <button class="export-btn" onclick="saveAllAssessment()" id="asmt-save-btn">💾 Save All</button>
-    </div>
-  </div>
-
-  <!-- Team sub-tabs -->
-  <div class="cat-filter-bar" id="asmt-cat-bar"></div>
-
-  <!-- Month/Year selector -->
-  <div class="asmt-month-sel">
-    <div>
-      <div class="asmt-month-sel-lbl">Year</div>
-      <div style="display:flex;align-items:center;gap:6px">
-        <button onclick="changeAsmYear(-1)" style="width:26px;height:26px;border-radius:6px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#EAD7CE;font-size:.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s" onmouseover="this.style.borderColor='rgba(245,197,24,.4)';this.style.color='#F5C518'" onmouseout="this.style.borderColor='rgba(255,255,255,0.1)';this.style.color='#EAD7CE'">‹</button>
-        <span id="asmt-year-label" style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1rem;color:#F5C518;min-width:44px;text-align:center"></span>
-        <button onclick="changeAsmYear(1)" style="width:26px;height:26px;border-radius:6px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#EAD7CE;font-size:.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s" onmouseover="this.style.borderColor='rgba(245,197,24,.4)';this.style.color='#F5C518'" onmouseout="this.style.borderColor='rgba(255,255,255,0.1)';this.style.color='#EAD7CE'">›</button>
-      </div>
-    </div>
-    <div>
-      <div class="asmt-month-sel-lbl">Month</div>
-      <div style="display:flex;gap:4px;flex-wrap:wrap;max-width:300px" id="asmt-month-chips">
-        <button class="asmt-month-chip" data-m="January"   onclick="selectAsmMonth('January',this)">Jan</button>
-        <button class="asmt-month-chip" data-m="February"  onclick="selectAsmMonth('February',this)">Feb</button>
-        <button class="asmt-month-chip" data-m="March"     onclick="selectAsmMonth('March',this)">Mar</button>
-        <button class="asmt-month-chip" data-m="April"     onclick="selectAsmMonth('April',this)">Apr</button>
-        <button class="asmt-month-chip" data-m="May"       onclick="selectAsmMonth('May',this)">May</button>
-        <button class="asmt-month-chip" data-m="June"      onclick="selectAsmMonth('June',this)">Jun</button>
-        <button class="asmt-month-chip" data-m="July"      onclick="selectAsmMonth('July',this)">Jul</button>
-        <button class="asmt-month-chip" data-m="August"    onclick="selectAsmMonth('August',this)">Aug</button>
-        <button class="asmt-month-chip" data-m="September" onclick="selectAsmMonth('September',this)">Sep</button>
-        <button class="asmt-month-chip" data-m="October"   onclick="selectAsmMonth('October',this)">Oct</button>
-        <button class="asmt-month-chip" data-m="November"  onclick="selectAsmMonth('November',this)">Nov</button>
-        <button class="asmt-month-chip" data-m="December"  onclick="selectAsmMonth('December',this)">Dec</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Table area -->
-  <div id="asmt-table-area">
-    <div class="asmt-no-month">← Select a month above to start entering assessment data</div>
-  </div>
-
-  <!-- Save bar -->
-  <div class="asmt-save-bar" id="asmt-save-bar" style="display:none">
-    <button class="btn-save" onclick="saveAllAssessment()" style="padding:9px 20px;font-size:.8rem">💾 Save Assessment Data</button>
-    <span style="font-size:.65rem;color:#D8B8BD" id="asmt-save-count"></span>
-  </div>
-</div>
+<div id="view-assessment" class="view"></div>
 
 <!-- ════════════════════════ STATISTICS COMPETITIONS -->
 <div id="view-competitions" class="view">
