@@ -36,12 +36,17 @@ function loadSeasonsUI() {
     .then(res => {
       if (res && res.success && res.seasons && res.seasons.length > 0) {
         allSeasons = res.seasons;
-        if (!currentSeasonId) {
+        const prevSeasonId = currentSeasonId;
+        const hasCurrent = currentSeasonId && allSeasons.some(s => s.id === currentSeasonId);
+        if (!hasCurrent) {
           const activeS = allSeasons.find(s => s.status === 'active') || allSeasons[0];
           currentSeasonId = activeS.id;
         }
         renderSeasonDropdown();
         refreshAllFilterBars();
+        if (prevSeasonId && prevSeasonId !== currentSeasonId) {
+          loadPlayers(currentSeasonId);
+        }
       }
     })
     .catch(console.error);
