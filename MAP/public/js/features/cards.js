@@ -1,4 +1,8 @@
 // ════════════ PLAYER CARDS ════════════
+// File modularized for React + CardsView.jsx migration.
+// Core rendering moved to components/cards/CardsView.jsx.
+// This file provides helper functions and window bridge for the React component.
+
 function gradeClass(kelas){const k=(kelas||'').toUpperCase();if(k.includes('XII'))return'gXII';if(k.includes('XI'))return'gXI';if(k.includes('IX'))return'gIX';if(k.includes('VIII'))return'gVIII';if(k.includes('VII'))return'gVII';if(k.includes('X'))return'gX';return'gOther'}
 function gradeLabel(kelas){const k=(kelas||'').toUpperCase();if(k.includes('XII'))return'XII';if(k.includes('XI'))return'XI';if(k.includes('IX'))return'IX';if(k.includes('VIII'))return'VIII';if(k.includes('VII'))return'VII';if(k.includes('X'))return'X';return k.split(' ')[0]||'?'}
 function gradeColorRGB(kelas){const g=gradeClass(kelas);return g==='gXII'?'245,197,24':g==='gXI'?'62,207,237':g==='gX'?'46,204,113':g==='gIX'?'139,92,246':g==='gVIII'?'236,72,153':g==='gVII'?'251,146,60':'148,163,184'}
@@ -26,28 +30,167 @@ function perfLabel(v,type){
   return['—','tag-x'];
 }
 
-// Kelas / Semester / Umur options per team context
-let _cardCat = 'none', _cardGender = 'all', _cardSchool = 'all';
+// ── Data constants (global for React components) ───────────────────────────────
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const KU_AGES=['U12','U13','U14','U15','U16','U17','U18'];
+const KELAS_SMA=['XII','XI','X'];
+const KELAS_SMP=['IX','VIII','VII'];
+const KELAS_ALL=[...KELAS_SMA,...KELAS_SMP];
+const SEMESTERS=['Sem 1','Sem 2','Sem 3','Sem 4','Sem 5','Sem 6','Sem 7','Sem 8'];
+const CAT_OPTIONS=[
+  {val:'SMA',  label:'🏀 Senior High School'},
+  {val:'SMP',  label:'⚡ Junior High School'},
+  {val:'UNIV', label:'🎓 University'},
+  {val:'KU',   label:'🏆 Club / Age Group (U12–U18)'},
+];
+const TEAMS=[
+  {key:'SMA-Putra',  team:'SMA',  gender:'Putra', label:'Senior Boys',  short:'SM', color:'#3B82F6', rgba:'rgba(59,130,246,',  tab:'sma-m',  radar:'radar-sma-m',  icon:'🔵', pill:'pill-sma'},
+  {key:'SMA-Putri',  team:'SMA',  gender:'Putri', label:'Senior Girls', short:'SF', color:'#B82538', rgba:'rgba(184,37,56,',   tab:'sma-f',  radar:'radar-sma-f', icon:'🟠', pill:'pill-sma'},
+  {key:'SMP',        team:'SMP',  gender:'Putra', label:'Junior Boys',  short:'JM', color:'#8B5CF6', rgba:'rgba(139,92,246,', tab:'smp-m',  radar:'radar-smp-m', icon:'🟣', pill:'pill-smp'},
+  {key:'SMP-Putri',  team:'SMP',  gender:'Putri', label:'Junior Girls', short:'JF', color:'#EC4899', rgba:'rgba(236,72,153,', tab:'smp-f',  radar:'radar-smp-f', icon:'🩷', pill:'pill-smp'},
+  {key:'UNIV-Putra', team:'UNIV', gender:'Putra', label:'Univ Boys',    short:'UM', color:'#06B6D4', rgba:'rgba(6,182,212,',   tab:'univ-m', radar:'radar-univ-m', icon:'🔷', pill:'pill-sma'},
+  {key:'UNIV-Putri', team:'UNIV', gender:'Putri', label:'Univ Girls',   short:'UF', color:'#F59E0B', rgba:'rgba(245,158,11,',  tab:'univ-f', radar:'radar-univ-f', icon:'🟡', pill:'pill-sma'},
+  {key:'KU-Putra',   team:'KU',   gender:'Putra', label:'Club Boys',    short:'KM', color:'#10B981', rgba:'rgba(16,185,129,', tab:'ku-m',   radar:'radar-ku-m',   icon:'🟢', pill:'pill-smp'},
+  {key:'KU-Putri',   team:'KU',   gender:'Putri', label:'Club Girls',   short:'KF', color:'#F43F5E', rgba:'rgba(244,63,94,',  tab:'ku-f',   radar:'radar-ku-f',   icon:'🔴', pill:'pill-smp'},
+];
 
-function renderCardsCatBar(){
-  const role=sessionStorage.getItem('mo_role')||'admin';
-  const myTim=sessionStorage.getItem('mo_tim')||'';
-  const scoped=(role==='pelatih'&&myTim);
-  renderCatFilterBar({
-    containerId:'cards-cat-bar',
-    cat:_cardCat, gender:_cardGender, age:kelasFilter, school:_cardSchool,
-    includePlaceholderCat:!scoped, includeAllCat:false, includeAllGender:true, showGradeFilter:true,
-    scopedTeam:scoped,
-    onCatChange:'onCardCatChange', onGenderChange:'onCardGenderChange', onAgeChange:'onCardAgeChange', onSchoolChange:'onCardSchoolChange'
-  });
+// ── Helper functions ───────────────────────────────────────────────────────────
+function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function matchAgeGrade(kelas, age){
+  if(!age || age==='all') return true;
+  const k=String(kelas||'').toUpperCase().trim().replace(/^KU-?/, 'U');
+  const tg=String(age).toUpperCase().trim().replace(/^KU-?/, 'U');
+  return k===tg || k===tg.replace(/^U/, '') || k.includes(tg);
 }
+function normalizeGradeLabel(kelas){
+  const raw=String(kelas||'').trim();
+  const k=raw.toUpperCase();
+  if(k.includes('XII')) return 'XII';
+  if(k.includes('XI')) return 'XI';
+  if(k.includes('IX')) return 'IX';
+  if(k.includes('VIII')) return 'VIII';
+  if(k.includes('VII')) return 'VII';
+  if(k==='X' || /^X(\s|$|[^I])/.test(k)) return 'X';
+  return raw;
+}
+function matchGradeFilter(kelas, target){
+  if(!target || target==='all') return true;
+  if(KU_AGES.includes(target)) return matchAgeGrade(kelas, target);
+  const raw=String(kelas||'').trim().toLowerCase();
+  const tgt=String(target).trim().toLowerCase();
+  if(raw===tgt) return true;
+  return normalizeGradeLabel(kelas).toLowerCase()===tgt;
+}
+function getGradeOptionsForCat(cat){
+  if(cat==='SMA') return KELAS_SMA;
+  if(cat==='SMP') return KELAS_SMP;
+  if(cat==='SEKOLAH') return KELAS_ALL;
+  if(cat==='UNIV') return SEMESTERS;
+  if(cat==='KU') return KU_AGES;
+  return [...KELAS_SMA,...KELAS_SMP,...SEMESTERS,...KU_AGES];
+}
+function getGradeAllLabel(cat){
+  if(cat==='KU') return 'All Ages (U12–U18)';
+  if(cat==='UNIV') return 'All Semesters';
+  if(cat==='SMA'||cat==='SMP'||cat==='SEKOLAH') return 'All Grades';
+  return 'All Grade / Sem';
+}
+function renderSeasonYearSelect(){
+  if(typeof allSeasons==='undefined'||!Array.isArray(allSeasons)||!allSeasons.length) return '';
+  return `<select class="cat-age-sel season-year-sel" onchange="switchSeason(this.value)" title="Filter Tahun / Season">`+
+    allSeasons.map(s=>`<option value="${s.id}" ${s.id===currentSeasonId?'selected':''}>📅 ${escHtml(s.year||s.name)}</option>`).join('')+
+    `</select>`;
+}
+function matchSchool(p, schoolVal){
+  if(!schoolVal || schoolVal === 'all') return true;
+  return (p.school_name || '').trim().toLowerCase() === schoolVal.trim().toLowerCase();
+}
+function getSchoolList(catFilter, genderFilter){
+  const set = new Set();
+  players.forEach(p => {
+    if(p.__absSessions) return; // Skip session-only entries
+    if(catFilter && catFilter !== 'all' && catFilter !== 'none'){
+      if(catFilter === 'SEKOLAH'){ if(p.team !== 'SMA' && p.team !== 'SMP') return; }
+      else if(p.team !== catFilter) return;
+    }
+    if(genderFilter && genderFilter !== 'all' && p.gender !== genderFilter) return;
+    const sn = (p.school_name || '').trim();
+    if(sn) set.add(sn);
+  });
+  return [...set].sort((a,b) => a.localeCompare(b));
+}
+
+function sAtt(v){v=+v;if(isNaN(v))return 0;return v>=90?25:v>=80?20:v>=70?15:v>=60?10:v>=50?5:1}
+function s2PT(v){v=+v;if(isNaN(v))return 0;return v>=70?5:v>=50?4:v>=30?3:v>=10?2:1}
+function s3PT(v){v=+v;if(isNaN(v))return 0;return v>=50?5:v>=40?4:v>=30?3:v>=20?2:1}
+function sFT(v){v=+v;if(isNaN(v))return 0;return v>=90?5:v>=70?4:v>=50?3:v>=30?2:1}
+function sBeep(v){v=+v;if(isNaN(v)||v==='')return 0;return v>=10?10:v>=9?8:v>=8?6:v>=7?4:2}
+function sIll(v,g){v=+v;if(isNaN(v)||v==='')return 0;return g==='Putra'?(v<=15.2?5:v<=16.1?4:v<=18.1?3:v<=19.3?2:1):(v<=17.0?5:v<=17.9?4:v<=21.7?3:v<=23.0?2:1)}
+function sEff(v){v=+v;if(isNaN(v)||v==='')return 0;return v>=15?25:v>=10?20:v>=5?15:v>=1?10:5}
+function sRub(m){return(+m.coach||0)+(+m.hustle||0)+(+m.iq||0)+(+m.leadership||0)}
+function scoreMonth(m,g,inR){
+  const att=m.att!==''?sAtt(m.att):0;
+  const shoot=(m.shoot2!==''||m.shoot3!==''||m.shootFT!=='')?s2PT(m.shoot2)+s3PT(m.shoot3)+sFT(m.shootFT):0;
+  const phys=(m.beep!==''||m.illinois!=='')?sBeep(m.beep)+sIll(m.illinois,g):0;
+  const scrim=(inR&&m.eff!=='')?sEff(m.eff):0;
+  const rubric=inR?sRub(m):0;
+  return{att,shoot,phys,scrim,rubric,total:att+shoot+phys+scrim+rubric}
+}
+function totals(p){
+  const months=p.months||[];
+  const avg=arr=>arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:null;
+
+  const attVals=months.map(m=>(m.att!==''&&m.att!==undefined&&m.att!==null)?+m.att:null).filter(v=>v!==null&&!isNaN(v));
+  const attAvg=avg(attVals);
+  const att=attAvg!==null?sAtt(attAvg):0;
+
+  const s2Vals=months.map(m=>m.shoot2!==''?+m.shoot2:0).filter(v=>v>0);
+  const s3Vals=months.map(m=>m.shoot3!==''?+m.shoot3:0).filter(v=>v>0);
+  const ftVals=months.map(m=>m.shootFT!==''?+m.shootFT:0).filter(v=>v>0);
+  const s2Avg=avg(s2Vals), s3Avg=avg(s3Vals), ftAvg=avg(ftVals);
+  const shoot=(s2Avg!==null?s2PT(s2Avg):0)+(s3Avg!==null?s3PT(s3Avg):0)+(ftAvg!==null?sFT(ftAvg):0);
+
+  const beepVals=months.map(m=>m.beep!==''?+m.beep:0).filter(v=>v>0);
+  const illVals=months.map(m=>m.illinois!==''?+m.illinois:0).filter(v=>v>5);
+  const beepAvg=avg(beepVals), illAvg=avg(illVals);
+  const phys=(beepAvg!==null?sBeep(beepAvg):0)+(illAvg!==null?sIll(illAvg,p.gender):0);
+
+  const effVals=p.inRoster?months.map(m=>(m.eff!==''&&m.eff!==undefined&&m.eff!==null)?+m.eff:null).filter(v=>v!==null&&!isNaN(v)):[];
+  const effAvg=avg(effVals);
+  const scrim=(p.inRoster&&effAvg!==null)?sEff(effAvg):0;
+
+  const rubVals=p.inRoster?months.map(m=>sRub(m)).filter(v=>v>0):[];
+  const rubAvg=avg(rubVals);
+  const rubric=(p.inRoster&&rubAvg!==null)?Math.round(rubAvg):0;
+
+  return{att,shoot,phys,scrim,rubric,total:att+shoot+phys+scrim+rubric};
+}
+
+// ── Card Charts Storage (global) ────────────────────────────────────────────────
+const cardCharts = {};
+
+// ── Filter state (shim: sekarang dikelola React lewat bridge) ───────────────
+let _cardCat = 'none', _cardGender = 'all', _cardSchool = 'all';
+let kelasFilter = 'all';
+
+// ════════════ FILTER HANDLERS ════════════
+// Shim: filter bar kini dirender React melalui CardsView.jsx + window.__mapCardsRefresh
+function renderCardsCatBar() {
+  if (typeof window.__mapCardsRefresh === 'function') window.__mapCardsRefresh();
+}
+
+function renderKelasButtons() {
+  // Shim: kelas filter akan diperbarui oleh React melalui window.__mapCardsRefresh
+  if (typeof window.__mapCardsRefresh === 'function') window.__mapCardsRefresh();
+}
+
 window.onCardCatChange=function(v){
   _cardCat=v; _cardGender='all'; _cardSchool='all'; kelasFilter='all';
-  renderCardsCatBar(); renderCards();
+  renderCardsCatBar();
 };
 window.onCardGenderChange=function(g){
   _cardGender=g; kelasFilter='all';
-  renderCardsCatBar(); renderCards();
+  renderCardsCatBar();
 };
 window.onCardAgeChange=function(a){
   kelasFilter=a||'all';
@@ -55,38 +198,13 @@ window.onCardAgeChange=function(a){
 };
 window.onCardSchoolChange=function(s){
   _cardSchool=s||'all';
-  renderCardsCatBar(); renderCards();
+  renderCardsCatBar();
 };
 
-function renderKelasButtons(){
-  const row = document.getElementById('kelas-filter-row');
-  if(!row) return;
-  let grades, rowLabel = 'Grade:';
-  if(_cardCat==='SMA'){ grades = KELAS_SMA; rowLabel = 'Grade:'; }
-  else if(_cardCat==='SMP'){ grades = KELAS_SMP; rowLabel = 'Grade:'; }
-  else if(_cardCat==='UNIV'){
-    rowLabel = 'Semester:';
-    const existing = players.filter(p=>!p.__absSessions&&p.team==='UNIV'&&p.kelas).map(p=>p.kelas.trim());
-    grades = [...new Set([...SEMESTERS, ...existing])];
-  }
-  else if(_cardCat==='KU'){
-    rowLabel = 'Age Group:';
-    grades = KU_AGES;
-  }
-  else {
-    rowLabel = 'Grade:';
-    grades = [...new Set([...KELAS_ALL, ...players.filter(p=>!p.__absSessions&&p.kelas).map(p=>p.kelas.trim())])];
-  }
-
-  // If current kelasFilter not valid for this team, reset to 'all'
-  if(kelasFilter!=='all' && !grades.includes(kelasFilter)) kelasFilter='all';
-
-  let html = `<span class="grade-label" style="min-width:48px">${rowLabel}</span>`;
-  html += `<button class="filter-btn ${kelasFilter==='all'?'active':''}" onclick="setKelasFilter('all',this)">All</button>`;
-  grades.forEach(g => {
-    html += `<button class="filter-btn ${kelasFilter===g?'active':''}" onclick="setKelasFilter('${escHtml(g)}',this)">${escHtml(g)}</button>`;
-  });
-  row.innerHTML = html;
+function renderCards() {
+  // Shim: kartu akan dirender React melalui CardsView.jsx + window.__mapCardsBridge
+  if (typeof window.__mapCardsRefresh === 'function') window.__mapCardsRefresh();
+  return;
 }
 
 function setTeamFilter(t,btn){
@@ -101,6 +219,7 @@ function setTeamFilter(t,btn){
   renderKelasButtons();
   renderCards();
 }
+
 function setKelasFilter(g,btn){
   kelasFilter=g;
   document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
@@ -108,311 +227,9 @@ function setKelasFilter(g,btn){
   renderCards();
 }
 
-function renderCards(){
-  const role=sessionStorage.getItem('mo_role')||'admin';
-  renderCardsCatBar();
-  renderKelasButtons();
-  const grid=document.getElementById('playerGrid');
-  if(!grid)return;
-  grid.innerHTML='';
-  Object.keys(cardCharts).forEach(k=>{try{cardCharts[k].destroy()}catch(e){}delete cardCharts[k]});
-  const q=(document.getElementById('searchInput')||{}).value||'';
-  const ql=q.trim().toLowerCase();
-
-  const kRow=document.getElementById('kelas-filter-row');
-  if(role!=='pemain' && role!=='pelatih' && _cardCat==='none' && _cardSchool==='all' && kelasFilter==='all' && !ql){
-    if(kRow) kRow.style.display='none';
-    const realCount=players.filter(p=>!p.__absSessions).length;
-    const cc=document.getElementById('cards-count');if(cc)cc.textContent=realCount;
-    grid.innerHTML='<div class="cards-empty">Select a Level, Tim filter, or search player name to view player cards</div>';
-    return;
-  }
-  if(kRow && role!=='pemain' && role!=='pelatih') kRow.style.display='';
-
-  let shown=0;
-  const filtered=players.filter(p=>{
-    if(p.__absSessions) return false; // skip sentinel
-    if(_cardCat!=='all' && _cardCat!=='none'){
-      if(p.team!==_cardCat) return false;
-      if(_cardGender!=='all' && p.gender!==_cardGender) return false;
-    }
-    if(!matchSchool(p,_cardSchool)) return false;
-    if(kelasFilter!=='all'){
-      const pk=(p.kelas||'').trim();
-      if(_cardCat==='KU' || KU_AGES.includes(kelasFilter)){
-        if(!matchAgeGrade(pk, kelasFilter)) return false;
-      } else if(pk!==kelasFilter && gradeLabel(pk)!==kelasFilter) return false;
-    }
-    if(ql&&!p.nama.toLowerCase().includes(ql))return false;
-    return true;
-  });
-  const realPlayers=players.filter(p=>!p.__absSessions);
-  const cc=document.getElementById('cards-count');if(cc)cc.textContent=realPlayers.length;
-  const chipParts = TEAMS.filter(t => ['SMA-Putra','SMA-Putri','SMP'].includes(t.key) || realPlayers.some(p=>p.team===t.team&&p.gender===t.gender))
-    .map(t => `${t.short} ${realPlayers.filter(p=>p.inRoster&&p.team===t.team&&p.gender===t.gender).length}/12`);
-  document.getElementById('rb-chip').textContent=chipParts.slice(0,4).join(' · ');
-  if(!filtered.length){
-  var emptyMsg = players.length ? 'No players found' : (role==='pemain' ? 'Your player card was not found. Ask the admin to verify your Player Name matches.' : 'No players yet — add them in Account Center');
-  grid.innerHTML='<div class="cards-empty">'+emptyMsg+'</div>';
-    return;
-  }
-  filtered.forEach((p,idx)=>{
-    shown++;
-    const gCls=gradeClass(p.kelas);
-    const initials=p.nama.slice(0,2).toUpperCase();
-    const canvasId='prc_'+p.id;
-    const attVals=p.months.map(m=>m.att!==''?+m.att:null).filter(v=>v!==null);
-    const attAvg=attVals.length?Math.round(attVals.reduce((a,b)=>a+b,0)/attVals.length):0;
-    const s2vals=p.months.map(m=>m.shoot2!==''?+m.shoot2:0).filter(v=>v>0);
-    const s3vals=p.months.map(m=>m.shoot3!==''?+m.shoot3:0).filter(v=>v>0);
-    const ftvals=p.months.map(m=>m.shootFT!==''?+m.shootFT:0).filter(v=>v>0);
-    const s2avg=s2vals.length?Math.round(s2vals.reduce((a,b)=>a+b,0)/s2vals.length):0;
-    const s3avg=s3vals.length?Math.round(s3vals.reduce((a,b)=>a+b,0)/s3vals.length):0;
-    const ftavg=ftvals.length?Math.round(ftvals.reduce((a,b)=>a+b,0)/ftvals.length):0;
-    const shootAvg=s2avg||s3avg||ftavg?Math.round((s2avg+s3avg+ftavg)/([s2avg,s3avg,ftavg].filter(v=>v>0).length)):0;
-    const vo2vals=p.months.map(m=>(m.vo2!==''&&m.vo2!==undefined)?+m.vo2:0).filter(v=>v>15);
-    const vo2=vo2vals.length?+(vo2vals.reduce((a,b)=>a+b,0)/vo2vals.length).toFixed(1):0;
-    const illVals=p.months.map(m=>m.illinois!==''?+m.illinois:0).filter(v=>v>5);
-    const illLast=illVals.length?+(illVals.reduce((a,b)=>a+b,0)/illVals.length).toFixed(1):0;
-    const beepVals=p.months.map(m=>m.beep!==''?+m.beep:0).filter(v=>v>0);
-    const beepLast=beepVals.length?+(beepVals.reduce((a,b)=>a+b,0)/beepVals.length).toFixed(1):0;
-    const sortMonths = arr => [...arr].sort((a,b)=>{
-      const ya=a.year||new Date().getFullYear(), yb=b.year||new Date().getFullYear();
-      if(ya!==yb) return ya-yb;
-      return MONTHS.indexOf(a.label)-MONTHS.indexOf(b.label);
-    });
-    const shootMonths=sortMonths(p.months.filter(m=>m.shoot2!==''||m.shoot3!==''||m.shootFT!==''));
-    const physMonths=sortMonths(p.months.filter(m=>(m.beep!==''&&m.beep!==undefined&&m.beep!==null)||(m.vo2!==''&&m.vo2!==undefined&&m.vo2!==null)||(m.illinois!==''&&m.illinois!==undefined&&m.illinois!==null)));
-    const scoreTotal=totals(p).total;
-    const absentCount=attVals.filter(v=>v<30).length;
-    const [aL,aC]=perfLabel(attAvg,'att');
-    const [sL,sC]=perfLabel(shootAvg,'shoot');
-    const [vL,vC]=perfLabel(vo2,'vo2');
-    // Tampilkan semua bulan yang sudah ada data attendance (att !== '')
-    const attMonths=sortMonths(p.months.filter(m=>m.att!==''&&m.att!==undefined&&m.att!==null));
-    const curRole = sessionStorage.getItem('mo_role');
-    const canEditCard = curRole === 'admin' || curRole === 'pelatih';
-    const cardHtml=`
-<div class="pcard ${gCls}" style="animation-delay:${(shown-1)*0.04}s">
-  <div class="pcard-head">
-    <div class="pavatar">${initials}</div>
-    <div class="pcard-info">
-      <div style="display:flex;align-items:center;gap:6px;min-width:0">
-        <div class="player-name">${escHtml(p.nama)}</div>
-        ${canEditCard ? `<button class="btn-edit-name" title="Edit Player Info & Coach Note" onclick="openEditCardModal('${p.id}')" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#9FB4DC;border-radius:5px;padding:2px 6px;font-size:.65rem;cursor:pointer;flex-shrink:0;line-height:1.2" onmouseover="this.style.color='#E8B800';this.style.borderColor='rgba(245,197,24,0.4)'" onmouseout="this.style.color='#9FB4DC';this.style.borderColor='rgba(255,255,255,0.12)'">✎</button>` : ''}
-      </div>
-      <div class="player-meta" style="white-space:normal;line-height:1.35">${escHtml(p.kelas)} &nbsp;·&nbsp; ${p.gender === 'Putri' ? 'Girls' : 'Boys'}${p.school_name ? ' &nbsp;·&nbsp; ' + escHtml(p.school_name) : ''}</div>
-    </div>
-    <div class="status-dot" style="background:${attAvg>=70?'#2ECC71':attAvg>=50?'#E8B800':'#E8445A'};box-shadow:0 0 8px ${attAvg>=70?'#2ECC71':attAvg>=50?'#E8B800':'#E8445A'}55"></div>
-  </div>
-  <div class="pcard-body">
-    <div class="pstat-section" style="margin-top:2px">Monthly Attendance</div>
-    <div class="att-months">
-      ${attMonths.length?attMonths.map(m=>{
-        const v=+m.att;
-        const bg=attColor(v);
-        // Tampilkan bulan + tahun singkat (mis: Jul '25) agar jelas multi-tahun
-        const yr=m.year||new Date().getFullYear();
-        const yrShort="'"+String(yr).slice(2);
-        return `<div class="att-pill" style="background:${bg};color:#fff" title="${m.label} ${yr} · ${m.att}%">
-          <div style="font-size:7.5px;opacity:0.8;margin-bottom:1px;line-height:1.2">${m.label.slice(0,3)}<span style="font-size:6.5px;opacity:0.7"> ${yrShort}</span></div>
-          <div style="font-size:12px;line-height:1">${m.att}%</div>
-        </div>`;
-      }).join('')
-      :'<div style="font-size:11px;color:#EAD7CE;padding:8px 0;letter-spacing:1px">No data yet</div>'}
-    </div>
-    <div class="stat-row">
-      <div class="stat-label">Avg Attendance</div>
-      <div class="stat-bar-wrap">
-        <div class="bar-bg"><div class="bar-fill" style="width:${attAvg}%;background:${colorBar(attAvg,80,60)}"></div></div>
-        <div class="stat-val" style="color:${colorBar(attAvg,80,60)}">${attAvg?attAvg+'%':'—'}${momDeltaBadge(attMonths, m=>m.att!==''?+m.att:null, '%', false, 0)}</div>
-      </div>
-    </div>
-    <div class="card-divider"></div>
-    <div class="pstat-section">Shooting Test</div>
-    <div class="att-months" style="margin-bottom:6px">
-      ${shootMonths.length?shootMonths.map(m=>{
-        const s2=m.shoot2!==''?m.shoot2+'%':'—';
-        const s3=m.shoot3!==''?m.shoot3+'%':'—';
-        const ft=m.shootFT!==''?m.shootFT+'%':'—';
-        return '<div class="shoot-pill">'
-          +'<div class="shoot-pill-month">'+m.label.slice(0,3)+'</div>'
-          +'<div class="shoot-pill-row"><span class="spl">2PT</span><span class="spv" style="color:'+colorBar(+m.shoot2||0,60,45)+'">'+s2+'</span></div>'
-          +'<div class="shoot-pill-row"><span class="spl">3PT</span><span class="spv" style="color:'+colorBar(+m.shoot3||0,40,30)+'">'+s3+'</span></div>'
-          +'<div class="shoot-pill-row"><span class="spl">FT</span><span class="spv" style="color:'+colorBar(+m.shootFT||0,80,60)+'">'+ft+'</span></div>'
-          +'</div>';
-      }).join(''):'<div style="font-size:11px;color:#EAD7CE;padding:8px 0;letter-spacing:1px">No data yet</div>'}
-    </div>
-    ${[
-      ['2PT avg',s2avg,60,45,momDeltaBadge(shootMonths, m=>m.shoot2!==''&&+m.shoot2>0?+m.shoot2:null, '%', false, 0)],
-      ['3PT avg',s3avg,40,30,momDeltaBadge(shootMonths, m=>m.shoot3!==''&&+m.shoot3>0?+m.shoot3:null, '%', false, 0)],
-      ['FT avg',ftavg,80,60,momDeltaBadge(shootMonths, m=>m.shootFT!==''&&+m.shootFT>0?+m.shootFT:null, '%', false, 0)]
-    ].map(([label,val,hi,mid,delta])=>`
-    <div class="stat-row">
-      <div class="stat-label">${label}</div>
-      <div class="stat-bar-wrap">
-        <div class="bar-bg"><div class="bar-fill" style="width:${val}%;background:${colorBar(val,hi,mid)}"></div></div>
-        <div class="stat-val" style="color:${statColor(val,hi,mid)};white-space:nowrap">${val?val+'%':'—'}${delta}</div>
-      </div>
-    </div>`).join('')}
-    <div class="card-divider"></div>
-    <div class="pstat-section">Physical Test</div>
-    <div class="att-months" style="margin-bottom:6px">
-      ${physMonths.length?physMonths.map(m=>{
-        const bp=(m.beep!==''&&m.beep!==undefined&&m.beep!==null)?'Lvl '+m.beep:'—';
-        const v2=(m.vo2!==''&&m.vo2!==undefined&&m.vo2!==null)?(+m.vo2).toFixed(1):'—';
-        const ag=(m.illinois!==''&&m.illinois!==undefined&&m.illinois!==null)?(+m.illinois).toFixed(1)+'s':'—';
-        return '<div class="shoot-pill">'
-          +'<div class="shoot-pill-month">'+m.label.slice(0,3)+'</div>'
-          +'<div class="shoot-pill-row"><span class="spl">Beep</span><span class="spv" style="color:'+(bp!=='—'?colorBar(+m.beep||0,10,8):'#D4B4B9')+'">'+bp+'</span></div>'
-          +'<div class="shoot-pill-row"><span class="spl">VO2</span><span class="spv" style="color:'+(v2!=='—'?colorBar(+m.vo2||0,55,40):'#D4B4B9')+'">'+v2+'</span></div>'
-          +'<div class="shoot-pill-row"><span class="spl">Agil</span><span class="spv" style="color:'+(ag!=='—'?colorBar(25-(+m.illinois||0),8,4):'#D4B4B9')+'">'+ag+'</span></div>'
-          +'</div>';
-      }).join(''):'<div style="font-size:11px;color:#EAD7CE;padding:8px 0;letter-spacing:1px">No data yet</div>'}
-    </div>
-    <div class="stat-row">
-      <div class="stat-label">Beep Test</div>
-      <div class="stat-bar-wrap">
-        <div class="bar-bg"><div class="bar-fill" style="width:${beepLast>0?Math.min(beepLast/16*100,100):0}%;background:${beepLast>0?colorBar(beepLast,10,8):'#333'}"></div></div>
-        <div class="stat-val" style="color:${beepLast>0?statColor(beepLast,10,8):'#D4B4B9'};white-space:nowrap">${beepLast>0?'Lvl '+beepLast:'—'}${momDeltaBadge(physMonths, m=>m.beep!==''&&+m.beep>0?+m.beep:null, '', false, 1)}</div>
-      </div>
-    </div>
-    <div class="stat-row">
-      <div class="stat-label">VO2max</div>
-      <div class="stat-bar-wrap">
-        <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(vo2/65*100,100)}%;background:${colorBar(vo2,55,40)}"></div></div>
-        <div class="stat-val" style="color:${statColor(vo2,55,40)};white-space:nowrap">${vo2>15?vo2.toFixed(1):'—'}${momDeltaBadge(physMonths, m=>m.vo2!==''&&+m.vo2>15?+m.vo2:null, '', false, 1)}</div>
-      </div>
-    </div>
-    <div class="stat-row" style="margin-bottom:4px">
-      <div class="stat-label">Agility</div>
-      <div class="stat-bar-wrap">
-        <div class="bar-bg"><div class="bar-fill" style="width:${illLast>0?Math.min((25-illLast)/12*100,100):0}%;background:${illLast>0?colorBar(25-illLast,8,4):'#333'}"></div></div>
-        <div class="stat-val" style="color:${illLast>0?statColor(25-illLast,8,4):'#D4B4B9'};white-space:nowrap">${illLast>5?illLast.toFixed(1)+'s':'—'}${momDeltaBadge(physMonths, m=>m.illinois!==''&&+m.illinois>5?+m.illinois:null, 's', true, 1)}</div>
-      </div>
-    </div>
-  </div>
-  <div class="pcard-chart">
-    <div class="radar-wrap"><canvas id="${canvasId}"></canvas></div>
-  </div>
-  <div class="ptags">
-    <span class="ptag ${aC}">Att: ${aL}</span>
-    <span class="ptag ${sC}">Shoot: ${sL}</span>
-    <span class="ptag ${vC}">VO2: ${vL}</span>
-    ${p.inRoster?'<span class="ptag tag-a">★ Roster</span>':''}
-    ${absentCount>=3?'<span class="ptag tag-c">⚠ Frequent Absences</span>':''}
-  </div>
-  <div class="pcard-footer" style="align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap">
-    ${p.coach_note ? `<div style="flex:1;min-width:150px;padding:7px 10px;border-radius:7px;background:rgba(245,197,24,0.08);border:1px solid rgba(245,197,24,0.24)">
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:.58rem;font-weight:700;letter-spacing:1.8px;color:#F5C518;text-transform:uppercase;margin-bottom:2px">Coach Note</div>
-      <div style="font-size:.72rem;color:#FAF0E6;line-height:1.4;white-space:pre-wrap;word-break:break-word">${escHtml(p.coach_note)}</div>
-    </div>` : '<div></div>'}
-    <button class="btn-download-card" style="flex-shrink:0" data-pid="${p.id}" data-pname="${escHtml(p.nama)}" onclick="downloadCard(this.dataset.pid, this.dataset.pname)">
-      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      Download Card
-    </button>
-  </div>
-</div>`;
-    grid.innerHTML+=cardHtml;
-    if(sessionStorage.getItem('mo_role')==='pemain'){
-      const s=totals(p);
-      const pct=Math.min(s.total,100);
-      const barBg=pct>=70?'linear-gradient(90deg,#B8750A,#F5C518)':pct>=45?'linear-gradient(90deg,#8C162A,#B82538)':'#A66D76';
-      const sortedM=sortMonths(p.months);
-      const mScores=sortedM.map(m=>({m, ms:scoreMonth(m,p.gender,p.inRoster)}));
-      let topDeltaHtml='';
-      if(mScores.length>=2){
-        const prevT=mScores[mScores.length-2].ms.total, currT=mScores[mScores.length-1].ms.total;
-        const d=currT-prevT;
-        if(d!==0){
-          const col=d>0?'#2ECC71':'#E8445A';
-          topDeltaHtml=`<span style="margin-left:auto;font-family:'Barlow Condensed',sans-serif;font-size:.82rem;font-weight:700;color:${col};padding-bottom:5px" title="vs previous month">${d>0?'↑ +':'↓ '}${d} pts</span>`;
-        }
-      }
-      const monthlyHtml=mScores.map(({m,ms},idx)=>{
-        let mDelta='';
-        if(idx>0){
-          const d=ms.total-mScores[idx-1].ms.total;
-          if(d!==0){
-            const col=d>0?'#2ECC71':'#E8445A';
-            mDelta=` <span style="font-size:.7rem;color:${col};font-weight:700">(${d>0?'↑ +':'↓ '}${d})</span>`;
-          }
-        }
-        return `<div class="mb-row"><span class="mb-month">${escHtml(m.label)}</span><span class="mb-score">${ms.total} pts${mDelta}</span></div>`;
-      }).join('');
-      const scoreCardHtml=`
-<div class="total-strip" style="align-self:start;animation:pcFadeUp .35s ease both;animation-delay:.06s">
-  <div style="margin-bottom:10px">
-    <div style="font-size:.59rem;font-weight:600;color:#EAD7CE;text-transform:uppercase;letter-spacing:.1em;margin-bottom:1px">Player Score · Running Total</div>
-    <div style="display:flex;align-items:flex-end;gap:3px">
-      <span class="ts-main">${s.total}</span>
-      <span style="font-family:'Barlow Condensed',sans-serif;font-size:.95rem;color:#D8B8BD;padding-bottom:5px">pts</span>
-      ${topDeltaHtml}
-    </div>
-    <div style="height:4px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;margin-top:5px">
-      <div style="height:100%;border-radius:99px;background:${barBg};transition:width .6s ease;width:${pct}%"></div>
-    </div>
-  </div>
-  <div class="ts-row"><span class="ts-cat">🗓 Attendance</span><span class="ts-val">${s.att} pts</span></div>
-  <div class="ts-row"><span class="ts-cat">🎯 Shooting</span><span class="ts-val">${s.shoot} pts</span></div>
-  <div class="ts-row"><span class="ts-cat">🏃 Physical</span><span class="ts-val">${s.phys} pts</span></div>
-  ${p.inRoster?`<div class="ts-row"><span class="ts-cat">🏆 Scrimmage</span><span class="ts-val">${s.scrim} pts</span></div><div class="ts-row"><span class="ts-cat">📋 Rubric</span><span class="ts-val">${s.rubric} pts</span></div>`:''}
-  <div style="margin-top:9px;border-top:1px solid rgba(255,255,255,0.05);padding-top:8px">
-    <div style="font-size:.59rem;font-weight:600;color:#D8B8BD;text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px">Per Month</div>
-    <div>${monthlyHtml||'<div class="mb-row"><span class="mb-month" style="color:#D8B8BD">No data yet</span></div>'}</div>
-  </div>
-</div>`;
-      grid.innerHTML+=scoreCardHtml;
-    }
-  });
-  requestAnimationFrame(()=>{
-    filtered.forEach(p=>{
-      const el=document.getElementById('prc_'+p.id);if(!el)return;
-      if(cardCharts[p.id])try{cardCharts[p.id].destroy()}catch(e){}
-      const illV=p.months.map(m=>m.illinois!==''?+m.illinois:0).filter(v=>v>5);
-      const illAvg=illV.length?(illV.reduce((a,b)=>a+b,0)/illV.length):0;
-      const agilityNorm=illAvg>5?Math.max(0,Math.min(Math.round((25-illAvg)/12*100),100)):0;
-      const s2v=p.months.map(m=>m.shoot2!==''?+m.shoot2:0).filter(v=>v>0);
-      const s3v=p.months.map(m=>m.shoot3!==''?+m.shoot3:0).filter(v=>v>0);
-      const ftv=p.months.map(m=>m.shootFT!==''?+m.shootFT:0).filter(v=>v>0);
-      const s2a=s2v.length?Math.round(s2v.reduce((a,b)=>a+b,0)/s2v.length):0;
-      const s3a=s3v.length?Math.round(s3v.reduce((a,b)=>a+b,0)/s3v.length):0;
-      const fta=ftv.length?Math.round(ftv.reduce((a,b)=>a+b,0)/ftv.length):0;
-      const vo2v=p.months.map(m=>(m.vo2!==''&&m.vo2!==undefined)?+m.vo2:0).filter(v=>v>15);
-      const vo2=vo2v.length?+(vo2v.reduce((a,b)=>a+b,0)/vo2v.length).toFixed(1):0;
-      const vo2Norm=vo2>15?Math.min(Math.round((vo2-10)/55*100),100):0;
-
-      // Sync radar color with card stat numbers (Green / Yellow / Red)
-      const tierOf=(val,hi,mid,hasData)=>{
-        if(!hasData) return null;
-        return val>=hi?2:val>=mid?1:0;
-      };
-      const tierRGB=t=>t===2?'46,204,113':t===1?'245,197,24':t===0?'232,68,90':'122,150,200';
-      const tAgil=tierOf(25-illAvg,8,4,illAvg>5);
-      const t2PT=tierOf(s2a,60,45,s2a>0);
-      const t3PT=tierOf(s3a,40,30,s3a>0);
-      const tFT=tierOf(fta,80,60,fta>0);
-      const tVO2=tierOf(vo2,55,40,vo2>15);
-      const pointColors=[tAgil,t2PT,t3PT,tFT,tVO2].map(t=>`rgba(${tierRGB(t)},1)`);
-      const validTiers=[tAgil,t2PT,t3PT,tFT,tVO2].filter(t=>t!==null);
-      const avgTier=validTiers.length?validTiers.reduce((a,b)=>a+b,0)/validTiers.length:null;
-      const radarRGB=avgTier===null?'122,150,200':avgTier>=1.5?'46,204,113':avgTier>=0.75?'245,197,24':'232,68,90';
-
-      cardCharts[p.id]=new Chart(el,{
-        type:'radar',
-        data:{
-          labels:['Agility','2PT','3PT','Free Throw','VO2max'],
-          datasets:[{data:[agilityNorm,s2a,s3a,fta,vo2Norm],borderColor:`rgba(${radarRGB},0.9)`,backgroundColor:`rgba(${radarRGB},0.14)`,pointBackgroundColor:pointColors,pointBorderColor:pointColors,borderWidth:1.8,pointRadius:3.5}]
-        },
-        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>{const lbs=['Agility (avg)','2PT %','3PT %','FT %','VO2 (norm)'];if(ctx.dataIndex===0&&illAvg>5)return` ${lbs[0]}: ${ctx.raw} (${illAvg.toFixed(1)}s)`;return` ${lbs[ctx.dataIndex]}: ${ctx.raw}`}}}},scales:{r:{min:0,max:100,grid:{color:'rgba(255,255,255,0.07)'},angleLines:{color:'rgba(255,255,255,0.07)'},pointLabels:{color:'#D4B4B9',font:{size:9,family:"'Barlow Condensed',sans-serif"}},ticks:{display:false}}}}
-      });
-    });
-  });
-}
-
-
 // ════════════ DOWNLOAD PLAYER CARD ════════════
 function downloadCard(playerId, playerName) {
+  if (typeof html2canvas !== 'function') { showToast('Export library not ready', 'err'); return; }
   const canvasEl = document.getElementById('prc_' + playerId);
   if (!canvasEl) { showToast('Card not found', 'err'); return; }
   const card = canvasEl.closest('.pcard');
@@ -426,7 +243,7 @@ function downloadCard(playerId, playerName) {
   showToast('Processing image...');
 
   html2canvas(card, {
-    backgroundColor: '#240910',
+    backgroundColor: '#240914',
     scale: 2,
     useCORS: true,
     logging: false,
@@ -446,7 +263,7 @@ function downloadCard(playerId, playerName) {
     if (footer) footer.style.visibility = '';
     if (editBtn) editBtn.style.visibility = '';
     var link = document.createElement('a');
-    var safeName = playerName.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_\-]/g, '');
+    var safeName = String(playerName || 'player').replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_\-]/g, '') || 'player';
     link.download = 'Olifant_' + safeName + '.png';
     link.href = c.toDataURL('image/png');
     link.click();
@@ -473,7 +290,7 @@ window.openEditCardModal = function(playerId) {
     modal.style.cssText = 'position:fixed;inset:0;background:rgba(12,3,6,.88);z-index:999;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;';
     modal.innerHTML = `
       <div style="background:#38101A;border:1px solid rgba(245,197,24,0.35);border-radius:14px;padding:20px;max-width:410px;width:100%;color:#FAF0E6;margin:auto">
-        <h3 style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.15rem;color:#E8B800;margin-bottom:14px;text-transform:uppercase;letter-spacing:.06em">Edit Player Details &amp; Evaluation</h3>
+        <h3 style="font-family:\'Barlow Condensed\',sans-serif;font-weight:800;font-size:1.15rem;color:#E8B800;margin-bottom:14px;text-transform:uppercase;letter-spacing:.06em">Edit Player Details &amp; Evaluation</h3>
         <input type="hidden" id="ec-pid"/>
         <div id="ec-admin-fields">
           <div style="margin-bottom:10px">
@@ -556,12 +373,223 @@ window.saveEditCardName = function() {
 
   document.getElementById('edit-card-modal').style.display = 'none';
   savePlayers();
-  renderCards();
   renderDashboard();
   renderInputView();
   renderRosterView();
+  renderCards();
   if (typeof renderAbsensiTable === 'function') renderAbsensiTable();
   showToast('Player details updated!', 'ok');
 };
 
+// ── Bridge untuk CardsView.jsx (React) ───────────────────────────────────────
+window.__mapCardsBridge = {
+  getState: () => ({ cat: _cardCat, gender: _cardGender, school: _cardSchool, kelas: kelasFilter }),
+  setState: (newState) => {
+    if (newState.cat !== undefined) { _cardCat = newState.cat; kelasFilter = 'all'; }
+    if (newState.gender !== undefined) { _cardGender = newState.gender; }
+    if (newState.school !== undefined) { _cardSchool = newState.school; }
+    if (newState.kelas !== undefined) { kelasFilter = newState.kelas; }
+    if (typeof window.__mapCardsRefresh === 'function') window.__mapCardsRefresh();
+  },
+  refresh: () => { if (typeof window.__mapCardsRefresh === 'function') window.__mapCardsRefresh(); },
 
+  // Safely get filtered players, handling NaN/Infinity in calculations
+  getFilteredPlayers: () => {
+    const allPlayers = typeof players !== 'undefined' ? players : [];
+    return allPlayers.filter(p => {
+      if (p.__absSessions) return false; // Skip session-only entries
+      // Apply team filter
+      if (_cardCat && _cardCat !== 'all' && _cardCat !== 'none') {
+        if (p.team !== _cardCat) return false;
+      }
+      // Apply gender filter
+      if (_cardGender && _cardGender !== 'all') {
+        if (p.gender !== _cardGender) return false;
+      }
+      // Apply school filter
+      if (_cardSchool && _cardSchool !== 'all') {
+        const pname = (p.school_name || '').trim().toLowerCase();
+        const s = _cardSchool.trim().toLowerCase();
+        if (pname && pname !== s) return false;
+      }
+      // Apply grade/kelas filter
+      if (kelasFilter && kelasFilter !== 'all') {
+        if (!matchGradeFilter(p.kelas, kelasFilter)) return false;
+      }
+      return true;
+    });
+  },
+
+  // Chart.js helper - destroy old chart before redrawing
+  drawCardCharts: function() {
+    if (!window.Chart) return;
+    const gridEl = document.getElementById('playerGrid');
+    if (!gridEl) return;
+    const filtered = this.getFilteredPlayers();
+    requestAnimationFrame(() => {
+      if (!window.Chart) return;
+      filtered.forEach(p => {
+        const el = document.getElementById('prc_' + p.id);
+        if (!el) return;
+        // Destroy old chart if exists
+        if (cardCharts[p.id]) {
+          try { cardCharts[p.id].destroy(); } catch(e) {}
+          delete cardCharts[p.id];
+        }
+        if (typeof window.Chart.getChart === 'function') {
+          const existing = window.Chart.getChart(el);
+          if (existing) {
+            try { existing.destroy(); } catch(e) {}
+          }
+        }
+        // Calculate radar values safely (no NaN / Infinity)
+        const months = Array.isArray(p.months) ? p.months : [];
+        const toNum = v => {
+          if (v === '' || v === undefined || v === null) return null;
+          const n = Number(v);
+          return Number.isFinite(n) ? n : null;
+        };
+        const safeAvg = (arr, decimals) => {
+          if (!arr.length) return 0;
+          const res = arr.reduce((a, b) => a + b, 0) / arr.length;
+          if (!Number.isFinite(res)) return 0;
+          return decimals === 0 ? Math.round(res) : res;
+        };
+
+        const illVals = months.map(m => toNum(m.illinois)).filter(v => v !== null && v > 5);
+        const illAvg = safeAvg(illVals);
+        const agilityNorm = illAvg > 5 ? Math.max(0, Math.min(Math.round((25 - illAvg) / 12 * 100), 100)) : 0;
+
+        const s2v = months.map(m => toNum(m.shoot2)).filter(v => v !== null && v > 0);
+        const s3v = months.map(m => toNum(m.shoot3)).filter(v => v !== null && v > 0);
+        const ftv = months.map(m => toNum(m.shootFT)).filter(v => v !== null && v > 0);
+        const s2a = safeAvg(s2v, 0);
+        const s3a = safeAvg(s3v, 0);
+        const fta = safeAvg(ftv, 0);
+        const vo2v = months.map(m => toNum(m.vo2)).filter(v => v !== null && v > 15);
+        const vo2 = safeAvg(vo2v);
+        const vo2Norm = vo2 > 15 ? Math.max(0, Math.min(Math.round((vo2 - 10) / 55 * 100), 100)) : 0;
+
+        // Sync radar color with card stat numbers
+        const tierOf = (val, hi, mid, hasData) => {
+          if (!hasData) return null;
+          return val >= hi ? 2 : val >= mid ? 1 : 0;
+        };
+        const tierRGB = t => t === 2 ? '46,204,113' : t === 1 ? '245,197,24' : t === 0 ? '232,68,90' : '122,150,200';
+        const tAgil = tierOf(25 - illAvg, 8, 4, illAvg > 5);
+        const t2PT = tierOf(s2a, 60, 45, s2a > 0);
+        const t3PT = tierOf(s3a, 40, 30, s3a > 0);
+        const tFT = tierOf(fta, 80, 60, fta > 0);
+        const tVO2 = tierOf(vo2, 55, 40, vo2 > 15);
+        const pointColors = [tAgil, t2PT, t3PT, tFT, tVO2].map(t => `rgba(${tierRGB(t)},1)`);
+        const validTiers = [tAgil, t2PT, t3PT, tFT, tVO2].filter(t => t !== null);
+        const avgTier = validTiers.length ? validTiers.reduce((a, b) => a + b, 0) / validTiers.length : null;
+        const radarRGB = avgTier === null ? '122,150,200' : avgTier >= 1.5 ? '46,204,113' : avgTier >= 0.75 ? '245,197,24' : '232,68,90';
+
+        cardCharts[p.id] = new window.Chart(el, {
+          type: 'radar',
+          data: {
+            labels: ['Agility', '2PT', '3PT', 'Free Throw', 'VO2max'],
+            datasets: [{
+              data: [agilityNorm, s2a, s3a, fta, vo2Norm],
+              borderColor: `rgba(${radarRGB},0.9)`,
+              backgroundColor: `rgba(${radarRGB},0.14)`,
+              pointBackgroundColor: pointColors,
+              pointBorderColor: pointColors,
+              borderWidth: 1.8,
+              pointRadius: 3.5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: ctx => {
+                    const lbs = ['Agility (avg)', '2PT %', '3PT %', 'FT %', 'VO2 (norm)'];
+                    if (ctx.dataIndex === 0 && illAvg > 5) return ` ${lbs[0]}: ${ctx.raw} (${illAvg.toFixed(1)}s)`;
+                    return ` ${lbs[ctx.dataIndex]}: ${ctx.raw}`;
+                  }
+                }
+              }
+            },
+            scales: {
+              r: {
+                min: 0,
+                max: 100,
+                grid: { color: 'rgba(255,255,255,0.07)' },
+                angleLines: { color: 'rgba(255,255,255,0.07)' },
+                pointLabels: { color: '#D4B4B9', font: { size: 9, family: "'Barlow Condensed',sans-serif" } },
+                ticks: { display: false }
+              }
+            }
+          }
+        });
+      });
+    });
+  },
+
+  // Bridge for React components to call
+  teams: () => TEAMS,
+  catOptions: () => CAT_OPTIONS,
+  schools: (cat, gender) => {
+    const set = new Set();
+    players.forEach(p => {
+      if (p.__absSessions) return; // Skip session-only entries
+      if (cat && cat !== 'all' && cat !== 'none') {
+        if (cat === 'SEKOLAH') { if (p.team !== 'SMA' && p.team !== 'SMP') return; }
+        else if (p.team !== cat) return;
+      }
+      if (gender && gender !== 'all' && p.gender !== gender) return;
+      const sn = (p.school_name || '').trim();
+      if (sn) set.add(sn);
+    });
+    return [...set].sort((a, b) => a.localeCompare(b));
+  },
+  gradeOptions: getGradeOptionsForCat,
+  gradeAllLabel: getGradeAllLabel,
+  matchSchool: matchSchool,
+  matchGradeFilter: matchGradeFilter,
+  totals: (p) => {
+    const t = (typeof totals !== 'undefined' ? totals(p) : null);
+    if (!t) return { total: 0, att: 0, shoot: 0, phys: 0, scrim: 0, rubric: 0 };
+    return {
+      total: isFinite(t.total) ? t.total : 0,
+      att: isFinite(t.att) ? t.att : 0,
+      shoot: isFinite(t.shoot) ? t.shoot : 0,
+      phys: isFinite(t.phys) ? t.phys : 0,
+      scrim: isFinite(t.scrim) ? t.scrim : 0,
+      rubric: isFinite(t.rubric) ? t.rubric : 0
+    };
+  },
+  yearSelectHtml: () => renderSeasonYearSelect(),
+  escHtml: escHtml
+};
+
+// Export cardCharts for Chart.js management
+window.cardCharts = cardCharts;
+
+// Expose helper functions to window for React components
+window.downloadCard = downloadCard;
+window.gradeClass = gradeClass;
+window.gradeLabel = gradeLabel;
+window.colorBar = colorBar;
+window.statColor = statColor;
+window.attColor = attColor;
+window.perfLabel = perfLabel;
+window.momDeltaBadge = momDeltaBadge;
+window.totals = totals;
+window.scoreMonth = scoreMonth;
+window.escHtml = escHtml;
+window.matchGradeFilter = matchGradeFilter;
+window.matchSchool = matchSchool;
+window.renderSeasonYearSelect = renderSeasonYearSelect;
+window.getGradeOptionsForCat = getGradeOptionsForCat;
+window.getGradeAllLabel = getGradeAllLabel;
+window.getSchoolList = getSchoolList;
+window.KU_AGES = KU_AGES;
+window.TEAMS = TEAMS;
+window.CAT_OPTIONS = CAT_OPTIONS;
+window.MONTHS = MONTHS;
