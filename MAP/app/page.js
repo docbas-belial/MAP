@@ -15,7 +15,7 @@ export default function Home() {
 
   return (
     <>
-      <div dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+      <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: bodyHtml }} />
 
       {/* React Views */}
       <RosterView />

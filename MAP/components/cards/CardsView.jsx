@@ -98,7 +98,17 @@ export default function CardsView() {
 
   // Build model when bridge and target ready
   const model = (target && bridge) ? buildCardsModel(bridge) : null;
-  const { scoped, st, filteredPlayers = [], classButtons = {}, yearSelectHtml = '' } = model || {};
+  const {
+    scoped,
+    st,
+    catOptions = [],
+    schools = [],
+    gradeOptions = [],
+    gradeAllLabel = 'All',
+    filteredPlayers = [],
+    classButtons = {},
+    yearSelectHtml = '',
+  } = model || {};
 
   // Apply search filter
   const searchedPlayers = searchTerm
@@ -402,7 +412,7 @@ export default function CardsView() {
                     }
                   </div>
 
-                  {[('2PT avg', s2avg, 60, 45), ('3PT avg', s3avg, 40, 30), ('FT avg', ftavg, 80, 60)].map(([label, val, hi, mid]) => (
+                  {[['2PT avg', s2avg, 60, 45], ['3PT avg', s3avg, 40, 30], ['FT avg', ftavg, 80, 60]].map(([label, val, hi, mid]) => (
                     <div className="stat-row" key={label}>
                       <div className="stat-label">{label}</div>
                       <div className="stat-bar-wrap">

@@ -30,29 +30,7 @@ function perfLabel(v,type){
   return['—','tag-x'];
 }
 
-// ── Data constants (global for React components) ───────────────────────────────
-const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const KU_AGES=['U12','U13','U14','U15','U16','U17','U18'];
-const KELAS_SMA=['XII','XI','X'];
-const KELAS_SMP=['IX','VIII','VII'];
-const KELAS_ALL=[...KELAS_SMA,...KELAS_SMP];
-const SEMESTERS=['Sem 1','Sem 2','Sem 3','Sem 4','Sem 5','Sem 6','Sem 7','Sem 8'];
-const CAT_OPTIONS=[
-  {val:'SMA',  label:'🏀 Senior High School'},
-  {val:'SMP',  label:'⚡ Junior High School'},
-  {val:'UNIV', label:'🎓 University'},
-  {val:'KU',   label:'🏆 Club / Age Group (U12–U18)'},
-];
-const TEAMS=[
-  {key:'SMA-Putra',  team:'SMA',  gender:'Putra', label:'Senior Boys',  short:'SM', color:'#3B82F6', rgba:'rgba(59,130,246,',  tab:'sma-m',  radar:'radar-sma-m',  icon:'🔵', pill:'pill-sma'},
-  {key:'SMA-Putri',  team:'SMA',  gender:'Putri', label:'Senior Girls', short:'SF', color:'#B82538', rgba:'rgba(184,37,56,',   tab:'sma-f',  radar:'radar-sma-f', icon:'🟠', pill:'pill-sma'},
-  {key:'SMP',        team:'SMP',  gender:'Putra', label:'Junior Boys',  short:'JM', color:'#8B5CF6', rgba:'rgba(139,92,246,', tab:'smp-m',  radar:'radar-smp-m', icon:'🟣', pill:'pill-smp'},
-  {key:'SMP-Putri',  team:'SMP',  gender:'Putri', label:'Junior Girls', short:'JF', color:'#EC4899', rgba:'rgba(236,72,153,', tab:'smp-f',  radar:'radar-smp-f', icon:'🩷', pill:'pill-smp'},
-  {key:'UNIV-Putra', team:'UNIV', gender:'Putra', label:'Univ Boys',    short:'UM', color:'#06B6D4', rgba:'rgba(6,182,212,',   tab:'univ-m', radar:'radar-univ-m', icon:'🔷', pill:'pill-sma'},
-  {key:'UNIV-Putri', team:'UNIV', gender:'Putri', label:'Univ Girls',   short:'UF', color:'#F59E0B', rgba:'rgba(245,158,11,',  tab:'univ-f', radar:'radar-univ-f', icon:'🟡', pill:'pill-sma'},
-  {key:'KU-Putra',   team:'KU',   gender:'Putra', label:'Club Boys',    short:'KM', color:'#10B981', rgba:'rgba(16,185,129,', tab:'ku-m',   radar:'radar-ku-m',   icon:'🟢', pill:'pill-smp'},
-  {key:'KU-Putri',   team:'KU',   gender:'Putri', label:'Club Girls',   short:'KF', color:'#F43F5E', rgba:'rgba(244,63,94,',  tab:'ku-f',   radar:'radar-ku-f',   icon:'🔴', pill:'pill-smp'},
-];
+// ── Data constants sudah dideklarasikan di public/js/core/config.js ───────────
 
 // ── Helper functions ───────────────────────────────────────────────────────────
 function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
@@ -166,12 +144,8 @@ function totals(p){
   return{att,shoot,phys,scrim,rubric,total:att+shoot+phys+scrim+rubric};
 }
 
-// ── Card Charts Storage (global) ────────────────────────────────────────────────
-const cardCharts = {};
-
-// ── Filter state (shim: sekarang dikelola React lewat bridge) ───────────────
+// ── Filter state (shim: sekarang dikelola React lewat bridge; cardCharts & kelasFilter ada di config.js) ──
 let _cardCat = 'none', _cardGender = 'all', _cardSchool = 'all';
-let kelasFilter = 'all';
 
 // ════════════ FILTER HANDLERS ════════════
 // Shim: filter bar kini dirender React melalui CardsView.jsx + window.__mapCardsRefresh
