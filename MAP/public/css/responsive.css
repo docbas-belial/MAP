@@ -58,8 +58,8 @@
   #content{margin-top:0;margin-bottom:56px}
   #topbar{top:0!important;position:sticky}
   .sb-logo{display:none!important}
-  .nb{flex-direction:column;gap:1px;padding:4px 4px 3px;height:52px;border-radius:0;flex:1;min-width:46px;justify-content:center}
-  .nb-label{font-size:.5rem;display:block;text-align:center;line-height:1.1;letter-spacing:0}
+  .nb{flex-direction:column;gap:1px;padding:4px 4px 3px;height:52px;border-radius:0;flex:1;min-width:46px;overflow:hidden;justify-content:center}
+  .nb-label{font-size:.5rem;display:block;text-align:center;line-height:1.1;letter-spacing:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .nb.active::before{bottom:auto;top:0;left:50%;transform:translateX(-50%);width:60%;height:2px}
   .nb svg{width:18px;height:18px}
   .nb-div{display:none!important}
@@ -71,7 +71,7 @@
   .tb-title{font-size:.8rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tb-right{flex-wrap:nowrap;gap:4px;flex-shrink:0;width:auto;max-width:72vw}
   #season-select-wrapper{gap:3px!important;min-width:0}
-  #season-selector{max-width:112px;font-size:.6rem!important;padding:3px 5px!important;overflow:hidden;text-overflow:ellipsis}
+  #season-selector{max-width:112px;font-size:.65rem!important;padding:5px 6px!important;line-height:1.2!important;overflow:hidden;text-overflow:ellipsis}
   #season-select-wrapper button{display:none!important}
   .season-chip{display:none!important}
   .roster-chip{display:none!important}

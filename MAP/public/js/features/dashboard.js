@@ -279,7 +279,7 @@ window.__mapRankingsBridge = {
     const scoped = role === 'pelatih' && !!myTim;
 
     let group;
-    if (_rankCat === 'none') {
+    if (_rankCat === 'none' || _rankCat === 'all') {
       group = (typeof players !== 'undefined' ? players : []).filter(p => !p.__absSessions && matchSchool(p, _rankSchool));
     } else {
       const tObj = TEAMS.find(t => t.team === _rankCat && t.gender === _rankGender);

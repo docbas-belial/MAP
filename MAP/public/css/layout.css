@@ -40,14 +40,14 @@
 .season-chip{background:rgba(245,197,24,0.12);border:1px solid rgba(245,197,24,0.28);color:#E8B800;font-size:.68rem;font-weight:700;letter-spacing:.08em;padding:4px 10px;border-radius:99px;text-transform:uppercase;white-space:nowrap}
 .roster-chip{font-size:.68rem;font-weight:600;padding:4px 10px;border-radius:99px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.03);color:#E2C8CC;white-space:nowrap}
 .cat-filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;background:rgba(255,255,255,0.035);border:1px solid rgba(245,197,24,0.12);border-radius:11px;margin-bottom:16px}
-.cat-sel{height:34px;background:#2A0B12;border:1px solid rgba(245,197,24,0.3);color:#E8B800;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;padding:0 12px;border-radius:7px;cursor:pointer;outline:none;transition:border-color .15s}
+.cat-sel{min-height:34px;background:#2A0B12;border:1px solid rgba(245,197,24,0.3);color:#E8B800;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;line-height:1.25;border-radius:7px;cursor:pointer;outline:none;transition:border-color .15s}
 .cat-sel:hover,.cat-sel:focus{border-color:rgba(245,197,24,0.6)}
 .cat-sel option{background:#1B070B;color:#FAF0E6}
 .cat-sub-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .cat-sub-btn{height:34px;padding:0 13px;border-radius:7px;border:1px solid rgba(255,255,255,0.12);background:#2A0B12;color:#EAD7CE;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center}
 .cat-sub-btn:hover{border-color:rgba(245,197,24,0.4);color:#E8B800}
 .cat-sub-btn.active{background:#B82538;border-color:#B82538;color:#fff}
-.cat-age-sel{height:34px;background:#2A0B12;border:1px solid rgba(16,185,129,0.4);color:#6EE7B7;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.82rem;letter-spacing:.05em;padding:0 10px;border-radius:7px;cursor:pointer;outline:none;transition:border-color .15s}
+.cat-age-sel{min-height:34px;background:#2A0B12;border:1px solid rgba(16,185,129,0.4);color:#6EE7B7;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.82rem;letter-spacing:.05em;padding:6px 10px;line-height:1.25;border-radius:7px;cursor:pointer;outline:none;transition:border-color .15s}
 .cat-age-sel:hover,.cat-age-sel:focus{border-color:rgba(245,197,24,0.6)}
 .cat-age-sel.season-year-sel{border-color:rgba(245,197,24,0.42);color:#F5C518;font-weight:800}
 .cat-age-sel option{background:#1B070B;color:#FAF0E6}
