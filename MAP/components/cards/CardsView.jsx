@@ -335,6 +335,26 @@ export default function CardsView() {
                 }}
               />
             );
+            const pillDelta = (list, idx, getter, unit = '', lowerIsBetter = false, decimals = 0, onSolidBg = false) => {
+              const curr = getter(list[idx]);
+              if (curr === null || curr === undefined || Number.isNaN(curr)) return null;
+              let prev = null;
+              for (let j = idx - 1; j >= 0; j--) {
+                const pv = getter(list[j]);
+                if (pv !== null && pv !== undefined && !Number.isNaN(pv)) { prev = pv; break; }
+              }
+              if (prev === null) return null;
+              const rawDiff = curr - prev;
+              const diff = decimals ? +rawDiff.toFixed(decimals) : Math.round(rawDiff);
+              if (diff === 0) {
+                return <span style={{ fontSize: '7.5px', color: onSolidBg ? 'rgba(255,255,255,0.85)' : '#D4B4B9', marginLeft: onSolidBg ? 0 : '3px', fontWeight: 600 }}>•0{unit}</span>;
+              }
+              const improved = lowerIsBetter ? diff < 0 : diff > 0;
+              const col = onSolidBg ? 'rgba(255,255,255,0.95)' : (improved ? '#2ECC71' : '#E8445A');
+              const arrow = improved ? '↑' : '↓';
+              const sign = diff > 0 ? '+' : '';
+              return <span style={{ fontSize: '7.5px', color: col, marginLeft: onSolidBg ? 0 : '3px', fontWeight: 700 }}>{arrow}{sign}{diff}{unit}</span>;
+            };
             const [aL, aC] = perfLbl(attAvg, 'att');
             const [sL, sC] = perfLbl(shootAvg, 'shoot');
             const [vL, vC] = perfLbl(vo2, 'vo2');
@@ -380,17 +400,19 @@ export default function CardsView() {
                   <div className="pstat-section" style={{ marginTop: '2px' }}>Monthly Attendance</div>
 
                   <div className="att-months">
-                    {attMonths.length ? attMonths.map(m => {
+                    {attMonths.length ? attMonths.map((m, mIdx) => {
                       const v = +m.att;
                       const bg = window.attColor ? window.attColor(v) : v >= 80 ? 'rgba(46,204,113,0.75)' : v >= 60 ? 'rgba(245,197,24,0.75)' : v >= 30 ? 'rgba(232,68,90,0.65)' : 'rgba(80,80,100,0.4)';
                       const yr = m.year || new Date().getFullYear();
                       const yrShort = "'" + String(yr).slice(2);
+                      const attD = pillDelta(attMonths, mIdx, x => x.att !== '' ? +x.att : null, '%', false, 0, true);
                       return (
                         <div className="att-pill" key={m.label} style={{ background: bg, color: '#fff' }} title={`${m.label} ${yr} · ${m.att}%`}>
                           <div style={{ fontSize: '7.5px', opacity: 0.8, marginBottom: '1px', lineHeight: '1.2' }}>
                             {m.label.slice(0, 3)}<span style={{ fontSize: '6.5px', opacity: 0.7 }}> {yrShort}</span>
                           </div>
                           <div style={{ fontSize: '12px', lineHeight: 1 }}>{m.att}%</div>
+                          {attD && <div style={{ lineHeight: 1.1, marginTop: '2px' }}>{attD}</div>}
                         </div>
                       );
                     }) :
@@ -418,16 +440,16 @@ export default function CardsView() {
                   <div className="pstat-section">Shooting Test</div>
 
                   <div className="att-months" style={{ marginBottom: '6px' }}>
-                    {shootMonths.length ? shootMonths.map(m => {
+                    {shootMonths.length ? shootMonths.map((m, mIdx) => {
                       const s2 = m.shoot2 !== '' ? m.shoot2 + '%' : '—';
                       const s3 = m.shoot3 !== '' ? m.shoot3 + '%' : '—';
                       const ft = m.shootFT !== '' ? m.shootFT + '%' : '—';
                       return (
                         <div className="shoot-pill" key={m.label}>
                           <div className="shoot-pill-month">{m.label.slice(0, 3)}</div>
-                          <div className="shoot-pill-row"><span className="spl">2PT</span><span className="spv" style={{ color: window.colorBar(+m.shoot2 || 0, 60, 45) }}>{s2}</span></div>
-                          <div className="shoot-pill-row"><span className="spl">3PT</span><span className="spv" style={{ color: window.colorBar(+m.shoot3 || 0, 40, 30) }}>{s3}</span></div>
-                          <div className="shoot-pill-row"><span className="spl">FT</span><span className="spv" style={{ color: window.colorBar(+m.shootFT || 0, 80, 60) }}>{ft}</span></div>
+                          <div className="shoot-pill-row"><span className="spl">2PT</span><span className="spv" style={{ color: window.colorBar(+m.shoot2 || 0, 60, 45) }}>{s2}{pillDelta(shootMonths, mIdx, x => (x.shoot2 !== '' && +x.shoot2 > 0) ? +x.shoot2 : null, '%', false, 0)}</span></div>
+                          <div className="shoot-pill-row"><span className="spl">3PT</span><span className="spv" style={{ color: window.colorBar(+m.shoot3 || 0, 40, 30) }}>{s3}{pillDelta(shootMonths, mIdx, x => (x.shoot3 !== '' && +x.shoot3 > 0) ? +x.shoot3 : null, '%', false, 0)}</span></div>
+                          <div className="shoot-pill-row"><span className="spl">FT</span><span className="spv" style={{ color: window.colorBar(+m.shootFT || 0, 80, 60) }}>{ft}{pillDelta(shootMonths, mIdx, x => (x.shootFT !== '' && +x.shootFT > 0) ? +x.shootFT : null, '%', false, 0)}</span></div>
                         </div>
                       );
                     }) :
@@ -457,16 +479,16 @@ export default function CardsView() {
                   <div className="pstat-section">Physical Test</div>
 
                   <div className="att-months" style={{ marginBottom: '6px' }}>
-                    {physMonths.length ? physMonths.map(m => {
+                    {physMonths.length ? physMonths.map((m, mIdx) => {
                       const bp = (m.beep !== '' && m.beep !== undefined && m.beep !== null) ? 'Lvl ' + m.beep : '—';
                       const v2 = (m.vo2 !== '' && m.vo2 !== undefined && m.vo2 !== null) ? (+m.vo2).toFixed(1) : '—';
                       const ag = (m.illinois !== '' && m.illinois !== undefined && m.illinois !== null) ? (+m.illinois).toFixed(1) + 's' : '—';
                       return (
                         <div className="shoot-pill" key={m.label}>
                           <div className="shoot-pill-month">{m.label.slice(0, 3)}</div>
-                          <div className="shoot-pill-row"><span className="spl">Beep</span><span className="spv" style={{ color: bp !== '—' ? window.colorBar(+m.beep || 0, 10, 8) : '#D4B4B9' }}>{bp}</span></div>
-                          <div className="shoot-pill-row"><span className="spl">VO2</span><span className="spv" style={{ color: v2 !== '—' ? window.colorBar(+m.vo2 || 0, 55, 40) : '#D4B4B9' }}>{v2}</span></div>
-                          <div className="shoot-pill-row"><span className="spl">Agil</span><span className="spv" style={{ color: ag !== '—' ? window.colorBar(25 - (+m.illinois || 0), 8, 4) : '#D4B4B9' }}>{ag}</span></div>
+                          <div className="shoot-pill-row"><span className="spl">Beep</span><span className="spv" style={{ color: bp !== '—' ? window.colorBar(+m.beep || 0, 10, 8) : '#D4B4B9' }}>{bp}{pillDelta(physMonths, mIdx, x => (x.beep !== '' && x.beep !== undefined && x.beep !== null && +x.beep > 0) ? +x.beep : null, '', false, 1)}</span></div>
+                          <div className="shoot-pill-row"><span className="spl">VO2</span><span className="spv" style={{ color: v2 !== '—' ? window.colorBar(+m.vo2 || 0, 55, 40) : '#D4B4B9' }}>{v2}{pillDelta(physMonths, mIdx, x => (x.vo2 !== '' && x.vo2 !== undefined && x.vo2 !== null && +x.vo2 > 15) ? +x.vo2 : null, '', false, 1)}</span></div>
+                          <div className="shoot-pill-row"><span className="spl">Agil</span><span className="spv" style={{ color: ag !== '—' ? window.colorBar(25 - (+m.illinois || 0), 8, 4) : '#D4B4B9' }}>{ag}{pillDelta(physMonths, mIdx, x => (x.illinois !== '' && x.illinois !== undefined && x.illinois !== null && +x.illinois > 5) ? +x.illinois : null, 's', true, 1)}</span></div>
                         </div>
                       );
                     }) :
