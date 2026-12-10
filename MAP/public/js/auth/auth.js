@@ -92,7 +92,7 @@
     if(rbChip) rbChip.style.display = (role === "admin") ? "" : "none";
     var cardsControls = document.querySelectorAll("#view-cards .cards-controls");
     cardsControls.forEach(function(el){
-      el.style.display = (role === "pelatih" || role === "pemain") ? "none" : "";
+      el.style.display = (role === "pelatih") ? "none" : "";
     });
 
     var RTAB_BY_TIM = {"SMA-Putra":"sma-m","SMA-Putri":"sma-f","SMP":"smp-m","SMP-Putri":"smp-f","UNIV-Putra":"univ-m","UNIV-Putri":"univ-f","KU-Putra":"ku-m","KU-Putri":"ku-f"};
