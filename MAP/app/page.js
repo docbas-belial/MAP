@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import RosterView from '../components/roster/RosterView';
 
 export default function Home() {
   const markupPath = path.join(process.cwd(), 'app', 'body_markup.html');
@@ -8,6 +9,9 @@ export default function Home() {
   return (
     <>
       <div dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+
+      {/* React Views */}
+      <RosterView />
 
       {/* Core Scripts */}
       <script src="/js/core/config.js"></script>
