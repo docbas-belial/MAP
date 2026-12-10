@@ -62,6 +62,38 @@ export async function GET(request) {
         .single();
       seasonId = activeSeason?.id;
       seasonStatus = activeSeason?.status || 'active';
+
+      // For pemain with no data in the active season (e.g. graduated/alumni),
+      // fall back to the latest season where they actually have records.
+      if (session.role === 'pemain' && session.playerId && seasonId) {
+        const [{ count: pmCount }, { count: attCount }] = await Promise.all([
+          supabaseAdmin.from('player_months').select('id', { count: 'exact', head: true }).eq('player_id', session.playerId).eq('season_id', seasonId),
+          supabaseAdmin.from('attendance').select('id', { count: 'exact', head: true }).eq('player_id', session.playerId).eq('season_id', seasonId)
+        ]);
+        if ((pmCount || 0) === 0 && (attCount || 0) === 0) {
+          const [{ data: pmSeasons }, { data: attSeasons }] = await Promise.all([
+            supabaseAdmin.from('player_months').select('season_id').eq('player_id', session.playerId),
+            supabaseAdmin.from('attendance').select('season_id').eq('player_id', session.playerId)
+          ]);
+          const dataSeasonIds = new Set([
+            ...(pmSeasons || []).map(r => r.season_id),
+            ...(attSeasons || []).map(r => r.season_id)
+          ].filter(Boolean));
+          if (dataSeasonIds.size > 0) {
+            const { data: latestMatch } = await supabaseAdmin
+              .from('seasons')
+              .select('id, status')
+              .in('id', [...dataSeasonIds])
+              .order('year', { ascending: false })
+              .limit(1)
+              .maybeSingle();
+            if (latestMatch) {
+              seasonId = latestMatch.id;
+              seasonStatus = latestMatch.status || 'archived';
+            }
+          }
+        }
+      }
     } else {
       const { data: targetSeason } = await supabaseAdmin
         .from('seasons')
@@ -242,6 +274,38 @@ export async function POST(request) {
         .single();
       seasonId = activeSeason?.id;
       seasonStatus = activeSeason?.status || 'active';
+
+      // For pemain with no data in the active season (e.g. graduated/alumni),
+      // fall back to the latest season where they actually have records.
+      if (session.role === 'pemain' && session.playerId && seasonId) {
+        const [{ count: pmCount }, { count: attCount }] = await Promise.all([
+          supabaseAdmin.from('player_months').select('id', { count: 'exact', head: true }).eq('player_id', session.playerId).eq('season_id', seasonId),
+          supabaseAdmin.from('attendance').select('id', { count: 'exact', head: true }).eq('player_id', session.playerId).eq('season_id', seasonId)
+        ]);
+        if ((pmCount || 0) === 0 && (attCount || 0) === 0) {
+          const [{ data: pmSeasons }, { data: attSeasons }] = await Promise.all([
+            supabaseAdmin.from('player_months').select('season_id').eq('player_id', session.playerId),
+            supabaseAdmin.from('attendance').select('season_id').eq('player_id', session.playerId)
+          ]);
+          const dataSeasonIds = new Set([
+            ...(pmSeasons || []).map(r => r.season_id),
+            ...(attSeasons || []).map(r => r.season_id)
+          ].filter(Boolean));
+          if (dataSeasonIds.size > 0) {
+            const { data: latestMatch } = await supabaseAdmin
+              .from('seasons')
+              .select('id, status')
+              .in('id', [...dataSeasonIds])
+              .order('year', { ascending: false })
+              .limit(1)
+              .maybeSingle();
+            if (latestMatch) {
+              seasonId = latestMatch.id;
+              seasonStatus = latestMatch.status || 'archived';
+            }
+          }
+        }
+      }
     } else {
       const { data: targetSeason } = await supabaseAdmin
         .from('seasons')
