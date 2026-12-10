@@ -7,6 +7,7 @@ import DashboardView from '../components/dashboard/DashboardView';
 import RankingsView from '../components/rankings/RankingsView';
 import CardsView from '../components/cards/CardsView';
 import InputView from '../components/input/InputView';
+import CompetitionsView from '../components/competitions/CompetitionsView';
 
 export default function Home() {
   const markupPath = path.join(process.cwd(), 'app', 'body_markup.html');
@@ -24,6 +25,7 @@ export default function Home() {
       <RankingsView />
       <CardsView />
       <InputView />
+      <CompetitionsView />
 
       {/* Core Scripts */}
       <script src="/js/core/config.js"></script>
