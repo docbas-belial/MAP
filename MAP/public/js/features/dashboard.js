@@ -55,125 +55,56 @@ function setDashSchool(s) {
   renderDashboard();
 }
 
+// Shim: filter bar kini dirender React (components/dashboard/DashboardView.jsx).
 function renderDashCatBar() {
-  const bar = document.getElementById('dash-cat-bar');
-  if (!bar) return;
-  const __role = sessionStorage.getItem('mo_role') || 'admin';
-  const __scoped = (__role === 'pelatih');
-  bar.style.display = 'flex';
-  const yearSelect = renderSeasonYearSelect();
-  const gradeOpts = getGradeOptionsForCat(_dashCat);
-  const gradeSelect = `
-    <select class="cat-age-sel" onchange="setDashKu(this.value)">
-      <option value="all" ${_dashKu==='all'?'selected':''}>${getGradeAllLabel(_dashCat)}</option>
-      ${gradeOpts.map(g => `<option value="${escHtml(g)}" ${_dashKu===g?'selected':''}>${escHtml(g)}</option>`).join('')}
-    </select>
-  `;
-  if (__scoped) {
-    bar.innerHTML = `${yearSelect}${gradeSelect}`;
-    return;
-  }
-  const schools = getSchoolList(_dashCat, _dashGender);
-  const schoolSelect = `
-    <select class="cat-age-sel" style="border-color:rgba(245,197,24,0.35);color:#FAF0E6" onchange="setDashSchool(this.value)">
-      <option value="all" ${_dashSchool==='all'?'selected':''}>🏫 All Tim</option>
-      ${schools.map(s => `<option value="${escHtml(s)}" ${_dashSchool===s?'selected':''}>${escHtml(s)}</option>`).join('')}
-    </select>
-  `;
-  bar.innerHTML = `
-    ${yearSelect}
-    <select class="cat-sel" onchange="setDashCat(this.value)">
-      <option value="none" ${_dashCat==='none'?'selected':''}>— Select Level —</option>
-      <option value="all" ${_dashCat==='all'?'selected':''}>All Levels</option>
-      ${CAT_OPTIONS.map(c => `<option value="${c.val}" ${_dashCat===c.val?'selected':''}>${c.label}</option>`).join('')}
-    </select>
-    ${schoolSelect}
-    ${gradeSelect}
-    ${(_dashCat !== 'none' || _dashSchool !== 'all') ? `<div class="cat-sub-group">
-      <button class="cat-sub-btn ${_dashGender==='all'?'active':''}" onclick="setDashGender('all')">All</button>
-      <button class="cat-sub-btn ${_dashGender==='Putra'?'active':''}" onclick="setDashGender('Putra')">Boys</button>
-      <button class="cat-sub-btn ${_dashGender==='Putri'?'active':''}" onclick="setDashGender('Putri')">Girls</button>
-    </div>` : ''}
-  `;
+  dashNotify();
 }
 
-function renderDashboard(){
-  renderDashCatBar();
-  const avgOf=g=>g.length?(g.reduce((a,p)=>a+totals(p).total,0)/g.length).toFixed(1):'—';
-  const __role = sessionStorage.getItem("mo_role") || "admin";
-  const __myTim = sessionStorage.getItem("mo_tim") || "";
-  const __scoped = (__role === "pelatih" && __myTim);
-
-  const lineCard = document.getElementById('line-chart')?.closest('.kard');
-  const radarGrid = document.getElementById('radar-grid');
-  if (!__scoped && _dashCat === 'none' && _dashSchool === 'all' && _dashKu === 'all') {
-    const rbChip = document.getElementById('rb-chip');
-    if (rbChip) rbChip.textContent = '';
-    const summaryEl = document.getElementById('dash-summary');
-    if (summaryEl) {
-      summaryEl.innerHTML = `<div class="kard" style="padding:40px;text-align:center;color:#D8B8BD;font-size:.85rem;grid-column:1/-1">Please select a Level or Tim filter above to view dashboard data.</div>`;
-    }
-    if (lineCard) lineCard.style.display = 'none';
-    if (radarGrid) radarGrid.style.display = 'none';
-    return;
-  }
-  if (lineCard) lineCard.style.display = '';
-  if (radarGrid) radarGrid.style.display = 'grid';
-
-  const visibleTeams = TEAMS.filter(t => {
-    if (__scoped) return t.key === __myTim || (__myTim==='SMP-Putra' && t.key==='SMP');
-    return dashTeamMatches(t);
-  });
-  const __chipParts = [];
-  let __cardsHtml = '';
-  let __totalRegistered = 0;
-
-  visibleTeams.forEach(t => {
-    const grp = getDashGroup(t);
-    const rCnt = grp.filter(p => p.inRoster).length;
-    __totalRegistered += grp.length;
-    __chipParts.push(`${t.short} ${rCnt}/12`);
-
-    const isDefaultVisible = (_dashCat === 'all' && _dashGender === 'all') ? ['SMA-Putra','SMA-Putri','SMP'].includes(t.key) : true;
-    if (grp.length > 0 || isDefaultVisible || __scoped) {
-      __cardsHtml += `
-      <div class="kard" style="padding:13px 15px">
-        <div class="stat-lbl">${t.label}</div>
-        <div class="stat-num" style="color:${t.color}">${grp.length} <span style="font-size:1rem;color:#EAD7CE">players</span></div>
-        <div style="font-size:.63rem;color:#EAD7CE">avg ${avgOf(grp)} pts · roster ${rCnt}/12</div>
-      </div>`;
-    }
-  });
-
-  document.getElementById('rb-chip').textContent = __chipParts.slice(0, 4).join(' · ');
-  __cardsHtml += `
-    <div class="kard" style="padding:13px 15px">
-      <div class="stat-lbl">Total Players</div>
-      <div class="stat-num" style="color:#FAF0E6">${__totalRegistered}</div>
-      <div style="font-size:.63rem;color:#EAD7CE">registered</div>
-    </div>`;
-
-  document.getElementById('dash-summary').innerHTML = __cardsHtml;
-
-  TEAMS.forEach(t => {
-    const grp = getDashGroup(t);
-    const cntEl = document.getElementById(`r-${t.tab}-cnt`);
-    if (cntEl) cntEl.textContent = grp.length + ' players';
-    const canvas = document.getElementById(t.radar);
-    if (canvas && canvas.closest('.kard')) {
-      const teamMatched = __scoped ? (t.key === __myTim || (__myTim==='SMP-Putra' && t.key==='SMP')) : dashTeamMatches(t);
-      const isDefaultVisible = (_dashCat === 'all' && _dashGender === 'all') ? ['SMA-Putra','SMA-Putri','SMP'].includes(t.key) : true;
-      const showCard = teamMatched && (grp.length > 0 || isDefaultVisible || __scoped);
-      canvas.closest('.kard').style.display = showCard ? '' : 'none';
-      if (showCard) drawRadar(t.radar, radarAvg(grp), t.color, t.rgba + '0.15)');
-    }
-  });
-  drawLineChart();
+// ── Shim & helper untuk React (DashboardView.jsx) ───────────────────────────
+function dashNotify() {
+  if (typeof window.__mapDashboardRefresh === 'function') window.__mapDashboardRefresh();
 }
 
-function drawRadar(id,vals,stroke,fill){
-  const cvs=document.getElementById(id);if(!cvs)return;
-  const W=cvs.width,H=cvs.height,ctx=cvs.getContext('2d');
+// Rata-rata total yang aman: grup kosong -> '—', nilai non-finite diabaikan.
+function dashAvgOf(g) {
+  if (!g || !g.length) return '—';
+  const sum = g.reduce((a, p) => a + (+(totals(p).total) || 0), 0);
+  if (!isFinite(sum)) return '—';
+  return (sum / g.length).toFixed(1);
+}
+
+function dashMonths() {
+  const allMSet = new Set();
+  players.filter(p => !p.__absSessions && p.months).forEach(p => p.months.forEach(m => allMSet.add(m.label)));
+  return MONTHS.filter(m => allMSet.has(m));
+}
+
+function dashLineTeams() {
+  const __allTeams = TEAMS
+    .filter(t => dashTeamMatches(t))
+    .map(t => ({ label: t.label, color: t.color, group: getDashGroup(t), timKey: t.key }))
+    .filter(t => t.group.length > 0 || ((_dashCat === 'all' && _dashGender === 'all') && ['SMA-Putra','SMA-Putri','SMP'].includes(t.timKey)) || _dashCat !== 'all');
+  var __isPelatihChart = sessionStorage.getItem('mo_role') === 'pelatih';
+  var __myTim = sessionStorage.getItem('mo_tim') || '';
+  var teams = __isPelatihChart
+    ? __allTeams.filter(function (t) { return t.timKey === __myTim || (__myTim === 'SMP-Putra' && t.timKey === 'SMP'); })
+    : __allTeams;
+  if (!teams.length) teams = __allTeams;
+  return teams;
+}
+
+// Shim: dipanggil nav.js, sync.js, cards.js, absensi.js.
+function renderDashboard() {
+  dashNotify();
+}
+
+function drawRadar(el, vals, stroke, fill){
+  const cvs = typeof el === 'string' ? document.getElementById(el) : el;
+  if (!cvs) return;
+  const ctx = cvs.getContext('2d');
+  if (!ctx) return;
+  const W = cvs.width || 200, H = cvs.height || 190;
+  const safe = Array.isArray(vals) ? vals : [];
   ctx.clearRect(0,0,W,H);
   const cx=W/2,cy=H/2-2,R=Math.min(cx,cy)-36;
   const labels=['Attend.','Shooting','Physical','Scrim','Rubric'];
@@ -185,10 +116,10 @@ function drawRadar(id,vals,stroke,fill){
   });
   angles.forEach(a=>{ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;ctx.stroke()});
   ctx.beginPath();
-  angles.forEach((a,i)=>{const v=vals[i]||0,x=cx+Math.cos(a)*R*v,y=cy+Math.sin(a)*R*v;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
+  angles.forEach((a,i)=>{const v=(+safe[i] || 0),x=cx+Math.cos(a)*R*v,y=cy+Math.sin(a)*R*v;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
   ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();
   angles.forEach((a,i)=>{
-    const v=vals[i]||0,x=cx+Math.cos(a)*R*v,y=cy+Math.sin(a)*R*v;
+    const v=(+safe[i] || 0),x=cx+Math.cos(a)*R*v,y=cy+Math.sin(a)*R*v;
     ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fillStyle=stroke;ctx.fill();
     const lx=cx+Math.cos(a)*(R+21),ly=cy+Math.sin(a)*(R+21)-2;
     ctx.fillStyle='#EAD7CE';ctx.font='600 9.5px Inter';ctx.textAlign='center';ctx.fillText(labels[i],lx,ly);
@@ -197,21 +128,11 @@ function drawRadar(id,vals,stroke,fill){
   });
 }
 
-function drawLineChart(){
-  const cvs=document.getElementById('line-chart');if(!cvs)return;
-  const allMSet=new Set();players.filter(p=>!p.__absSessions&&p.months).forEach(p=>p.months.forEach(m=>allMSet.add(m.label)));
-  const allM=MONTHS.filter(m=>allMSet.has(m));
-  const __allTeams = TEAMS
-    .filter(t => dashTeamMatches(t))
-    .map(t => ({label: t.label, color: t.color, group: getDashGroup(t), timKey: t.key}))
-    .filter(t => t.group.length > 0 || ((_dashCat === 'all' && _dashGender === 'all') && ['SMA-Putra','SMA-Putri','SMP'].includes(t.timKey)) || _dashCat !== 'all');
-  var __isPelatihChart=sessionStorage.getItem('mo_role')==='pelatih';
-  var __myTim=sessionStorage.getItem('mo_tim')||'';
-  var teams=__isPelatihChart
-    ? __allTeams.filter(function(t){return t.timKey===__myTim||(__myTim==='SMP-Putra'&&t.timKey==='SMP');})
-    : __allTeams;
-  if(!teams.length) teams=__allTeams;
-  document.getElementById('line-legend').innerHTML=teams.map(t=>`<span style="display:flex;align-items:center;gap:4px;font-size:.63rem;color:#EAD7CE"><span style="width:12px;height:3px;background:${t.color};border-radius:2px;display:inline-block"></span>${t.label}</span>`).join('');
+function drawLineChart(el){
+  const cvs = typeof el === 'string' ? document.getElementById(el) : el;
+  if (!cvs) return;
+  const allM = dashMonths();
+  const teams = dashLineTeams();
   const W=cvs.offsetWidth||600,H=180;
   cvs.width=W;cvs.height=H;
   const ctx=cvs.getContext('2d');ctx.clearRect(0,0,W,H);
@@ -220,7 +141,8 @@ function drawLineChart(){
   const cW=W-PAD.left-PAD.right,cH=H-PAD.top-PAD.bottom;
   const series=teams.map(t=>({...t,data:allM.map(m=>monthlyAvg(t.group,m))}));
   const allV=series.flatMap(s=>s.data.filter(v=>v!==null));
-  const maxV=allV.length?Math.max(...allV)*1.15:100;
+  let maxV=allV.length?Math.max(...allV)*1.15:100;
+  if(!maxV || !isFinite(maxV)) maxV=100;
   [0,.25,.5,.75,1].forEach(r=>{
     const y=PAD.top+cH*(1-r);
     ctx.beginPath();ctx.moveTo(PAD.left,y);ctx.lineTo(PAD.left+cW,y);
@@ -245,6 +167,29 @@ function drawLineChart(){
     });
   });
 }
+
+// ── Bridge untuk DashboardView.jsx (React) ──────────────────────────────────
+window.__mapDashboardBridge = {
+  getState: () => ({ cat: _dashCat, gender: _dashGender, ku: _dashKu, school: _dashSchool }),
+  setCat: setDashCat,
+  setGender: setDashGender,
+  setKu: setDashKu,
+  setSchool: setDashSchool,
+  teams: () => TEAMS,
+  catOptions: () => CAT_OPTIONS,
+  gradeOptions: getGradeOptionsForCat,
+  gradeAllLabel: getGradeAllLabel,
+  schools: getSchoolList,
+  yearSelectHtml: renderSeasonYearSelect,
+  groupFor: getDashGroup,
+  matches: dashTeamMatches,
+  avg: dashAvgOf,
+  radarAvg: radarAvg,
+  lineTeams: dashLineTeams,
+  lineMonths: dashMonths,
+  drawRadar: drawRadar,
+  drawLineChart: drawLineChart
+};
 
 // ════════════ RANKINGS ════════════
 let curRankTab='sma-m';
