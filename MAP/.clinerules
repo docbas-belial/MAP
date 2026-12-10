@@ -1,0 +1,3 @@
+1. Sebelum membaca atau mengedit file apa pun, baca dan ikuti `.agents/skills/map-architecture/SKILL.md` dan `.agents/skills/vibe-guardrails/SKILL.md`.
+2. Kode aplikasi aktif hanya ada di dalam folder `MAP/`. Abaikan `MAP/node_modules/`, `MAP/.next/`, `.git/`, `MAP/package-lock.json`, dan semua file `*.map`.
+3. Selalu gunakan Plan Mode untuk menyusun rencana maksimal 5 poin singkat dan tunggu persetujuan user sebelum masuk ke Act Mode.

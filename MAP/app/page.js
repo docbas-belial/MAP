@@ -1,5 +1,16 @@
 import fs from 'fs';
 import path from 'path';
+import RosterView from '../components/roster/RosterView';
+import AbsensiView from '../components/absensi/AbsensiView';
+import AssessmentView from '../components/assessment/AssessmentView';
+import DashboardView from '../components/dashboard/DashboardView';
+import RankingsView from '../components/rankings/RankingsView';
+import CardsView from '../components/cards/CardsView';
+import InputView from '../components/input/InputView';
+import CompetitionsView from '../components/competitions/CompetitionsView';
+import AccountsView from '../components/accounts/AccountsView';
+import BulkMonthModal from '../components/modals/BulkMonthModal';
+import QuickAddModal from '../components/modals/QuickAddModal';
 
 export default function Home() {
   const markupPath = path.join(process.cwd(), 'app', 'body_markup.html');
@@ -7,7 +18,20 @@ export default function Home() {
 
   return (
     <>
-      <div dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+      <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+
+      {/* React Views */}
+      <RosterView />
+      <AbsensiView />
+      <AssessmentView />
+      <DashboardView />
+      <RankingsView />
+      <CardsView />
+      <InputView />
+      <CompetitionsView />
+      <AccountsView />
+      <BulkMonthModal />
+      <QuickAddModal />
 
       {/* Core Scripts */}
       <script src="/js/core/config.js"></script>
