@@ -87,12 +87,19 @@ export async function GET(request) {
       return all;
     }
 
-    // 2. Fetch players, months for this season, sessions, and ALL attendance (paginated)
+    // 2. Fetch players, months for this season, sessions, and ALL attendance (paginated with deterministic order)
+    const isPemainScoped = session.role === 'pemain' && session.playerId;
     const [playersData, monthsData, sessionsData, attendanceData] = await Promise.all([
-      fetchAll(() => supabaseAdmin.from('players').select('*').order('name')),
-      fetchAll(() => supabaseAdmin.from('player_months').select('*').eq('season_id', seasonId)),
-      fetchAll(() => supabaseAdmin.from('attendance_sessions').select('*').eq('season_id', seasonId).order('date')),
-      fetchAll(() => supabaseAdmin.from('attendance').select('*, attendance_sessions!inner(season_id)').eq('attendance_sessions.season_id', seasonId))
+      isPemainScoped
+        ? fetchAll(() => supabaseAdmin.from('players').select('*').eq('id', session.playerId).order('id'))
+        : fetchAll(() => supabaseAdmin.from('players').select('*').order('name').order('id')),
+      isPemainScoped
+        ? fetchAll(() => supabaseAdmin.from('player_months').select('*').eq('season_id', seasonId).eq('player_id', session.playerId).order('id'))
+        : fetchAll(() => supabaseAdmin.from('player_months').select('*').eq('season_id', seasonId).order('id')),
+      fetchAll(() => supabaseAdmin.from('attendance_sessions').select('*').eq('season_id', seasonId).order('date').order('id')),
+      isPemainScoped
+        ? fetchAll(() => supabaseAdmin.from('attendance').select('*, attendance_sessions!inner(season_id)').eq('attendance_sessions.season_id', seasonId).eq('player_id', session.playerId).order('id'))
+        : fetchAll(() => supabaseAdmin.from('attendance').select('*, attendance_sessions!inner(season_id)').eq('attendance_sessions.season_id', seasonId).order('id'))
     ]);
 
     const playersRes = { data: playersData };
