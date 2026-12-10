@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import RosterView from '../components/roster/RosterView';
+import AbsensiView from '../components/absensi/AbsensiView';
 
 export default function Home() {
   const markupPath = path.join(process.cwd(), 'app', 'body_markup.html');
@@ -12,6 +13,7 @@ export default function Home() {
 
       {/* React Views */}
       <RosterView />
+      <AbsensiView />
 
       {/* Core Scripts */}
       <script src="/js/core/config.js"></script>
