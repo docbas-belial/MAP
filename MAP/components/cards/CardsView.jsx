@@ -20,7 +20,8 @@ const readTeam = () => {
 function buildCardsModel(bridge) {
   const role = readRole();
   const myTim = readTeam();
-  const scoped = role === 'pelatih' && !!myTim;
+  const isPemain = role === 'pemain';
+  const scoped = (role === 'pelatih' && !!myTim) || isPemain;
   const st = bridge.getState();
 
   const teams = bridge.teams();
@@ -42,6 +43,7 @@ function buildCardsModel(bridge) {
   });
 
   return {
+    isPemain,
     scoped,
     st,
     teams,
@@ -99,6 +101,7 @@ export default function CardsView() {
   // Build model when bridge and target ready
   const model = (target && bridge) ? buildCardsModel(bridge) : null;
   const {
+    isPemain = false,
     scoped,
     st,
     catOptions = [],
@@ -111,12 +114,12 @@ export default function CardsView() {
   } = model || {};
 
   // Apply search filter
-  const searchedPlayers = searchTerm
+  const searchedPlayers = !isPemain && searchTerm
     ? filteredPlayers.filter(p => (p.nama || '').toLowerCase().includes(searchTerm.toLowerCase()))
     : filteredPlayers;
 
   // Filter by grade kelas button
-  const gradeFilteredPlayers = !st || st.kelas === 'all' || !st.kelas
+  const gradeFilteredPlayers = isPemain || !st || st.kelas === 'all' || !st.kelas
     ? searchedPlayers
     : searchedPlayers.filter(p => {
         const kelasUpper = (p.kelas || '').toUpperCase();
@@ -183,82 +186,90 @@ export default function CardsView() {
       <div className="accent-line"></div>
 
       {/* Cards Filter Bar */}
-      <div className="cards-controls">
-        {yearSelectHtml && <span dangerouslySetInnerHTML={{ __html: yearSelectHtml }} />}
+      {(!isPemain || yearSelectHtml) && (
+        <div className="cards-controls">
+          {yearSelectHtml && <span dangerouslySetInnerHTML={{ __html: yearSelectHtml }} />}
 
-        {!scoped && (
-          <>
-            <select className="cat-sel" value={st.cat} onChange={e => handleCatChange(e.target.value)}>
-              <option value="none">— Select Level —</option>
-              <option value="all">🌐 All Levels</option>
-              {catOptions.map(c => (
-                <option key={c.val} value={c.val}>{c.label}</option>
+          {!isPemain && !scoped && (
+            <>
+              <select className="cat-sel" value={st.cat} onChange={e => handleCatChange(e.target.value)}>
+                <option value="none">— Select Level —</option>
+                <option value="all">🌐 All Levels</option>
+                {catOptions.map(c => (
+                  <option key={c.val} value={c.val}>{c.label}</option>
+                ))}
+              </select>
+
+              <select
+                className="cat-age-sel"
+                style={{ borderColor: 'rgba(245,197,24,0.35)', color: '#FAF0E6' }}
+                value={st.school}
+                onChange={e => handleSchoolChange(e.target.value)}
+              >
+                <option value="all">🏫 All Tim</option>
+                {schools.map(s => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </>
+          )}
+
+          {!isPemain && (
+            <select className="cat-age-sel" value={st.kelas} onChange={e => handleAgeChange(e.target.value)}>
+              <option value="all">{gradeAllLabel}</option>
+              {gradeOptions.map(g => (
+                <option key={g} value={g}>{g}</option>
               ))}
             </select>
+          )}
 
-            <select
-              className="cat-age-sel"
-              style={{ borderColor: 'rgba(245,197,24,0.35)', color: '#FAF0E6' }}
-              value={st.school}
-              onChange={e => handleSchoolChange(e.target.value)}
-            >
-              <option value="all">🏫 All Tim</option>
-              {schools.map(s => (
-                <option key={s} value={s}>{window.escHtml ? window.escHtml(s) : s}</option>
-              ))}
-            </select>
-          </>
-        )}
-
-        <select className="cat-age-sel" value={st.kelas} onChange={e => handleAgeChange(e.target.value)}>
-          <option value="all">{gradeAllLabel}</option>
-          {gradeOptions.map(g => (
-            <option key={g} value={g}>{g}</option>
-          ))}
-        </select>
-
-        {!scoped && (st.cat !== 'none' || st.school !== 'all') && (
-          <div className="cat-sub-group">
-            <button className={`cat-sub-btn ${st.gender === 'all' ? 'active' : ''}`} onClick={() => handleGenderChange('all')}>All</button>
-            <button className={`cat-sub-btn ${st.gender === 'Putra' ? 'active' : ''}`} onClick={() => handleGenderChange('Putra')}>Boys</button>
-            <button className={`cat-sub-btn ${st.gender === 'Putri' ? 'active' : ''}`} onClick={() => handleGenderChange('Putri')}>Girls</button>
-          </div>
-        )}
-      </div>
+          {!isPemain && !scoped && (st.cat !== 'none' || st.school !== 'all') && (
+            <div className="cat-sub-group">
+              <button className={`cat-sub-btn ${st.gender === 'all' ? 'active' : ''}`} onClick={() => handleGenderChange('all')}>All</button>
+              <button className={`cat-sub-btn ${st.gender === 'Putra' ? 'active' : ''}`} onClick={() => handleGenderChange('Putra')}>Boys</button>
+              <button className={`cat-sub-btn ${st.gender === 'Putri' ? 'active' : ''}`} onClick={() => handleGenderChange('Putri')}>Girls</button>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Search Box */}
-      <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 16 }}>
-        <input
-          type="text"
-          className="search-box"
-          placeholder="Search player name..."
-          value={searchTerm}
-          onChange={handleSearchChange}
-        />
-        {searchTerm && (
-          <button className="btn-ghost" style={{ fontSize: '.75rem', padding: '6px 12px' }} onClick={() => setSearchTerm('')}>
-            Clear
-          </button>
-        )}
-      </div>
+      {!isPemain && (
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 16 }}>
+          <input
+            type="text"
+            className="search-box"
+            placeholder="Search player name..."
+            value={searchTerm}
+            onChange={handleSearchChange}
+          />
+          {searchTerm && (
+            <button className="btn-ghost" style={{ fontSize: '.75rem', padding: '6px 12px' }} onClick={() => setSearchTerm('')}>
+              Clear
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Grade/Kelas Buttons */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
-        <button className={`filter-btn ${st.kelas === 'all' ? 'active' : ''}`} data-kelas="all" onClick={e => { bridge.setState({ kelas: 'all' }); }}>
-          <span className="grade-label">All</span>
-        </button>
-        {Object.entries(classButtons).map(([grade, { count }]) => (
-          <button
-            key={grade}
-            className={`filter-btn ${st.kelas === grade ? 'active' : ''}`}
-            data-kelas={grade}
-            onClick={e => handleClassBtnClick(grade, e.currentTarget)}
-          >
-            <span className="grade-label">{grade}</span>
-            <span style={{ fontSize: '10px', marginLeft: 6, opacity: 0.7 }}>{count}</span>
+      {!isPemain && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
+          <button className={`filter-btn ${st.kelas === 'all' ? 'active' : ''}`} data-kelas="all" onClick={e => { bridge.setState({ kelas: 'all' }); }}>
+            <span className="grade-label">All</span>
           </button>
-        ))}
-      </div>
+          {Object.entries(classButtons).map(([grade, { count }]) => (
+            <button
+              key={grade}
+              className={`filter-btn ${st.kelas === grade ? 'active' : ''}`}
+              data-kelas={grade}
+              onClick={e => handleClassBtnClick(grade, e.currentTarget)}
+            >
+              <span className="grade-label">{grade}</span>
+              <span style={{ fontSize: '10px', marginLeft: 6, opacity: 0.7 }}>{count}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Player Grid */}
       <div id="playerGrid" className="cards-grid">
@@ -338,7 +349,7 @@ export default function CardsView() {
                   <div className="pavatar">{initials}</div>
                   <div className="pcard-info">
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
-                      <div className="player-name" title={p.nama}>{window.escHtml ? window.escHtml(p.nama) : String(p.nama || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+                      <div className="player-name" title={p.nama}>{p.nama}</div>
                       {canEditCard && (
                         <button
                           className="btn-edit-name"
@@ -350,8 +361,8 @@ export default function CardsView() {
                         </button>
                       )}
                     </div>
-                    <div className="player-meta" title={`${window.escHtml ? window.escHtml(p.kelas) : p.kelas} • ${p.gender === 'Putri' ? 'Girls' : 'Boys'}${p.school_name ? ' • ' + (window.escHtml ? window.escHtml(p.school_name) : p.school_name) : ''}`}>
-                      {window.escHtml ? window.escHtml(p.kelas) : p.kelas} &nbsp;·&nbsp; {p.gender === 'Putri' ? 'Girls' : 'Boys'}{p.school_name ? ' &nbsp;·&nbsp; ' + (window.escHtml ? window.escHtml(p.school_name) : p.school_name) : ''}
+                    <div className="player-meta" title={`${p.kelas} • ${p.gender === 'Putri' ? 'Girls' : 'Boys'}${p.school_name ? ' • ' + p.school_name : ''}`}>
+                      {p.kelas} {' · '} {p.gender === 'Putri' ? 'Girls' : 'Boys'}{p.school_name ? ` · ${p.school_name}` : ''}
                     </div>
                   </div>
                   <div className="status-dot" style={{ background: attAvg >= 70 ? '#2ECC71' : attAvg >= 50 ? '#E8B800' : '#E8445A', boxShadow: `0 0 8px ${attAvg >= 70 ? '#2ECC71' : attAvg >= 50 ? '#E8B800' : '#E8445A'}55` }}></div>
@@ -385,7 +396,12 @@ export default function CardsView() {
                     <div className="stat-bar-wrap">
                       <div className="bar-bg"><div className="bar-fill" style={{ width: `${attAvg}%`, background: window.colorBar(attAvg, 80, 60) }}></div></div>
                       <div className="stat-val" style={{ color: window.colorBar(attAvg, 80, 60) }}>
-                        {attAvg ? attAvg + '%' : '—'}{(window.momDeltaBadge || (() => ''))(attMonths, m => m.att !== '' ? +m.att : null, '%', false, 0)}
+                        {attAvg ? `${attAvg}%` : '—'}
+                        <span
+                          dangerouslySetInnerHTML={{
+                            __html: (window.momDeltaBadge || (() => ''))(attMonths, m => m.att !== '' ? +m.att : null, '%', false, 0),
+                          }}
+                        />
                       </div>
                     </div>
                   </div>
@@ -497,7 +513,7 @@ export default function CardsView() {
                         Coach Note
                       </div>
                       <div style={{ fontSize: '.72rem', color: '#FAF0E6', lineHeight: 1.4, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                        {window.escHtml ? window.escHtml(p.coach_note) : String(p.coach_note || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+                        {p.coach_note}
                       </div>
                     </div>
                   ) : <div></div>}
@@ -506,7 +522,7 @@ export default function CardsView() {
                     className="btn-download-card"
                     style={{ flexShrink: 0 }}
                     data-pid={p.id}
-                    data-pname={window.escHtml ? window.escHtml(p.nama) : String(p.nama || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+                    data-pname={p.nama}
                     onClick={(e) => {
                       e.preventDefault();
                       window.downloadCard && window.downloadCard(p.id, p.nama);

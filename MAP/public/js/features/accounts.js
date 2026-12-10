@@ -2,8 +2,20 @@
 let _accountsCache = [];
 let _acRoleFilter = 'all';
 let _acCat = 'all', _acGender = 'all', _acAge = 'all', _acSchool = 'all';
+let _acSearch = '';
+let _acLoading = false;
+let _acError = '';
+let _acModal = { open: false, account: null, nonce: 0 };
+
+function notifyAccountsView() {
+  if (typeof window.__mapAccountsRefresh === 'function') {
+    window.__mapAccountsRefresh();
+  }
+}
 
 function renderAcCatBar() {
+  const container = document.getElementById('ac-cat-bar');
+  if (!container) return;
   const extraSchools = [...new Set(
     _accountsCache
       .filter(a => {
@@ -22,6 +34,7 @@ function renderAcCatBar() {
     onCatChange: 'onAcCatChange', onGenderChange: 'onAcGenderChange', onAgeChange: 'onAcAgeChange', onSchoolChange: 'onAcSchoolChange'
   });
 }
+
 window.onAcCatChange = function(v) { _acCat = v || 'all'; _acGender = 'all'; _acAge = 'all'; _acSchool = 'all'; renderAccountsList(); };
 window.onAcGenderChange = function(g) { _acGender = g || 'all'; _acSchool = 'all'; renderAccountsList(); };
 window.onAcAgeChange = function(a) { _acAge = a || 'all'; renderAccountsList(); };
@@ -57,47 +70,14 @@ function accountMatchesSeason(a, curSeason) {
   return true;
 }
 
-function loadAccountsCenter() {
-  const token = sessionStorage.getItem('mo_token') || '';
-  const listEl = document.getElementById('accounts-list');
-  if (listEl) listEl.innerHTML = '<div style="padding:28px;text-align:center;color:#D8B8BD;font-size:.82rem">Loading accounts...</div>';
-
-  fetch('/api/admin/accounts?token=' + encodeURIComponent(token))
-    .then(r => r.json())
-    .then(res => {
-      if (!res || !res.success) {
-        if (listEl) listEl.innerHTML = `<div style="padding:28px;text-align:center;color:#FCA5A5;font-size:.82rem">${escHtml(res?.message || 'Failed to load accounts.')}</div>`;
-        return;
-      }
-      _accountsCache = (res.accounts || []).filter(a => a.role !== 'admin');
-      renderAccountsList();
-    })
-    .catch(err => {
-      if (listEl) listEl.innerHTML = `<div style="padding:28px;text-align:center;color:#FCA5A5;font-size:.82rem">Error: ${escHtml(err.message)}</div>`;
-    });
-}
-
-function setAccountRoleFilter(role, btn) {
-  _acRoleFilter = role;
-  document.querySelectorAll('#ac-role-tabs .tab-btn').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  renderAccountsList();
-}
-
-function renderAccountsList() {
-  renderAcCatBar();
-  const listEl = document.getElementById('accounts-list');
-  if (!listEl) return;
-
+function getAccountsModel() {
   const curSeason = (typeof allSeasons !== 'undefined' && Array.isArray(allSeasons))
     ? allSeasons.find(s => s.id === currentSeasonId)
     : null;
 
   const resetCount = _accountsCache.filter(a => a.reset_requested).length;
-  const resetTab = document.getElementById('ac-reset-tab');
-  if (resetTab) resetTab.textContent = resetCount > 0 ? `🔔 Reset Requests (${resetCount})` : '🔔 Reset Requests';
+  const q = (_acSearch || '').toLowerCase().trim();
 
-  const q = ((document.getElementById('ac-search') || {}).value || '').toLowerCase().trim();
   const filtered = _accountsCache.filter(a => {
     if (!accountMatchesSeason(a, curSeason)) return false;
     if (_acRoleFilter === 'reset') { if (!a.reset_requested) return false; }
@@ -122,201 +102,83 @@ function renderAccountsList() {
     return true;
   });
 
-  const cntEl = document.getElementById('ac-total-count');
-  if (cntEl) cntEl.textContent = filtered.length + ' accounts';
-
-  if (!filtered.length) {
-    listEl.innerHTML = '<div style="padding:36px;text-align:center;color:#D8B8BD;font-size:.82rem">No accounts match the current filter.</div>';
-    return;
-  }
-
-  const ROLE_BADGE = {
-    pemain:  { label: 'Player',  bg: 'rgba(245,197,24,0.16)', color: '#F5C518', border: 'rgba(245,197,24,0.35)' },
-    pelatih: { label: 'Coach',   bg: 'rgba(184,37,56,0.28)', color: '#FCA5A5', border: 'rgba(184,37,56,0.5)' },
-    guru:    { label: 'Teacher', bg: 'rgba(46,204,113,0.16)', color: '#7EE2A8', border: 'rgba(46,204,113,0.35)' },
-  };
-
-  let html = `<div style="overflow-x:auto"><table class="lb-table" style="min-width:680px">
-    <thead><tr>
-      <th>Full Name</th>
-      <th>Username</th>
-      <th>Role</th>
-      <th>Details (Level / Tim)</th>
-      <th style="text-align:right">Actions</th>
-    </tr></thead><tbody>`;
-
-  filtered.forEach(a => {
-    const rb = ROLE_BADGE[a.role] || ROLE_BADGE.pemain;
-    const details = [];
-    if (a.role === 'pemain') {
-      if (a.players?.name) details.push('Card: ' + a.players.name);
-      if (a.players?.team) details.push(a.players.team + ' ' + (a.players.gender || ''));
-      if (a.players?.grade) details.push(a.players.grade);
-      if (a.school_name || a.players?.school_name) details.push(a.school_name || a.players.school_name);
-    } else if (a.role === 'pelatih') {
-      if (a.team) details.push('Team: ' + a.team);
-      if (a.ku_age && a.ku_age !== 'all') details.push(a.ku_age);
-      if (a.club_name) details.push('Club: ' + a.club_name);
-      if (a.school_name) details.push('School: ' + a.school_name);
-    } else if (a.role === 'guru') {
-      if (a.school_name) details.push('School: ' + a.school_name);
-    }
-
-    const resetBadge = a.reset_requested
-      ? `<div style="margin-top:4px"><span class="pill" style="background:rgba(239,68,68,0.2);color:#FCA5A5;border:1px solid rgba(239,68,68,0.45)">🔔 Reset Requested</span>${a.reset_note ? ` <span style="font-size:.68rem;color:#F5C518">${escHtml(a.reset_note)}</span>` : ''}</div>`
-      : '';
-
-    html += `<tr class="lb-row" style="cursor:default">
-      <td style="font-weight:700;color:#FAF0E6">${escHtml(a.name || '—')}${resetBadge}</td>
-      <td style="color:#EAD7CE;font-family:monospace;font-size:.78rem">${escHtml(a.username)}</td>
-      <td><span class="pill" style="background:${rb.bg};color:${rb.color};border:1px solid ${rb.border}">${rb.label}</span></td>
-      <td style="font-size:.75rem;color:#EAD7CE;white-space:normal;max-width:300px">${escHtml(details.join(' · ') || '—')}</td>
-      <td style="text-align:right;white-space:nowrap">
-        ${(a.role === 'pelatih' || a.role === 'guru' || a.role === 'pemain') ? `<button class="btn-ghost" style="padding:5px 10px;font-size:.7rem;margin-right:4px" onclick="startRolePreview('${a.id}')" title="Lihat aplikasi sebagai akun ini (hanya baca)">👁 Preview</button>` : ''}
-        <button class="btn-ghost" style="padding:5px 10px;font-size:.7rem;margin-right:4px" onclick="openAccountModal('${a.id}')">✎ Edit / Password</button>
-        <button class="btn-del" style="padding:5px 10px;font-size:.7rem" onclick="deleteAccountItem('${a.id}')">🗑 Delete</button>
-      </td>
-    </tr>`;
-  });
-
-  html += '</tbody></table></div>';
-  listEl.innerHTML = html;
+  return { filtered, resetCount };
 }
 
-function toggleAcModalRoleFields() {
-  const role = (document.getElementById('ac-role') || {}).value || 'pemain';
-  const isEdit = !!((document.getElementById('ac-id') || {}).value);
-  const playerBox = document.getElementById('ac-fields-pemain');
-  const coachBox = document.getElementById('ac-fields-pelatih');
-  const schoolWrap = document.getElementById('ac-school-wrap');
-  const playerCreateOnly = document.getElementById('ac-pemain-create-only');
+function loadAccountsCenter() {
+  const token = sessionStorage.getItem('mo_token') || '';
+  _acLoading = true;
+  _acError = '';
+  notifyAccountsView();
 
-  if (playerBox) playerBox.style.display = role === 'pemain' ? 'block' : 'none';
-  if (coachBox) coachBox.style.display = role === 'pelatih' ? 'block' : 'none';
-  if (schoolWrap) schoolWrap.style.display = 'block';
-  if (playerCreateOnly) playerCreateOnly.style.display = (role === 'pemain' && !isEdit) ? 'block' : 'none';
-  updateAcCoachKuVisibility();
+  fetch('/api/admin/accounts?token=' + encodeURIComponent(token))
+    .then(r => r.json())
+    .then(res => {
+      _acLoading = false;
+      if (!res || !res.success) {
+        _acError = res?.message || 'Failed to load accounts.';
+        notifyAccountsView();
+        return;
+      }
+      _accountsCache = (res.accounts || []).filter(a => a.role !== 'admin');
+      renderAccountsList();
+    })
+    .catch(err => {
+      _acLoading = false;
+      _acError = 'Error: ' + err.message;
+      notifyAccountsView();
+    });
 }
 
-function updateAcCoachKuVisibility() {
-  const tim = (document.getElementById('ac-coach-tim') || {}).value || '';
-  const wrap = document.getElementById('ac-coach-ku-wrap');
-  if (wrap) wrap.style.display = tim.indexOf('KU-') === 0 ? 'block' : 'none';
+function setAccountRoleFilter(role) {
+  _acRoleFilter = role || 'all';
+  renderAccountsList();
 }
 
-function updateAcPlayerGradeOptions() {
-  const kat = (document.getElementById('ac-p-kat') || {}).value || 'SMA';
-  const sel = document.getElementById('ac-p-kelas');
-  if (!sel) return;
-  if (kat === 'SMA') sel.innerHTML = '<option value="XII">XII</option><option value="XI">XI</option><option value="X" selected>X</option>';
-  else if (kat === 'SMP') sel.innerHTML = '<option value="IX">IX</option><option value="VIII">VIII</option><option value="VII" selected>VII</option>';
-  else if (kat === 'UNIV') sel.innerHTML = [1,2,3,4,5,6,7,8].map(n => `<option value="Sem ${n}">Sem ${n}</option>`).join('');
-  else if (kat === 'KU') sel.innerHTML = ['U12','U13','U14','U15','U16','U17','U18'].map(u => `<option value="${u}">${u}</option>`).join('');
+function renderAccountsList() {
+  renderAcCatBar();
+  notifyAccountsView();
 }
 
 function openAccountModal(accountId) {
-  const bg = document.getElementById('ac-modal-bg');
-  const titleEl = document.getElementById('ac-modal-title');
-  const idEl = document.getElementById('ac-id');
-  const roleEl = document.getElementById('ac-role');
-  const passLbl = document.getElementById('ac-pass-lbl');
-  const passEl = document.getElementById('ac-password');
-  const form = document.getElementById('ac-form');
-  if (!bg || !form) return;
-  form.reset();
-
+  let acc = null;
   if (accountId) {
-    const acc = _accountsCache.find(a => String(a.id) === String(accountId));
+    acc = _accountsCache.find(a => String(a.id) === String(accountId)) || null;
     if (!acc) return;
-    idEl.value = acc.id;
-    titleEl.textContent = 'Edit Account (' + (acc.name || acc.username) + ')';
-    roleEl.value = acc.role;
-    roleEl.disabled = true;
-    document.getElementById('ac-nama').value = acc.name || '';
-    document.getElementById('ac-username').value = acc.username || '';
-    passEl.required = false;
-    passEl.placeholder = 'Leave blank to keep current password';
-    if (passLbl) passLbl.textContent = 'New Password (Optional)';
-    document.getElementById('ac-school').value = acc.school_name || acc.players?.school_name || '';
-    document.getElementById('ac-p-nick').value = acc.players?.name || '';
-    const tokEl = document.getElementById('ac-p-stats-token');
-    if (tokEl) tokEl.value = acc.players?.stats_token || '';
-    if (acc.role === 'pelatih') {
-      document.getElementById('ac-coach-tim').value = acc.team || 'SMA-Putra';
-      document.getElementById('ac-coach-club').value = acc.club_name || '';
-      document.getElementById('ac-coach-ku').value = acc.ku_age || 'all';
-    }
-  } else {
-    idEl.value = '';
-    titleEl.textContent = 'Add New Account';
-    roleEl.disabled = false;
-    roleEl.value = 'pemain';
-    passEl.required = true;
-    passEl.placeholder = 'Enter password';
-    if (passLbl) passLbl.textContent = 'Password';
   }
-
-  toggleAcModalRoleFields();
-  bg.classList.add('open');
+  _acModal = { open: true, account: acc, nonce: _acModal.nonce + 1 };
+  notifyAccountsView();
 }
 
 function closeAccountModal() {
-  const bg = document.getElementById('ac-modal-bg');
-  if (bg) bg.classList.remove('open');
+  _acModal = { open: false, account: null, nonce: _acModal.nonce };
+  notifyAccountsView();
 }
 
-function saveAccountModal(evt) {
-  evt.preventDefault();
+function saveAccountPayload(payload) {
   const token = sessionStorage.getItem('mo_token') || '';
-  const id = (document.getElementById('ac-id') || {}).value || '';
-  const role = (document.getElementById('ac-role') || {}).value || 'pemain';
-  const nama = document.getElementById('ac-nama').value.trim();
-  const username = document.getElementById('ac-username').value.trim();
-  const password = document.getElementById('ac-password').value;
-  const asalSekolah = document.getElementById('ac-school').value.trim();
-
-  const payload = { token, id: id || undefined, role, nama, username, password, asalSekolah };
-
-  if (role === 'pemain') {
-    payload.pemain = document.getElementById('ac-p-nick').value.trim();
-    const tokEl = document.getElementById('ac-p-stats-token');
-    if (tokEl) payload.statsToken = tokEl.value.trim();
-    if (!id) {
-      const kat = document.getElementById('ac-p-kat').value;
-      const gen = document.getElementById('ac-p-gender').value;
-      payload.pemainTim = (kat === 'SMP' && gen === 'Putra') ? 'SMP' : `${kat}-${gen}`;
-      payload.pemainKelas = document.getElementById('ac-p-kelas').value;
-      payload.tanggalLahir = document.getElementById('ac-p-dob').value;
-      payload.tinggiBadan = document.getElementById('ac-p-tinggi').value;
-      payload.beratBadan = document.getElementById('ac-p-berat').value;
-    }
-  } else if (role === 'pelatih') {
-    payload.tim = document.getElementById('ac-coach-tim').value;
-    payload.asalClub = document.getElementById('ac-coach-club').value.trim();
-    if (payload.tim.indexOf('KU-') === 0) {
-      payload.kuAge = document.getElementById('ac-coach-ku').value;
-    }
-  }
-
-  fetch('/api/admin/accounts', {
-    method: id ? 'PATCH' : 'POST',
+  const body = { ...payload, token };
+  return fetch('/api/admin/accounts', {
+    method: body.id ? 'PATCH' : 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(body)
   })
-  .then(r => r.json())
-  .then(res => {
-    if (!res || !res.success) {
-      showToast(res?.message || 'Failed to save account.', 'err');
-      return;
-    }
-    closeAccountModal();
-    showToast(res.message || 'Account saved!');
-    loadAccountsCenter();
-    if (typeof loadPlayers === 'function') loadPlayers();
-  })
-  .catch(err => showToast('Error: ' + err.message, 'err'));
-
-  return false;
+    .then(r => r.json())
+    .then(res => {
+      if (!res || !res.success) {
+        showToast(res?.message || 'Failed to save account.', 'err');
+        return false;
+      }
+      closeAccountModal();
+      showToast(res.message || 'Account saved!');
+      loadAccountsCenter();
+      if (typeof loadPlayers === 'function') loadPlayers();
+      return true;
+    })
+    .catch(err => {
+      showToast('Error: ' + err.message, 'err');
+      return false;
+    });
 }
 
 function deleteAccountItem(id) {
@@ -335,15 +197,47 @@ function deleteAccountItem(id) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ token, id, deletePlayerRecord })
   })
-  .then(r => r.json())
-  .then(res => {
-    if (!res || !res.success) {
-      showToast(res?.message || 'Failed to delete account.', 'err');
-      return;
-    }
-    showToast(res.message || 'Account deleted.');
-    loadAccountsCenter();
-    if (deletePlayerRecord && typeof loadPlayers === 'function') loadPlayers();
-  })
-  .catch(err => showToast('Error: ' + err.message, 'err'));
+    .then(r => r.json())
+    .then(res => {
+      if (!res || !res.success) {
+        showToast(res?.message || 'Failed to delete account.', 'err');
+        return;
+      }
+      showToast(res.message || 'Account deleted.');
+      loadAccountsCenter();
+      if (deletePlayerRecord && typeof loadPlayers === 'function') loadPlayers();
+    })
+    .catch(err => showToast('Error: ' + err.message, 'err'));
 }
+
+window.__mapAccountsBridge = {
+  getState: () => ({
+    roleFilter: _acRoleFilter,
+    cat: _acCat,
+    gender: _acGender,
+    age: _acAge,
+    school: _acSchool,
+    search: _acSearch,
+    loading: _acLoading,
+    error: _acError,
+    modal: _acModal
+  }),
+  getModel: getAccountsModel,
+  renderCatBar: renderAcCatBar,
+  setRoleFilter: setAccountRoleFilter,
+  setSearch: val => {
+    _acSearch = val || '';
+    notifyAccountsView();
+  },
+  loadAccountsCenter,
+  openAccountModal,
+  closeAccountModal,
+  saveAccount: saveAccountPayload,
+  deleteAccountItem,
+  startRolePreview: id => {
+    if (typeof startRolePreview === 'function') startRolePreview(id);
+  },
+  openQuickPlayerModal: () => {
+    if (typeof openModal === 'function') openModal();
+  }
+};

@@ -8,6 +8,9 @@ import RankingsView from '../components/rankings/RankingsView';
 import CardsView from '../components/cards/CardsView';
 import InputView from '../components/input/InputView';
 import CompetitionsView from '../components/competitions/CompetitionsView';
+import AccountsView from '../components/accounts/AccountsView';
+import BulkMonthModal from '../components/modals/BulkMonthModal';
+import QuickAddModal from '../components/modals/QuickAddModal';
 
 export default function Home() {
   const markupPath = path.join(process.cwd(), 'app', 'body_markup.html');
@@ -26,6 +29,9 @@ export default function Home() {
       <CardsView />
       <InputView />
       <CompetitionsView />
+      <AccountsView />
+      <BulkMonthModal />
+      <QuickAddModal />
 
       {/* Core Scripts */}
       <script src="/js/core/config.js"></script>

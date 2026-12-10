@@ -370,6 +370,10 @@ window.__mapCardsBridge = {
   // Safely get filtered players, handling NaN/Infinity in calculations
   getFilteredPlayers: () => {
     const allPlayers = typeof players !== 'undefined' ? players : [];
+    const role = typeof sessionStorage !== 'undefined' ? (sessionStorage.getItem('mo_role') || 'admin') : 'admin';
+    if (role === 'pemain') {
+      return allPlayers.filter(p => !p.__absSessions);
+    }
     return allPlayers.filter(p => {
       if (p.__absSessions) return false; // Skip session-only entries
       // Apply team filter

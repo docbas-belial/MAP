@@ -30,24 +30,44 @@ function rosterCountForGroup(groupKey){
 }
 
 // ════════════ CRUD ════════════
-function openModal(){
-  document.getElementById('m-name').value='';
-  document.getElementById('m-class').value='';
-  ['m-school','m-dob','m-height','m-weight'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-  document.getElementById('modal-bg').classList.add('open');
+let _quickAddState={open:false,nonce:0};
+function notifyQuickAddModal(){
+  if(typeof window.__mapQuickAddRefresh==='function')window.__mapQuickAddRefresh();
 }
-function closeModal(){document.getElementById('modal-bg').classList.remove('open')}
-function confirmAdd(){
-  const nama=document.getElementById('m-name').value.trim(),kelas=document.getElementById('m-class').value.trim();
-  const [team,gender]=(document.getElementById('m-teamgender').value||'SMA|Putra').split('|');
-  const school_name=((document.getElementById('m-school')||{}).value||'').trim();
-  const birth_date=(document.getElementById('m-dob')||{}).value||'';
-  const height_cm=Number((document.getElementById('m-height')||{}).value)||0;
-  const weight_kg=Number((document.getElementById('m-weight')||{}).value)||0;
+function openModal(){
+  _quickAddState={open:true,nonce:_quickAddState.nonce+1};
+  notifyQuickAddModal();
+}
+function closeModal(){
+  _quickAddState={open:false,nonce:_quickAddState.nonce};
+  notifyQuickAddModal();
+}
+function confirmAdd(formData){
+  const data=formData||{
+    nama:(document.getElementById('m-name')||{}).value||'',
+    kelas:(document.getElementById('m-class')||{}).value||'',
+    teamgender:(document.getElementById('m-teamgender')||{}).value||'SMA|Putra',
+    school_name:(document.getElementById('m-school')||{}).value||'',
+    birth_date:(document.getElementById('m-dob')||{}).value||'',
+    height_cm:(document.getElementById('m-height')||{}).value||'',
+    weight_kg:(document.getElementById('m-weight')||{}).value||''
+  };
+  const nama=(data.nama||'').trim(),kelas=(data.kelas||'').trim();
+  const [team,gender]=(data.teamgender||'SMA|Putra').split('|');
+  const school_name=(data.school_name||'').trim();
+  const birth_date=data.birth_date||'';
+  const height_cm=Number(data.height_cm)||0;
+  const weight_kg=Number(data.weight_kg)||0;
   if(!nama||!kelas){showToast('Name & grade are required','err');return}
   const p={id:pid(),nama,kelas,gender,team,school_name,birth_date,height_cm,weight_kg,coach_note:'',inRoster:false,months:[],attendance:{}};
   players.push(p);savePlayers();closeModal();renderInputView();loadPlayer(p.id);showToast(nama+' added ✓');
 }
+window.__mapQuickAddBridge={
+  getState:()=>_quickAddState,
+  open:openModal,
+  close:closeModal,
+  confirmAdd
+};
 function deletePlayer(){
   if(!curId)return;const p=players.find(x=>x.id===curId);
   if(!confirm('Delete '+escHtml(p.nama)+'?'))return;
