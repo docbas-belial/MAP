@@ -225,64 +225,7 @@
 <div id="view-rankings" class="view"></div>
 
 <!-- ════════════════════════ INPUT -->
-<div id="view-input" class="view">
-  <div class="accent-line"></div>
-  <div id="input-grid" style="display:grid;grid-template-columns:1fr 250px;gap:14px;align-items:start">
-    <div>
-      <div class="psel-wrap">
-        <div class="psel-label">Select Player</div>
-        <div style="display:flex;gap:8px">
-          <select class="psel" id="p-select" onchange="onPlayerSelect()">
-            <option value="">— select player —</option>
-          </select>
-          <button class="btn-add" onclick="openModal()">+ New</button>
-
-        </div>
-        <div id="p-info" style="margin-top:8px;display:none;align-items:center;gap:6px;flex-wrap:wrap">
-          <span id="pi-name" style="font-weight:600;font-size:.85rem"></span>
-          <span id="pi-class" style="font-size:.7rem;color:#EAD7CE"></span>
-          <span id="pi-gender" class="pill"></span>
-          <span id="pi-team" class="pill"></span>
-          <span id="pi-roster" class="pill" style="display:none"></span>
-        </div>
-        <div class="roster-toggle" id="roster-tog" style="display:none" onclick="toggleRoster()">
-          <div class="tog-box" id="tog-box"><div class="tog-knob"></div></div>
-          <span class="tog-label" id="tog-label">Add to Roster 12</span>
-          <span style="font-size:.61rem;color:#EAD7CE" id="tog-count"></span>
-        </div>
-      </div>
-      <div id="month-tabs-wrap" style="display:none">
-        <div class="month-tabs" id="month-tabs"></div>
-        <div id="month-form-area"></div>
-      </div>
-      <div id="no-player-msg" style="padding:36px;text-align:center;color:#D8B8BD;font-size:.85rem">← Select a player to start entering data</div>
-    </div>
-    <div>
-      <div class="total-strip" id="total-strip" style="display:none">
-        <div style="margin-bottom:10px">
-          <div style="font-size:.59rem;font-weight:600;color:#EAD7CE;text-transform:uppercase;letter-spacing:.1em;margin-bottom:1px">Running Total</div>
-          <div style="display:flex;align-items:flex-end;gap:3px">
-            <span class="ts-main" id="ts-total">0</span>
-            <span style="font-family:'Barlow Condensed',sans-serif;font-size:.95rem;color:#D8B8BD;padding-bottom:5px">pts</span>
-          </div>
-          <div style="height:4px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;margin-top:5px">
-            <div id="ts-bar" style="height:100%;border-radius:99px;background:linear-gradient(90deg,#8C162A,#B82538);transition:width .6s ease;width:0%"></div>
-          </div>
-        </div>
-        <div class="ts-row"><span class="ts-cat">🗓 Attendance</span><span class="ts-val" id="ts-att">0</span></div>
-        <div class="ts-row"><span class="ts-cat">🎯 Shooting</span><span class="ts-val" id="ts-shoot">0</span></div>
-        <div class="ts-row"><span class="ts-cat">🏃 Physical</span><span class="ts-val" id="ts-phys">0</span></div>
-        <div class="ts-row" id="ts-scrim-row" style="display:none"><span class="ts-cat">🏆 Scrimmage</span><span class="ts-val" id="ts-scrim">0</span></div>
-        <div class="ts-row" id="ts-rub-row" style="display:none"><span class="ts-cat">📋 Rubric</span><span class="ts-val" id="ts-rub">0</span></div>
-        <div style="margin-top:9px;border-top:1px solid rgba(255,255,255,0.05);padding-top:8px">
-          <div style="font-size:.59rem;font-weight:600;color:#D8B8BD;text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px">Per Month</div>
-          <div id="ts-monthly"></div>
-        </div>
-        <div style="margin-top:9px"><button class="btn-del" style="width:100%" onclick="deletePlayer()">Delete Player</button></div>
-      </div>
-    </div>
-  </div>
-</div>
+<div id="view-input" class="view"></div>
 
 <!-- ════════════════════════ ROSTER -->
 <div id="view-roster" class="view"></div>
