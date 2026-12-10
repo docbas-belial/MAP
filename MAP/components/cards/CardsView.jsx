@@ -328,6 +328,13 @@ export default function CardsView() {
 
             const canEditCard = sessionStorage.getItem('mo_role') === 'admin' || sessionStorage.getItem('mo_role') === 'pelatih';
             const perfLbl = window.perfLabel || ((v, type) => ['—', 'tag-x']);
+            const deltaBadge = (list, getter, unit, lowerIsBetter = false, decimals = 0) => (
+              <span
+                dangerouslySetInnerHTML={{
+                  __html: (window.momDeltaBadge || (() => ''))(list, getter, unit, lowerIsBetter, decimals),
+                }}
+              />
+            );
             const [aL, aC] = perfLbl(attAvg, 'att');
             const [sL, sC] = perfLbl(shootAvg, 'shoot');
             const [vL, vC] = perfLbl(vo2, 'vo2');
@@ -428,12 +435,19 @@ export default function CardsView() {
                     }
                   </div>
 
-                  {[['2PT avg', s2avg, 60, 45], ['3PT avg', s3avg, 40, 30], ['FT avg', ftavg, 80, 60]].map(([label, val, hi, mid]) => (
+                  {[
+                    ['2PT avg', s2avg, 60, 45, m => (m.shoot2 !== '' && +m.shoot2 > 0) ? +m.shoot2 : null],
+                    ['3PT avg', s3avg, 40, 30, m => (m.shoot3 !== '' && +m.shoot3 > 0) ? +m.shoot3 : null],
+                    ['FT avg', ftavg, 80, 60, m => (m.shootFT !== '' && +m.shootFT > 0) ? +m.shootFT : null],
+                  ].map(([label, val, hi, mid, getter]) => (
                     <div className="stat-row" key={label}>
                       <div className="stat-label">{label}</div>
                       <div className="stat-bar-wrap">
                         <div className="bar-bg"><div className="bar-fill" style={{ width: `${val}%`, background: window.colorBar(val, hi, mid) }}></div></div>
-                        <div className="stat-val" style={{ color: window.statColor(val, hi, mid), whiteSpace: 'nowrap' }}>{val ? val + '%' : '—'}</div>
+                        <div className="stat-val" style={{ color: window.statColor(val, hi, mid), whiteSpace: 'nowrap' }}>
+                          {val ? val + '%' : '—'}
+                          {deltaBadge(shootMonths, getter, '%', false, 0)}
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -466,6 +480,7 @@ export default function CardsView() {
                       <div className="bar-bg"><div className="bar-fill" style={{ width: `${beepLast > 0 ? Math.min(beepLast / 16 * 100, 100) : 0}%`, background: beepLast > 0 ? window.colorBar(beepLast, 10, 8) : '#333' }}></div></div>
                       <div className="stat-val" style={{ color: beepLast > 0 ? window.statColor(beepLast, 10, 8) : '#D4B4B9', whiteSpace: 'nowrap' }}>
                         {beepLast > 0 ? 'Lvl ' + beepLast : '—'}
+                        {deltaBadge(physMonths, m => (m.beep !== '' && m.beep !== undefined && m.beep !== null && +m.beep > 0) ? +m.beep : null, '', false, 1)}
                       </div>
                     </div>
                   </div>
@@ -476,6 +491,7 @@ export default function CardsView() {
                       <div className="bar-bg"><div className="bar-fill" style={{ width: Math.min(vo2 / 65 * 100, 100) + '%', background: window.colorBar(vo2, 55, 40) }}></div></div>
                       <div className="stat-val" style={{ color: window.statColor(vo2, 55, 40), whiteSpace: 'nowrap' }}>
                         {vo2 > 15 ? vo2.toFixed(1) : '—'}
+                        {deltaBadge(physMonths, m => (m.vo2 !== '' && m.vo2 !== undefined && m.vo2 !== null && +m.vo2 > 15) ? +m.vo2 : null, '', false, 1)}
                       </div>
                     </div>
                   </div>
@@ -486,6 +502,7 @@ export default function CardsView() {
                       <div className="bar-bg"><div className="bar-fill" style={{ width: `${illLast > 0 ? Math.max(0, Math.min((25 - illLast) / 12 * 100, 100)) : 0}%`, background: illLast > 0 ? window.colorBar(25 - illLast, 8, 4) : '#333' }}></div></div>
                       <div className="stat-val" style={{ color: illLast > 0 ? window.statColor(25 - illLast, 8, 4) : '#D4B4B9', whiteSpace: 'nowrap' }}>
                         {illLast > 5 ? illLast.toFixed(1) + 's' : '—'}
+                        {deltaBadge(physMonths, m => (m.illinois !== '' && m.illinois !== undefined && m.illinois !== null && +m.illinois > 5) ? +m.illinois : null, 's', true, 1)}
                       </div>
                     </div>
                   </div>
