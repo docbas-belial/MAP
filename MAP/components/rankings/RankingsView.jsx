@@ -1,0 +1,244 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+
+// View Rankings dipindahkan dari public/js/features/dashboard.js (blok RANKINGS) + app/body_markup.html.
+// Data, filter state, dan perhitungan statistik tetap di dashboard.js lewat window.__mapRankingsBridge;
+// komponen ini hanya mengurus UI React dan menempel ke #view-rankings via portal.
+
+const readRole = () => {
+  if (typeof window === 'undefined') return 'admin';
+  return sessionStorage.getItem('mo_role') || 'admin';
+};
+
+const readTeam = () => {
+  if (typeof window === 'undefined') return '';
+  return sessionStorage.getItem('mo_tim') || '';
+};
+
+function buildRankingsModel(bridge) {
+  const role = readRole();
+  const myTim = readTeam();
+  const scoped = role === 'pelatih' && !!myTim;
+  const st = bridge.getState();
+
+  const teams = bridge.teams || (() => []);
+  const catOptions = bridge.catOptions || (() => []);
+  const schools = bridge.schools || (() => []);
+  const gradeOptions = bridge.gradeOptions || (() => []);
+  const gradeAllLabel = bridge.gradeAllLabel || (() => 'All');
+  const yearSelectHtml = bridge.yearSelectHtml || (() => '');
+  const getRankGroup = bridge.getRankGroup || (() => []);
+
+  const ranked = getRankGroup();
+
+  return {
+    scoped,
+    st,
+    teams: teams(),
+    catOptions: catOptions(),
+    schools: schools(st.cat, st.gender),
+    gradeOptions: gradeOptions(st.cat),
+    gradeAllLabel: gradeAllLabel(st.cat),
+    yearSelectHtml: yearSelectHtml(),
+    ranked,
+  };
+}
+
+export default function RankingsView() {
+  const [target, setTarget] = useState(null);
+  const [bridge, setBridge] = useState(null);
+  const [version, setVersion] = useState(0);
+  const barRefs = useRef([]);
+
+  // Tunggu container #view-rankings dan bridge dari dashboard.js siap.
+  useEffect(() => {
+    let raf;
+    let tries = 0;
+    const tick = () => {
+      const el = document.getElementById('view-rankings');
+      const b = window.__mapRankingsBridge;
+      if (el) setTarget(prev => prev || el);
+      if (b) setBridge(prev => prev || b);
+      tries += 1;
+      if ((!el || !b) && tries < 600) raf = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // Pemanggil lama (nav.js, sync.js) tetap lewat shim di dashboard.js.
+  useEffect(() => {
+    const refresh = () => setVersion(v => v + 1);
+    window.__mapRankingsRefresh = refresh;
+    return () => {
+      if (window.__mapRankingsRefresh === refresh) delete window.__mapRankingsRefresh;
+    };
+  }, []);
+
+  // Animasikan bar lebar setelah React commit.
+  useEffect(() => {
+    if (!target) return;
+    const raf = requestAnimationFrame(() => {
+      barRefs.current.forEach(({ el, w }) => {
+        if (el) el.style.width = w;
+      });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [version, target]);
+
+  if (!target || !bridge) return null;
+
+  const model = buildRankingsModel(bridge);
+  const { scoped, st, teams, catOptions, schools, gradeOptions, gradeAllLabel, yearSelectHtml, ranked } = model;
+
+  const currentTeam = teams.find(t => t.team === st.cat && t.gender === st.gender);
+
+  return createPortal(
+    <>
+      <div className="accent-line"></div>
+
+      {/* Rankings Filter Bar */}
+      <div className="cat-filter-bar" id="rank-cat-bar">
+        <span dangerouslySetInnerHTML={{ __html: yearSelectHtml }} />
+
+        {!scoped && (
+          <>
+            <select className="cat-sel" value={st.cat} onChange={e => bridge.setCat(e.target.value)}>
+              <option value="none">— Select Level —</option>
+              <option value="all">🌐 All Levels</option>
+              {catOptions.map(c => (
+                <option key={c.val} value={c.val}>{c.label}</option>
+              ))}
+            </select>
+            <select
+              className="cat-age-sel"
+              style={{ borderColor: 'rgba(245,197,24,0.35)', color: '#FAF0E6' }}
+              value={st.school}
+              onChange={e => bridge.setSchool(e.target.value)}
+            >
+              <option value="all">🏫 All Tim</option>
+              {schools.map(s => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          </>
+        )}
+
+        <select className="cat-age-sel" value={st.age} onChange={e => bridge.setAge(e.target.value)}>
+          <option value="all">{gradeAllLabel}</option>
+          {gradeOptions.map(g => (
+            <option key={g} value={g}>{g}</option>
+          ))}
+        </select>
+
+        {!scoped && st.cat !== 'none' && st.cat !== 'all' && (
+          <div className="cat-sub-group">
+            <button className={`cat-sub-btn ${st.gender === 'all' ? 'active' : ''}`} onClick={() => bridge.setGender('all')}>All</button>
+            <button className={`cat-sub-btn ${st.gender === 'Putra' ? 'active' : ''}`} onClick={() => bridge.setGender('Putra')}>Boys</button>
+            <button className={`cat-sub-btn ${st.gender === 'Putri' ? 'active' : ''}`} onClick={() => bridge.setGender('Putri')}>Girls</button>
+          </div>
+        )}
+      </div>
+
+      {/* Rankings Table */}
+      <div id="rank-table-wrap">
+        {(!scoped && st.cat === 'none' && st.school === 'all' && st.age === 'all') ? (
+          <div className="kard" style={{ padding: '40px', textAlign: 'center', color: '#D8B8BD', fontSize: '.85rem' }}>
+            Please select a Level or Tim filter above to view player rankings.
+          </div>
+        ) : ranked.length === 0 ? (
+          <div className="kard" style={{ padding: '40px', textAlign: 'center', color: '#D8B8BD', fontSize: '.85rem' }}>
+            No players found for this filter.
+          </div>
+        ) : (
+          <>
+            <div className="kard" style={{ overflow: 'hidden' }}>
+              <div className="lb-wrap">
+                <table className="lb-table" style={{ padding: '0 6px' }}>
+                  <thead>
+                    <tr>
+                      <th style={{ width: '40px' }}>#</th>
+                      <th>Player</th>
+                      <th className="hide-sm">Grade</th>
+                      <th>Att.</th>
+                      <th>Shoot</th>
+                      <th className="hide-sm">Physical</th>
+                      <th>Scrim</th>
+                      <th>Rubric</th>
+                      <th>Total</th>
+                      <th className="hide-sm" style={{ width: '90px' }}>Bar</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="rank-tbody">
+                    {ranked.map(({ p, s }, i) => {
+                      const rc = i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : 'rn';
+                      const total = isFinite(s.total) ? s.total : 0;
+                      const sc = total >= 80 ? 'sc-hi' : total >= 60 ? 'sc-md' : 'sc-lo';
+                      const bc = total >= 80 ? 'bg-gold' : total >= 60 ? 'bg-orange' : 'bg-slate';
+                      const barWidth = Math.min(Math.max(total, 0), 100);
+                      const att = isFinite(s.att) ? s.att : 0;
+                      const shoot = isFinite(s.shoot) ? s.shoot : 0;
+                      const phys = isFinite(s.phys) ? s.phys : 0;
+                      const scrim = isFinite(s.scrim) ? s.scrim : '—';
+                      const rubric = isFinite(s.rubric) ? s.rubric : '—';
+                      const showScrim = p.inRoster ? scrim : '—';
+                      const showRubric = p.inRoster ? rubric : '—';
+                      const scrimColor = p.inRoster ? '#FAF0E6' : '#3D558A';
+                      const rubricColor = p.inRoster ? '#FAF0E6' : '#3D558A';
+
+                      return (
+                        <tr
+                          key={p.id || i}
+                          className="lb-row"
+                          onClick={() => {
+                            if (typeof window.switchView === 'function') {
+                              window.switchView('input');
+                              setTimeout(() => {
+                                if (typeof window.loadPlayer === 'function') window.loadPlayer(p.id);
+                              }, 40);
+                            }
+                          }}
+                        >
+                          <td>
+                            <div className={`rbadge ${rc}`}>{i + 1}</div>
+                          </td>
+                          <td>
+                            <div style={{ fontWeight: '600', fontSize: '.83rem' }}>{p.nama}</div>
+                            {p.inRoster && <span className="pill pill-12" style={{ marginTop: '2px' }}>★12</span>}
+                          </td>
+                          <td className="hide-sm" style={{ fontSize: '.72rem', color: '#EAD7CE' }}>{p.kelas}</td>
+                          <td><span style={{ fontFamily: "'Barlow Condensed',sans-serif", fontWeight: '700' }}>{att}</span></td>
+                          <td><span style={{ fontFamily: "'Barlow Condensed',sans-serif", fontWeight: '700' }}>{shoot}</span></td>
+                          <td className="hide-sm"><span style={{ fontFamily: "'Barlow Condensed',sans-serif", fontWeight: '700' }}>{phys}</span></td>
+                          <td><span style={{ fontFamily: "'Barlow Condensed',sans-serif", fontWeight: '700', color: scrimColor }}>{showScrim}</span></td>
+                          <td><span style={{ fontFamily: "'Barlow Condensed',sans-serif", fontWeight: '700', color: rubricColor }}>{showRubric}</span></td>
+                          <td><span className={`tscore ${sc}`}>{total}</span></td>
+                          <td className="hide-sm">
+                            <div className="sbar-t">
+                              <div
+                                ref={el => { barRefs.current = barRefs.current.filter(r => r.el !== el); if (el) barRefs.current.push({ el, w: `${barWidth}%` }); }}
+                                className={`sbar-f ${bc}`}
+                                style={{ width: '0%' }}
+                              ></div>
+                            </div>
+                          </td>
+                          {sessionStorage.getItem('mo_role') !== 'pelatih' && (
+                            <td><span style={{ fontSize: '.62rem', color: '#B82538', fontWeight: '600' }}>Edit →</span></td>
+                          )}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </>,
+    target
+  );
+}

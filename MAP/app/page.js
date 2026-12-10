@@ -4,6 +4,7 @@ import RosterView from '../components/roster/RosterView';
 import AbsensiView from '../components/absensi/AbsensiView';
 import AssessmentView from '../components/assessment/AssessmentView';
 import DashboardView from '../components/dashboard/DashboardView';
+import RankingsView from '../components/rankings/RankingsView';
 
 export default function Home() {
   const markupPath = path.join(process.cwd(), 'app', 'body_markup.html');
@@ -18,6 +19,7 @@ export default function Home() {
       <AbsensiView />
       <AssessmentView />
       <DashboardView />
+      <RankingsView />
 
       {/* Core Scripts */}
       <script src="/js/core/config.js"></script>

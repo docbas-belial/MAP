@@ -195,37 +195,35 @@ window.__mapDashboardBridge = {
 let curRankTab='sma-m';
 let _rankCat='none', _rankGender='Putra', _rankAge='all', _rankSchool='all';
 
-function renderRankCatBar(){
-  const role=sessionStorage.getItem('mo_role')||'admin';
-  const myTim=sessionStorage.getItem('mo_tim')||'';
-  const scoped=(role==='pelatih'&&myTim);
-  renderCatFilterBar({
-    containerId:'rank-cat-bar',
-    cat:_rankCat, gender:_rankGender, age:_rankAge, school:_rankSchool,
-    includePlaceholderCat:!scoped, includeAllCat:false, includeAllGender:false, showGradeFilter:true,
-    scopedTeam:scoped,
-    onCatChange:'onRankCatChange', onGenderChange:'onRankGenderChange', onAgeChange:'onRankAgeChange', onSchoolChange:'onRankSchoolChange'
-  });
+// Shim: filter bar dan tabel kini dirender React (components/rankings/RankingsView.jsx).
+function renderRankCatBar() {
+  if (typeof window.__mapRankingsRefresh === 'function') window.__mapRankingsRefresh();
+}
+function renderRankTable() {
+  if (typeof window.__mapRankingsRefresh === 'function') window.__mapRankingsRefresh();
+}
+function renderRankings() {
+  if (typeof window.__mapRankingsRefresh === 'function') window.__mapRankingsRefresh();
 }
 window.onRankCatChange=function(v){
   _rankCat=v; _rankAge='all'; _rankSchool='all';
   const tObj=TEAMS.find(t=>t.team===_rankCat&&t.gender===_rankGender);
   if(tObj) curRankTab=tObj.tab;
-  renderRankCatBar(); renderRankTable(curRankTab);
+  renderRankCatBar();
 };
 window.onRankGenderChange=function(g){
   _rankGender=g;
   const tObj=TEAMS.find(t=>t.team===_rankCat&&t.gender===_rankGender);
   if(tObj) curRankTab=tObj.tab;
-  renderRankCatBar(); renderRankTable(curRankTab);
+  renderRankCatBar();
 };
 window.onRankAgeChange=function(a){
   _rankAge=a;
-  renderRankTable(curRankTab);
+  renderRankCatBar();
 };
 window.onRankSchoolChange=function(s){
   _rankSchool=s||'all';
-  renderRankCatBar(); renderRankTable(curRankTab);
+  renderRankCatBar();
 };
 
 function switchRankTab(tab){
@@ -233,7 +231,6 @@ function switchRankTab(tab){
   const tObj=TEAMS.find(t=>t.tab===tab);
   if(tObj){_rankCat=tObj.team;_rankGender=tObj.gender;}
   renderRankCatBar();
-  renderRankTable(tab);
 }
 function renderRankings(){
   if(sessionStorage.getItem('mo_role')==='pelatih'){
@@ -242,57 +239,63 @@ function renderRankings(){
     if(__tObj){ curRankTab=__tObj.tab; _rankCat=__tObj.team; _rankGender=__tObj.gender; }
   }
   renderRankCatBar();
-  renderRankTable(curRankTab);
 }
-function renderRankTable(tab){
-  const wrap=document.getElementById('rank-table-wrap');
-  const role=sessionStorage.getItem('mo_role')||'admin';
-  if(role!=='pelatih' && _rankCat==='none' && _rankSchool==='all' && _rankAge==='all'){
-    wrap.innerHTML=`<div class="kard" style="padding:40px;text-align:center;color:#D8B8BD;font-size:.85rem">Please select a Level or Tim filter above to view player rankings.</div>`;
-    return;
-  }
-  const tObj=TEAMS.find(t=>t.tab===tab)||TEAMS[0];
-  const team=tObj.team, gRaw=tObj.gender;
-  let group = (_rankCat==='none')
-    ? players.filter(p=>!p.__absSessions && matchSchool(p,_rankSchool))
-    : getGroup(team,gRaw).filter(p=>matchSchool(p,_rankSchool));
-  if(_rankAge!=='all'){group=group.filter(p=>matchGradeFilter(p.kelas,_rankAge));}
-  group=group.map(p=>({p,s:totals(p)})).sort((a,b)=>b.s.total-a.s.total);
-  if(!group.length){
-    wrap.innerHTML=`<div class="kard" style="padding:40px;text-align:center;color:#D8B8BD;font-size:.85rem">No players found for this filter.</div>`;
-    return;
-  }
-  wrap.innerHTML=`<div class="kard" style="overflow:hidden"><div class="lb-wrap">
-    <table class="lb-table" style="padding:0 6px">
-      <thead><tr>
-        <th style="width:40px">#</th><th>Player</th><th class="hide-sm">Grade</th>
-        <th>Att.</th><th>Shoot</th><th class="hide-sm">Physical</th>
-        <th>Scrim</th><th>Rubric</th><th>Total</th>
-        <th class="hide-sm" style="width:90px">Bar</th><th></th>
-      </tr></thead>
-      <tbody id="rank-tbody"></tbody>
-    </table></div></div>`;
-  const tbody=document.getElementById('rank-tbody');
-  group.forEach(({p,s},i)=>{
-    const rc=i===0?'r1':i===1?'r2':i===2?'r3':'rn';
-    const sc=s.total>=80?'sc-hi':s.total>=60?'sc-md':'sc-lo';
-    const bc=s.total>=80?'bg-gold':s.total>=60?'bg-orange':'bg-slate';
-    const tr=document.createElement('tr');tr.className='lb-row';
-    tr.onclick=()=>{switchView('input');setTimeout(()=>loadPlayer(p.id),40)};
-    tr.innerHTML=`
-      <td><div class="rbadge ${rc}">${i+1}</div></td>
-      <td><div style="font-weight:600;font-size:.83rem">${escHtml(p.nama)}</div>${p.inRoster?'<span class="pill pill-12" style="margin-top:2px">★12</span>':''}</td>
-      <td class="hide-sm" style="font-size:.72rem;color:#EAD7CE">${escHtml(p.kelas)}</td>
-      <td><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700">${s.att}</span></td>
-      <td><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700">${s.shoot}</span></td>
-      <td class="hide-sm"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700">${s.phys}</span></td>
-      <td><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;color:${p.inRoster?'#FAF0E6':'#3D558A'}">${p.inRoster?s.scrim:'—'}</span></td>
-      <td><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;color:${p.inRoster?'#FAF0E6':'#3D558A'}">${p.inRoster?s.rubric:'—'}</span></td>
-      <td><span class="tscore ${sc}">${s.total}</span></td>
-      <td class="hide-sm"><div class="sbar-t"><div class="sbar-f ${bc}" style="width:0" data-w="${Math.min(s.total,100)}%"></div></div></td>
-      ${sessionStorage.getItem("mo_role")==="pelatih" ? "" : '<td><span style="font-size:.62rem;color:#B82538;font-weight:600">Edit →</span></td>'}` ;
-    tbody.appendChild(tr);
-  });
-  requestAnimationFrame(()=>document.querySelectorAll('.sbar-f').forEach(b=>b.style.width=b.dataset.w));
+function renderRankTable(tab) {
+  if (typeof window.__mapRankingsRefresh === 'function') window.__mapRankingsRefresh();
 }
+// ── Bridge untuk RankingsView.jsx (React) ──────────────────────────────────
+window.__mapRankingsBridge = {
+  getState: () => ({ cat: _rankCat, gender: _rankGender, age: _rankAge, school: _rankSchool }),
+  setCat: (v) => { _rankCat = v; _rankAge = 'all'; _rankSchool = 'all'; if (typeof window.__mapRankingsRefresh === 'function') window.__mapRankingsRefresh(); },
+  setGender: (g) => { _rankGender = g; if (typeof window.__mapRankingsRefresh === 'function') window.__mapRankingsRefresh(); },
+  setAge: (a) => { _rankAge = a; if (typeof window.__mapRankingsRefresh === 'function') window.__mapRankingsRefresh(); },
+  setSchool: (s) => { _rankSchool = s || 'all'; if (typeof window.__mapRankingsRefresh === 'function') window.__mapRankingsRefresh(); },
+  switchTab: (tab) => { switchRankTab(tab); },
+  catOptions: () => CAT_OPTIONS,
+  gradeOptions: getGradeOptionsForCat,
+  gradeAllLabel: getGradeAllLabel,
+  schools: getSchoolList,
+  yearSelectHtml: renderSeasonYearSelect,
+  players: () => (typeof players !== 'undefined' ? players : []),
+  getGroup: (team, gender) => (typeof getGroup !== 'undefined' ? getGroup(team, gender) : []),
+  matchSchool: (p, s) => (typeof matchSchool !== 'undefined' ? matchSchool(p, s) : true),
+  matchGradeFilter: (k, t) => (typeof matchGradeFilter !== 'undefined' ? matchGradeFilter(k, t) : true),
+  totals: (p) => {
+    const t = (typeof totals !== 'undefined' ? totals(p) : null);
+    if (!t) return { total: 0, att: 0, shoot: 0, phys: 0, scrim: 0, rubric: 0 };
+    return {
+      total: isFinite(t.total) ? t.total : 0,
+      att: isFinite(t.att) ? t.att : 0,
+      shoot: isFinite(t.shoot) ? t.shoot : 0,
+      phys: isFinite(t.phys) ? t.phys : 0,
+      scrim: isFinite(t.scrim) ? t.scrim : 0,
+      rubric: isFinite(t.rubric) ? t.rubric : 0
+    };
+  },
 
+  getRankGroup: () => {
+    const role = sessionStorage.getItem('mo_role') || 'admin';
+    const myTim = sessionStorage.getItem('mo_tim') || '';
+    const scoped = role === 'pelatih' && !!myTim;
+
+    let group;
+    if (_rankCat === 'none') {
+      group = (typeof players !== 'undefined' ? players : []).filter(p => !p.__absSessions && matchSchool(p, _rankSchool));
+    } else {
+      const tObj = TEAMS.find(t => t.team === _rankCat && t.gender === _rankGender);
+      const team = tObj ? tObj.team : _rankCat;
+      const gRaw = tObj ? tObj.gender : _rankGender;
+      group = (typeof getGroup !== 'undefined' ? getGroup(team, gRaw) : []).filter(p => matchSchool(p, _rankSchool));
+    }
+    if (_rankAge !== 'all' && typeof matchGradeFilter !== 'undefined') {
+      group = group.filter(p => matchGradeFilter(p.kelas, _rankAge));
+    }
+    return group
+      .map(p => ({ p, s: totals ? totals(p) : { total: 0, att: 0, shoot: 0, phys: 0, scrim: 0, rubric: 0 } }))
+      .filter(({ s }) => s && isFinite(s.total))
+      .sort((a, b) => (b.s.total || 0) - (a.s.total || 0));
+  },
+};
+
+// Shim untuk pemanggil lama.
+window.__mapRankingsRefresh = null;
