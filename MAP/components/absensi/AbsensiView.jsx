@@ -503,6 +503,19 @@ export default function AbsensiView() {
             } : { display: 'none' }}
           >{saveStatus === 'saving' ? '● Saving...' : '✓ Saved'}</span>
           <button className="export-btn" onClick={exportAbsensiCSV}>⬇ Attendance CSV</button>
+          <button
+            className="export-btn"
+            onClick={() => {
+              if (typeof window.openDownloadJpgModal !== 'function') { window.showToast('Fitur belum siap', 'err'); return; }
+              window.openDownloadJpgModal({
+                type: 'attendance',
+                year: pickYear || new Date().getFullYear(),
+                context: teamFilter === 'all' ? 'Semua Tim' : (teamLabel[teamFilter] || teamFilter),
+                filters: { cat, gender, age, school, teamFilter }
+              });
+            }}
+            style={{ whiteSpace: 'nowrap' }}
+          >🖼 Download JPG</button>
         </div>
       </div>
 

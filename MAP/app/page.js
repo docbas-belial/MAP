@@ -10,6 +10,7 @@ import InputView from '../components/input/InputView';
 import CompetitionsView from '../components/competitions/CompetitionsView';
 import AccountsView from '../components/accounts/AccountsView';
 import BulkMonthModal from '../components/modals/BulkMonthModal';
+import DownloadJpgModal from '../components/modals/DownloadJpgModal';
 import QuickAddModal from '../components/modals/QuickAddModal';
 
 export default function Home() {
@@ -31,6 +32,7 @@ export default function Home() {
       <CompetitionsView />
       <AccountsView />
       <BulkMonthModal />
+      <DownloadJpgModal />
       <QuickAddModal />
 
       {/* Core Scripts */}
