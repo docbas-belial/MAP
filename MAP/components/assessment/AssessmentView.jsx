@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { KPI_TEST_CATALOG } from '@/lib/kpi-engine';
 
 // View Assessment dipindahkan dari public/js/features/assessment.js + app/body_markup.html.
 // Data & mutasi tetap di assessment.js lewat window.__mapAssessmentBridge; komponen ini
@@ -10,19 +11,38 @@ import { createPortal } from 'react-dom';
 const F = "'Barlow Condensed',sans-serif";
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
-const EMPTY_DRAFT = { s2m: '', s2a: '', s3m: '', s3a: '', ftm: '', fta: '', beep: '', shuttle: '', ill: '' };
+const EMPTY_DRAFT = { s2m: '', s2a: '', s3m: '', s3a: '', ftm: '', fta: '', beep: '', shuttle: '', ill: '', customTests: {} };
 
-const monthToDraft = m => m ? {
+const monthToDraft = (m, kpiAtt) => m ? {
   s2m: String(m.shoot2Made ?? ''),
-  s2a: String(m.shoot2Att ?? ''),
+  s2a: String(m.shoot2Att || kpiAtt?.s2a || ''),
   s3m: String(m.shoot3Made ?? ''),
-  s3a: String(m.shoot3Att ?? ''),
+  s3a: String(m.shoot3Att || kpiAtt?.s3a || ''),
   ftm: String(m.ftMade ?? ''),
-  fta: String(m.ftAtt ?? ''),
+  fta: String(m.ftAtt || kpiAtt?.fta || ''),
   beep: String(m.beep ?? ''),
   shuttle: String(m.shuttle ?? ''),
-  ill: String(m.illinois ?? '')
-} : { ...EMPTY_DRAFT };
+  ill: String(m.illinois ?? ''),
+  customTests: (m.customTests && typeof m.customTests === 'object' && !Array.isArray(m.customTests)) ? { ...m.customTests } : {},
+} : {
+  ...EMPTY_DRAFT,
+  s2a: String(kpiAtt?.s2a ?? ''),
+  s3a: String(kpiAtt?.s3a ?? ''),
+  fta: String(kpiAtt?.fta ?? ''),
+  customTests: {},
+};
+
+const getKpiAttDefaults = (p) => {
+  if (typeof window === 'undefined' || typeof window.resolveKpiProfile !== 'function' || !p) return null;
+  const prof = window.resolveKpiProfile(p);
+  const tests = prof?.config?.tests;
+  if (!Array.isArray(tests)) return null;
+  const pick = (id) => {
+    const t = tests.find(x => x.id === id);
+    return t && t.enabled && +t.attempts > 0 ? String(t.attempts) : '';
+  };
+  return { s2a: pick('shoot_2pt'), s3a: pick('shoot_3pt'), fta: pick('shoot_ft') };
+};
 
 // Pembagian aman: att kosong/0 -> pakai nilai tersimpan saat input masih kosong,
 // selain itu '—'. Tidak pernah menghasilkan NaN/Infinity.
@@ -100,6 +120,7 @@ export default function AssessmentView() {
       setRole(readRole());
     };
     window.__mapAssessmentRefresh = refresh;
+    window.addEventListener('map:kpi-loaded', refresh);
     window.__mapAssessmentSetTeam = team => {
       if (typeof applyTeamRef.current === 'function') applyTeamRef.current(team);
     };
@@ -109,6 +130,7 @@ export default function AssessmentView() {
       if (typeof saveAllRef.current === 'function') saveAllRef.current();
     };
     return () => {
+      window.removeEventListener('map:kpi-loaded', refresh);
       if (window.__mapAssessmentRefresh === refresh) delete window.__mapAssessmentRefresh;
       delete window.__mapAssessmentSetTeam;
       delete window.__mapAssessmentChangeYear;
@@ -260,11 +282,42 @@ export default function AssessmentView() {
   const setField = (p, field, value) => {
     setDraftState(prev => {
       const baseDrafts = prev.key === ctxKey ? prev.drafts : {};
-      const base = baseDrafts[p.id] || monthToDraft(bridge.findMonth(p, month, year));
+      const base = baseDrafts[p.id] || monthToDraft(bridge.findMonth(p, month, year), getKpiAttDefaults(p));
       return { key: ctxKey, drafts: { ...baseDrafts, [p.id]: { ...base, [field]: value } } };
     });
     if (canEdit) scheduleAutoSave();
   };
+
+  const setCustomField = (p, testId, value) => {
+    setDraftState(prev => {
+      const baseDrafts = prev.key === ctxKey ? prev.drafts : {};
+      const base = baseDrafts[p.id] || monthToDraft(bridge.findMonth(p, month, year), getKpiAttDefaults(p));
+      const nextCustom = { ...(base.customTests || {}), [testId]: value };
+      return { key: ctxKey, drafts: { ...baseDrafts, [p.id]: { ...base, customTests: nextCustom } } };
+    });
+    if (canEdit) scheduleAutoSave();
+  };
+
+  const activeKpiScope = cat !== 'none' && typeof window !== 'undefined' && typeof window.resolveKpiProfile === 'function'
+    ? window.resolveKpiProfile({
+        level: cat,
+        gender,
+        grade: cat === 'CLUB' && age !== 'all' ? age : '',
+        organization: school !== 'all' ? school : '',
+      })
+    : null;
+  const activeKpiTests = activeKpiScope?.config?.tests?.filter(t => t.enabled) || [];
+  const hasKpi = Boolean(activeKpiScope);
+  const hasTest = (id) => !hasKpi || activeKpiTests.some(t => t.id === id);
+  const show2pt = hasTest('shoot_2pt');
+  const show3pt = hasTest('shoot_3pt');
+  const showFt = hasTest('shoot_ft');
+  const orderedPhysTests = KPI_TEST_CATALOG.filter(c =>
+    c.category !== 'shooting' &&
+    (hasKpi ? activeKpiTests.some(t => t.id === c.id) : (c.id === 'beep_test' || c.id === 'illinois'))
+  );
+  const shootColCount = (show2pt ? 1 : 0) + (show3pt ? 1 : 0) + (showFt ? 1 : 0);
+  const physColCount = orderedPhysTests.reduce((acc, t) => acc + (t.id === 'beep_test' ? 2 : 1), 0);
 
   const renderShotCell = (p, draft, m, type, storedKey, madeKey, attKey) => {
     const dis = readOnly ? { opacity: .5, cursor: 'not-allowed' } : undefined;
@@ -300,7 +353,7 @@ export default function AssessmentView() {
 
   const renderRow = p => {
     const m = month ? bridge.findMonth(p, month, year) : null;
-    const draft = drafts[p.id] || monthToDraft(m);
+    const draft = drafts[p.id] || monthToDraft(m, getKpiAttDefaults(p));
     const vo2 = draft.beep !== '' ? bridge.calcVO2(draft.beep, draft.shuttle) : '';
     const vo2Label = vo2 !== '' && vo2 != null
       ? parseFloat(vo2).toFixed(1)
@@ -317,46 +370,69 @@ export default function AssessmentView() {
             {(p.grade || '') + (p.grade && p.gender ? ' · ' : '') + (p.gender === 'Putra' ? '🔵' : '🟠') + ' ' + (p.team || '')}
           </div>
         </td>
-        {renderShotCell(p, draft, m, '2pt', 'shoot2', 's2m', 's2a')}
-        {renderShotCell(p, draft, m, '3pt', 'shoot3', 's3m', 's3a')}
-        {renderShotCell(p, draft, m, 'ft', 'shootFT', 'ftm', 'fta')}
-        <td className="asmt-shot-cell" style={{ whiteSpace: 'nowrap' }}>
-          <input
-            className="asmt-phys-inp"
-            id={`asmt-${p.id}-beep`}
-            type="number" min="1" max="21" step="1" placeholder="Lvl"
-            value={draft.beep}
-            disabled={readOnly}
-            style={{ width: 36, ...(dis || {}) }}
-            onChange={e => setField(p, 'beep', e.target.value)}
-          />
-          {' '}
-          <input
-            className="asmt-phys-inp"
-            id={`asmt-${p.id}-shuttle`}
-            type="number" min="1" max="20" step="1" placeholder="Sht"
-            value={draft.shuttle}
-            disabled={readOnly}
-            style={{ width: 30, ...(dis || {}) }}
-            onChange={e => setField(p, 'shuttle', e.target.value)}
-          />
-        </td>
-        <td className="asmt-shot-cell" style={{ textAlign: 'center', minWidth: 50 }}>
-          <span id={`asmt-${p.id}-vo2disp`} style={{ color: '#F5C518', fontFamily: 'Barlow Condensed,sans-serif', fontWeight: 700, fontSize: '.82rem' }}>
-            {vo2Label}
-          </span>
-        </td>
-        <td className="asmt-shot-cell">
-          <input
-            className="asmt-phys-inp"
-            id={`asmt-${p.id}-ill`}
-            type="number" min="10" max="40" step="0.1" placeholder="Sec"
-            value={draft.ill}
-            disabled={readOnly}
-            style={dis}
-            onChange={e => setField(p, 'ill', e.target.value)}
-          />
-        </td>
+        {show2pt && renderShotCell(p, draft, m, '2pt', 'shoot2', 's2m', 's2a')}
+        {show3pt && renderShotCell(p, draft, m, '3pt', 'shoot3', 's3m', 's3a')}
+        {showFt && renderShotCell(p, draft, m, 'ft', 'shootFT', 'ftm', 'fta')}
+        {orderedPhysTests.map(t => {
+          if (t.id === 'beep_test') {
+            return [
+              <td key="beep_test" className="asmt-shot-cell" style={{ whiteSpace: 'nowrap' }}>
+                <input
+                  className="asmt-phys-inp"
+                  id={`asmt-${p.id}-beep`}
+                  type="number" min="1" max="21" step="1" placeholder="Lvl"
+                  value={draft.beep}
+                  disabled={readOnly}
+                  style={{ width: 36, ...(dis || {}) }}
+                  onChange={e => setField(p, 'beep', e.target.value)}
+                />
+                {' '}
+                <input
+                  className="asmt-phys-inp"
+                  id={`asmt-${p.id}-shuttle`}
+                  type="number" min="1" max="20" step="1" placeholder="Sht"
+                  value={draft.shuttle}
+                  disabled={readOnly}
+                  style={{ width: 30, ...(dis || {}) }}
+                  onChange={e => setField(p, 'shuttle', e.target.value)}
+                />
+              </td>,
+              <td key="vo2max" className="asmt-shot-cell" style={{ textAlign: 'center', minWidth: 50 }}>
+                <span id={`asmt-${p.id}-vo2disp`} style={{ color: '#F5C518', fontFamily: 'Barlow Condensed,sans-serif', fontWeight: 700, fontSize: '.82rem' }}>
+                  {vo2Label}
+                </span>
+              </td>,
+            ];
+          }
+          if (t.id === 'illinois') {
+            return (
+              <td key="illinois" className="asmt-shot-cell">
+                <input
+                  className="asmt-phys-inp"
+                  id={`asmt-${p.id}-ill`}
+                  type="number" min="10" max="40" step="0.1" placeholder="Sec"
+                  value={draft.ill}
+                  disabled={readOnly}
+                  style={dis}
+                  onChange={e => setField(p, 'ill', e.target.value)}
+                />
+              </td>
+            );
+          }
+          return (
+            <td key={t.id} className="asmt-shot-cell">
+              <input
+                className="asmt-phys-inp"
+                id={`asmt-${p.id}-${t.id}`}
+                type="number" min="0" max="999" step="0.01" placeholder={t.unit || 'Val'}
+                value={(draft.customTests && draft.customTests[t.id]) ?? ''}
+                disabled={readOnly}
+                style={{ width: 54, ...(dis || {}) }}
+                onChange={e => setCustomField(p, t.id, e.target.value)}
+              />
+            </td>
+          );
+        })}
       </tr>
     );
   };
@@ -388,22 +464,34 @@ export default function AssessmentView() {
               <th rowSpan="2" style={{ textAlign: 'left', padding: '8px 10px', color: '#E8B800', fontSize: '.65rem', textTransform: 'uppercase', letterSpacing: '.08em', borderRight: '1px solid rgba(255,255,255,.06)' }}>
                 Player<br /><span style={{ color: '#C29BA2', fontWeight: 400 }}>{monthLabel}</span>
               </th>
-              <th colSpan="3" style={{ ...catHdrStyle, color: '#F5C518' }}>🎯 Shooting Test</th>
-              <th colSpan="3" style={{ ...catHdrStyle, color: '#2ECC71', borderLeft: '1px solid rgba(255,255,255,.06)' }}>🏃 Physical Test</th>
+              {shootColCount > 0 && <th colSpan={shootColCount} style={{ ...catHdrStyle, color: '#F5C518' }}>🎯 Shooting Test</th>}
+              {physColCount > 0 && <th colSpan={physColCount} style={{ ...catHdrStyle, color: '#2ECC71', borderLeft: '1px solid rgba(255,255,255,.06)' }}>🏃 Physical Test</th>}
             </tr>
             <tr>
-              <th style={hdrColStyle}>2-Point<br />Made / Att</th>
-              <th style={hdrColStyle}>3-Point<br />Made / Att</th>
-              <th style={hdrColStyle}>Free Throw<br />Made / Att</th>
-              <th style={{ ...hdrColStyle, borderLeft: '1px solid rgba(255,255,255,.06)' }}>Beep Lvl<br />+ Shuttle</th>
-              <th style={{ ...hdrColStyle, color: '#F5C518' }}>VO2max<br /><span style={{ fontSize: '.52rem', opacity: .75 }}>ml/kg/min</span></th>
-              <th style={hdrColStyle}>Agility<br />Seconds</th>
+              {show2pt && <th style={hdrColStyle}>2-Point<br />Made / Att</th>}
+              {show3pt && <th style={hdrColStyle}>3-Point<br />Made / Att</th>}
+              {showFt && <th style={hdrColStyle}>Free Throw<br />Made / Att</th>}
+              {orderedPhysTests.map((t, idx) => {
+                const leftBorder = idx === 0 ? { borderLeft: '1px solid rgba(255,255,255,.06)' } : {};
+                if (t.id === 'beep_test') {
+                  return [
+                    <th key="beep_test" style={{ ...hdrColStyle, ...leftBorder }}>Beep Lvl<br />+ Shuttle</th>,
+                    <th key="vo2max" style={{ ...hdrColStyle, color: '#F5C518' }}>VO2max<br /><span style={{ fontSize: '.52rem', opacity: .75 }}>ml/kg/min</span></th>,
+                  ];
+                }
+                return (
+                  <th key={t.id} style={{ ...hdrColStyle, ...leftBorder }}>
+                    {t.label.replace(/\s*\(.*?\)\s*/g, '')}<br />
+                    <span style={{ fontSize: '.52rem', opacity: .75 }}>{t.unit}</span>
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
             {group.length ? group.map(renderRow) : (
               <tr>
-                <td colSpan="6" style={{ textAlign: 'center', padding: 24, color: '#C29BA2', fontSize: '.78rem' }}>Tidak ada pemain di kategori ini</td>
+                <td colSpan={1 + shootColCount + physColCount} style={{ textAlign: 'center', padding: 24, color: '#C29BA2', fontSize: '.78rem' }}>Tidak ada pemain di kategori ini</td>
               </tr>
             )}
           </tbody>
@@ -417,6 +505,11 @@ export default function AssessmentView() {
       <div className="tab-bar" style={{ marginBottom: 14 }}>
         <button className="tab-btn" onClick={() => window.switchView('absensi')}>✅ Attendance</button>
         <button className="tab-btn active" onClick={() => window.switchView('assessment')}>📋 Assessment</button>
+        {activeKpiScope ? (
+          <span style={{ marginLeft: 'auto', alignSelf: 'center', fontSize: '.68rem', color: '#E8B800', background: 'rgba(245,197,24,0.08)', border: '1px solid rgba(245,197,24,0.25)', padding: '3px 9px', borderRadius: 999 }}>
+            🎯 KPI Standard: {activeKpiScope.level}{activeKpiScope.age_group && activeKpiScope.age_group !== 'ALL' ? ` ${activeKpiScope.age_group}` : ''} · {activeKpiScope.gender}{activeKpiScope.organization ? ` (${activeKpiScope.organization})` : ''} · {activeKpiTests.length} tests
+          </span>
+        ) : null}
       </div>
 
       <div className="asmt-view-header">

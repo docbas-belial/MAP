@@ -313,18 +313,75 @@ export default function CardsView() {
             const shootParts = [s2avg, s3avg, ftavg].filter(v => v > 0);
             const shootAvg = shootParts.length ? Math.round(shootParts.reduce((a, b) => a + b, 0) / shootParts.length) : 0;
 
-            const vo2vals = months.map(m => toNum(m.vo2)).filter(v => v !== null && v > 15);
+            const kpiProf = typeof window !== 'undefined' && typeof window.resolveKpiProfile === 'function'
+              ? window.resolveKpiProfile(p)
+              : null;
+            const enabledKpiIds = kpiProf?.config?.tests
+              ? kpiProf.config.tests.filter(t => t.enabled).map(t => t.id)
+              : ['beep_test', 'illinois'];
+
+            const getPhysVal = (m, id) => {
+              if (!m) return null;
+              if (id === 'beep_test') return toNum(m.beep);
+              if (id === 'illinois') return toNum(m.illinois);
+              return toNum(m.customTests?.[id]);
+            };
+
+            const endTestId = enabledKpiIds.includes('yoyo_test') && !enabledKpiIds.includes('beep_test')
+              ? 'yoyo_test'
+              : 'beep_test';
+            const agilTestId = enabledKpiIds.includes('t_test') && !enabledKpiIds.includes('illinois')
+              ? 't_test'
+              : enabledKpiIds.includes('lane_agility') && !enabledKpiIds.includes('illinois')
+                ? 'lane_agility'
+                : 'illinois';
+            const speedTestId = enabledKpiIds.includes('sprint_10m')
+              ? 'sprint_10m'
+              : enabledKpiIds.includes('sprint_20m')
+                ? 'sprint_20m'
+                : null;
+            const expTestId = enabledKpiIds.includes('standing_vertical')
+              ? 'standing_vertical'
+              : enabledKpiIds.includes('standing_broad')
+                ? 'standing_broad'
+                : null;
+
+            const endVals = months.map(m => getPhysVal(m, endTestId)).filter(v => v !== null && v > 0);
+            const endLast = avgOf(endVals, 1);
+
+            const vo2vals = months.map(m => {
+              const direct = toNum(m.vo2);
+              if (direct !== null && direct > 15) return direct;
+              if (endTestId === 'yoyo_test') {
+                const yy = getPhysVal(m, 'yoyo_test');
+                if (yy !== null && yy > 0) {
+                  const estDist = Math.max(160, (yy - 10) * 200);
+                  return Math.min(65, Math.max(36.4, estDist * 0.0084 + 36.4));
+                }
+              }
+              return null;
+            }).filter(v => v !== null && v > 15);
             const vo2 = avgOf(vo2vals, 1);
 
-            const illVals = months.map(m => toNum(m.illinois)).filter(v => v !== null && v > 5);
-            const illLast = avgOf(illVals, 1);
+            const agilMin = agilTestId === 'illinois' ? 5 : 3;
+            const agilVals = months.map(m => getPhysVal(m, agilTestId)).filter(v => v !== null && v > agilMin);
+            const agilLast = avgOf(agilVals, 1);
 
-            const beepVals = months.map(m => toNum(m.beep)).filter(v => v !== null && v > 0);
-            const beepLast = avgOf(beepVals, 1);
+            const speedVals = speedTestId ? months.map(m => getPhysVal(m, speedTestId)).filter(v => v !== null && v > 0.5) : [];
+            const speedLast = avgOf(speedVals, 2);
+
+            const expVals = expTestId ? months.map(m => getPhysVal(m, expTestId)).filter(v => v !== null && v > 5) : [];
+            const expLast = avgOf(expVals, 1);
 
             const attMonths = sortMonths(months.filter(m => m.att !== '' && m.att !== undefined && m.att !== null));
             const shootMonths = sortMonths(months.filter(m => m.shoot2 !== '' || m.shoot3 !== '' || m.shootFT !== ''));
-            const physMonths = sortMonths(months.filter(m => (m.beep !== '' && m.beep !== undefined && m.beep !== null) || (m.vo2 !== '' && m.vo2 !== undefined && m.vo2 !== null) || (m.illinois !== '' && m.illinois !== undefined && m.illinois !== null)));
+            const physMonths = sortMonths(months.filter(m =>
+              getPhysVal(m, endTestId) !== null ||
+              (m.vo2 !== '' && m.vo2 !== undefined && m.vo2 !== null) ||
+              getPhysVal(m, agilTestId) !== null ||
+              (speedTestId && getPhysVal(m, speedTestId) !== null) ||
+              (expTestId && getPhysVal(m, expTestId) !== null)
+            ));
 
             const canEditCard = sessionStorage.getItem('mo_role') === 'admin' || sessionStorage.getItem('mo_role') === 'pelatih';
             const perfLbl = window.perfLabel || ((v, type) => ['—', 'tag-x']);
@@ -480,15 +537,30 @@ export default function CardsView() {
 
                   <div className="att-months" style={{ marginBottom: '6px' }}>
                     {physMonths.length ? physMonths.map((m, mIdx) => {
-                      const bp = (m.beep !== '' && m.beep !== undefined && m.beep !== null) ? 'Lvl ' + m.beep : '—';
-                      const v2 = (m.vo2 !== '' && m.vo2 !== undefined && m.vo2 !== null) ? (+m.vo2).toFixed(1) : '—';
-                      const ag = (m.illinois !== '' && m.illinois !== undefined && m.illinois !== null) ? (+m.illinois).toFixed(1) + 's' : '—';
+                      const ev = getPhysVal(m, endTestId);
+                      const av = getPhysVal(m, agilTestId);
+                      const mv2 = toNum(m.vo2) ?? (endTestId === 'yoyo_test' && ev ? Math.min(65, Math.max(36.4, Math.max(160, (ev - 10) * 200) * 0.0084 + 36.4)) : null);
+                      const endHi = endTestId === 'yoyo_test' ? 18 : 10;
+                      const endMid = endTestId === 'yoyo_test' ? 15 : 8;
+                      const agilBase = agilTestId === 'illinois' ? 25 : 16;
+                      const agilHi = agilTestId === 'illinois' ? 8 : 5;
+                      const agilMid = agilTestId === 'illinois' ? 4 : 3;
                       return (
                         <div className="shoot-pill" key={m.label}>
                           <div className="shoot-pill-month">{m.label.slice(0, 3)}</div>
-                          <div className="shoot-pill-row"><span className="spl">Beep</span><span className="spv" style={{ color: bp !== '—' ? window.colorBar(+m.beep || 0, 10, 8) : '#D4B4B9' }}>{bp}{pillDelta(physMonths, mIdx, x => (x.beep !== '' && x.beep !== undefined && x.beep !== null && +x.beep > 0) ? +x.beep : null, '', false, 1)}</span></div>
-                          <div className="shoot-pill-row"><span className="spl">VO2</span><span className="spv" style={{ color: v2 !== '—' ? window.colorBar(+m.vo2 || 0, 55, 40) : '#D4B4B9' }}>{v2}{pillDelta(physMonths, mIdx, x => (x.vo2 !== '' && x.vo2 !== undefined && x.vo2 !== null && +x.vo2 > 15) ? +x.vo2 : null, '', false, 1)}</span></div>
-                          <div className="shoot-pill-row"><span className="spl">Agil</span><span className="spv" style={{ color: ag !== '—' ? window.colorBar(25 - (+m.illinois || 0), 8, 4) : '#D4B4B9' }}>{ag}{pillDelta(physMonths, mIdx, x => (x.illinois !== '' && x.illinois !== undefined && x.illinois !== null && +x.illinois > 5) ? +x.illinois : null, 's', true, 1)}</span></div>
+                          <div className="shoot-pill-row"><span className="spl">End</span><span className="spv" style={{ color: ev !== null ? window.colorBar(ev, endHi, endMid) : '#D4B4B9' }}>{ev !== null ? 'Lvl ' + ev : '—'}{pillDelta(physMonths, mIdx, x => getPhysVal(x, endTestId), '', false, 1)}</span></div>
+                          <div className="shoot-pill-row"><span className="spl">VO2</span><span className="spv" style={{ color: mv2 !== null ? window.colorBar(mv2, 55, 40) : '#D4B4B9' }}>{mv2 !== null ? mv2.toFixed(1) : '—'}{pillDelta(physMonths, mIdx, x => toNum(x.vo2), '', false, 1)}</span></div>
+                          <div className="shoot-pill-row"><span className="spl">Agil</span><span className="spv" style={{ color: av !== null ? window.colorBar(agilBase - av, agilHi, agilMid) : '#D4B4B9' }}>{av !== null ? av.toFixed(1) + 's' : '—'}{pillDelta(physMonths, mIdx, x => getPhysVal(x, agilTestId), 's', true, 1)}</span></div>
+                          {speedTestId && (() => {
+                            const sv = getPhysVal(m, speedTestId);
+                            return <div className="shoot-pill-row"><span className="spl">Spd</span><span className="spv" style={{ color: sv !== null ? window.colorBar(6 - sv, 2.5, 1.5) : '#D4B4B9' }}>{sv !== null ? sv.toFixed(2) + 's' : '—'}</span></div>;
+                          })()}
+                          {expTestId && (() => {
+                            const xv = getPhysVal(m, expTestId);
+                            const xHi = expTestId === 'standing_vertical' ? 55 : 220;
+                            const xMid = expTestId === 'standing_vertical' ? 40 : 185;
+                            return <div className="shoot-pill-row"><span className="spl">Pow</span><span className="spv" style={{ color: xv !== null ? window.colorBar(xv, xHi, xMid) : '#D4B4B9' }}>{xv !== null ? xv + 'cm' : '—'}</span></div>;
+                          })()}
                         </div>
                       );
                     }) :
@@ -496,16 +568,23 @@ export default function CardsView() {
                     }
                   </div>
 
-                  <div className="stat-row">
-                    <div className="stat-label">Beep Test</div>
-                    <div className="stat-bar-wrap">
-                      <div className="bar-bg"><div className="bar-fill" style={{ width: `${beepLast > 0 ? Math.min(beepLast / 16 * 100, 100) : 0}%`, background: beepLast > 0 ? window.colorBar(beepLast, 10, 8) : '#333' }}></div></div>
-                      <div className="stat-val" style={{ color: beepLast > 0 ? window.statColor(beepLast, 10, 8) : '#D4B4B9', whiteSpace: 'nowrap' }}>
-                        {beepLast > 0 ? 'Lvl ' + beepLast : '—'}
-                        {deltaBadge(physMonths, m => (m.beep !== '' && m.beep !== undefined && m.beep !== null && +m.beep > 0) ? +m.beep : null, '', false, 1)}
+                  {(() => {
+                    const endHi = endTestId === 'yoyo_test' ? 18 : 10;
+                    const endMid = endTestId === 'yoyo_test' ? 15 : 8;
+                    const endMax = endTestId === 'yoyo_test' ? 22 : 16;
+                    return (
+                      <div className="stat-row">
+                        <div className="stat-label">Endurance</div>
+                        <div className="stat-bar-wrap">
+                          <div className="bar-bg"><div className="bar-fill" style={{ width: `${endLast > 0 ? Math.min(endLast / endMax * 100, 100) : 0}%`, background: endLast > 0 ? window.colorBar(endLast, endHi, endMid) : '#333' }}></div></div>
+                          <div className="stat-val" style={{ color: endLast > 0 ? window.statColor(endLast, endHi, endMid) : '#D4B4B9', whiteSpace: 'nowrap' }}>
+                            {endLast > 0 ? 'Lvl ' + endLast : '—'}
+                            {deltaBadge(physMonths, m => getPhysVal(m, endTestId), '', false, 1)}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
+                    );
+                  })()}
 
                   <div className="stat-row">
                     <div className="stat-label">VO2max</div>
@@ -518,16 +597,61 @@ export default function CardsView() {
                     </div>
                   </div>
 
-                  <div className="stat-row" style={{ marginBottom: '4px' }}>
-                    <div className="stat-label">Agility</div>
-                    <div className="stat-bar-wrap">
-                      <div className="bar-bg"><div className="bar-fill" style={{ width: `${illLast > 0 ? Math.max(0, Math.min((25 - illLast) / 12 * 100, 100)) : 0}%`, background: illLast > 0 ? window.colorBar(25 - illLast, 8, 4) : '#333' }}></div></div>
-                      <div className="stat-val" style={{ color: illLast > 0 ? window.statColor(25 - illLast, 8, 4) : '#D4B4B9', whiteSpace: 'nowrap' }}>
-                        {illLast > 5 ? illLast.toFixed(1) + 's' : '—'}
-                        {deltaBadge(physMonths, m => (m.illinois !== '' && m.illinois !== undefined && m.illinois !== null && +m.illinois > 5) ? +m.illinois : null, 's', true, 1)}
+                  {(() => {
+                    const agilBase = agilTestId === 'illinois' ? 25 : 16;
+                    const agilSpan = agilTestId === 'illinois' ? 12 : 8;
+                    const agilHi = agilTestId === 'illinois' ? 8 : 5;
+                    const agilMid = agilTestId === 'illinois' ? 4 : 3;
+                    return (
+                      <div className="stat-row" style={{ marginBottom: speedTestId || expTestId ? undefined : '4px' }}>
+                        <div className="stat-label">Agility</div>
+                        <div className="stat-bar-wrap">
+                          <div className="bar-bg"><div className="bar-fill" style={{ width: `${agilLast > agilMin ? Math.max(0, Math.min((agilBase - agilLast) / agilSpan * 100, 100)) : 0}%`, background: agilLast > agilMin ? window.colorBar(agilBase - agilLast, agilHi, agilMid) : '#333' }}></div></div>
+                          <div className="stat-val" style={{ color: agilLast > agilMin ? window.statColor(agilBase - agilLast, agilHi, agilMid) : '#D4B4B9', whiteSpace: 'nowrap' }}>
+                            {agilLast > agilMin ? agilLast.toFixed(1) + 's' : '—'}
+                            {deltaBadge(physMonths, m => getPhysVal(m, agilTestId), 's', true, 1)}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
+                    );
+                  })()}
+
+                  {speedTestId && (() => {
+                    const sBase = speedTestId === 'sprint_10m' ? 2.8 : 4.6;
+                    const sSpan = speedTestId === 'sprint_10m' ? 1.3 : 1.8;
+                    const sHi = speedTestId === 'sprint_10m' ? 0.9 : 1.2;
+                    const sMid = speedTestId === 'sprint_10m' ? 0.5 : 0.7;
+                    return (
+                      <div className="stat-row" style={{ marginBottom: expTestId ? undefined : '4px' }}>
+                        <div className="stat-label">Speed</div>
+                        <div className="stat-bar-wrap">
+                          <div className="bar-bg"><div className="bar-fill" style={{ width: `${speedLast > 0 ? Math.max(0, Math.min((sBase - speedLast) / sSpan * 100, 100)) : 0}%`, background: speedLast > 0 ? window.colorBar(sBase - speedLast, sHi, sMid) : '#333' }}></div></div>
+                          <div className="stat-val" style={{ color: speedLast > 0 ? window.statColor(sBase - speedLast, sHi, sMid) : '#D4B4B9', whiteSpace: 'nowrap' }}>
+                            {speedLast > 0 ? speedLast.toFixed(2) + 's' : '—'}
+                            {deltaBadge(physMonths, m => getPhysVal(m, speedTestId), 's', true, 2)}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {expTestId && (() => {
+                    const xHi = expTestId === 'standing_vertical' ? 55 : 220;
+                    const xMid = expTestId === 'standing_vertical' ? 40 : 185;
+                    const xMax = expTestId === 'standing_vertical' ? 80 : 280;
+                    return (
+                      <div className="stat-row" style={{ marginBottom: '4px' }}>
+                        <div className="stat-label">Explosive</div>
+                        <div className="stat-bar-wrap">
+                          <div className="bar-bg"><div className="bar-fill" style={{ width: `${expLast > 0 ? Math.min(expLast / xMax * 100, 100) : 0}%`, background: expLast > 0 ? window.colorBar(expLast, xHi, xMid) : '#333' }}></div></div>
+                          <div className="stat-val" style={{ color: expLast > 0 ? window.statColor(expLast, xHi, xMid) : '#D4B4B9', whiteSpace: 'nowrap' }}>
+                            {expLast > 0 ? expLast + ' cm' : '—'}
+                            {deltaBadge(physMonths, m => getPhysVal(m, expTestId), 'cm', false, 1)}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {/* Chart Canvas */}

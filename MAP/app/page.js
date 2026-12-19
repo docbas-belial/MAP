@@ -9,6 +9,7 @@ import CardsView from '../components/cards/CardsView';
 import InputView from '../components/input/InputView';
 import CompetitionsView from '../components/competitions/CompetitionsView';
 import AccountsView from '../components/accounts/AccountsView';
+import KpiSetupView from '../components/kpi/KpiSetupView';
 import BulkMonthModal from '../components/modals/BulkMonthModal';
 import QuickAddModal from '../components/modals/QuickAddModal';
 
@@ -31,6 +32,7 @@ export default function Home() {
       <InputView />
       <CompetitionsView />
       <AccountsView />
+      <KpiSetupView />
       <BulkMonthModal />
       <QuickAddModal />
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { KPI_TEST_CATALOG } from '@/lib/kpi-engine';
 
 // View Input Pemain dipindahkan dari public/js/features/input-view.js + app/body_markup.html.
 // Data, state global (players, curId, curMonth), dan kalkulasi skor tetap di input-view.js
@@ -26,7 +27,12 @@ const formFromMonth = (m) => ({
   shuttle: m?.shuttle || '',
   illinois: m?.illinois ?? '',
   eff: m?.eff ?? '',
+  customTests: { ...(m?.customTests || {}) },
 });
+
+const EXTRA_PHYS_TESTS = KPI_TEST_CATALOG.filter(
+  (t) => t.category !== 'shooting' && t.id !== 'beep_test' && t.id !== 'illinois'
+);
 
 const formatPts = (v) => (v !== null && v !== undefined ? `${v}pt` : '—');
 
@@ -143,6 +149,13 @@ export default function InputView() {
 
   const updateField = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const updateCustomTest = (testId, value) => {
+    setForm((prev) => ({
+      ...prev,
+      customTests: { ...(prev.customTests || {}), [testId]: value },
+    }));
   };
 
   // Hitung live preview skor untuk input aktif
@@ -700,6 +713,47 @@ export default function InputView() {
                           {vo2Label}
                         </span>
                       </div>
+
+                      {EXTRA_PHYS_TESTS.map((t) => {
+                        const rawVal = form.customTests?.[t.id] ?? '';
+                        const activeProfile =
+                          typeof window !== 'undefined' && typeof window.resolveKpiProfile === 'function' && selectedPlayer
+                            ? window.resolveKpiProfile(selectedPlayer)
+                            : null;
+                        const pts =
+                          rawVal !== '' && typeof window !== 'undefined' && typeof window.evalKpiMetric === 'function'
+                            ? window.evalKpiMetric(t.id, rawVal, activeProfile)
+                            : null;
+                        return (
+                          <div className="inp-row" key={t.id}>
+                            <span className="inp-label">{t.name}</span>
+                            <input
+                              className="inp-num"
+                              type="number"
+                              step={t.unit === 'detik' ? '0.01' : '0.1'}
+                              min="0"
+                              placeholder={t.unit}
+                              disabled={isCoach}
+                              style={isCoach ? { opacity: 0.55, cursor: 'not-allowed' } : undefined}
+                              value={rawVal}
+                              onChange={(e) => updateCustomTest(t.id, e.target.value)}
+                            />
+                            <span className="inp-unit">{t.unit === 'detik' ? 's' : t.unit}</span>
+                            <span className="inp-hint">
+                              {t.category === 'endurance'
+                                ? 'Endurance'
+                                : t.category === 'agility'
+                                  ? 'Agility'
+                                  : t.category === 'speed'
+                                    ? 'Speed'
+                                    : 'Explosive Power'}
+                            </span>
+                            <span className="inp-pts-live">
+                              {formatPts(pts)}
+                            </span>
+                          </div>
+                        );
+                      })}
                     </div>
 
                     {/* SCORES */}
