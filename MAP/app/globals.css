@@ -1,11 +1,18 @@
-/* Global CSS - loaded by Next.js App Router */
-@import url('/css/base.css');
-@import url('/css/layout.css');
-@import url('/css/auth.css');
-@import url('/css/dashboard.css');
-@import url('/css/input-form.css');
-@import url('/css/assessment.css');
-@import url('/css/absensi.css');
-@import url('/css/cards.css');
-@import url('/css/competitions.css');
-@import url('/css/responsive.css');
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme {
+  --color-map-bg: #1B070B;
+  --color-map-surface: #2A0B12;
+  --color-map-card: #38101A;
+  --color-map-maroon-dark: #5C1120;
+  --color-map-maroon: #8C162A;
+  --color-map-crimson: #B82538;
+  --color-map-gold: #F5C518;
+  --color-map-cream: #FAF0E6;
+
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Barlow Condensed", "Oswald", sans-serif;
+  --font-bebas: "Bebas Neue", sans-serif;
+}
