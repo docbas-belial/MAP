@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { toPng } from "html-to-image";
 import "./artboard.css";
 
@@ -559,21 +558,21 @@ export default function ExportStudio() {
               </div>
             </div>
           </div>
-          <Link
+          <a
             href="/"
             className="rounded-md border border-map-gold/30 bg-[#2a0b12] px-2.5 py-1 text-[11px] font-semibold text-map-cream transition hover:border-map-gold hover:text-map-gold"
           >
             ← Back
-          </Link>
+          </a>
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto p-4">
           {authState === "unauth" && (
             <div className="rounded-lg border border-amber-400/30 bg-amber-950/40 p-2.5 text-[11px] text-amber-200">
               Login session not found. Please{" "}
-              <Link href="/" className="font-bold underline">
+              <a href="/" className="font-bold underline">
                 sign in on the main page
-              </Link>{" "}
+              </a>{" "}
               to load live data.
             </div>
           )}
