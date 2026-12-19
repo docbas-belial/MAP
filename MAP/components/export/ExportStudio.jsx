@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toPng } from "html-to-image";
+import { KPI_TEST_CATALOG, getDefaultKpiPreset } from "@/lib/kpi-engine";
 import "./artboard.css";
 
 const TEMPLATES = {
@@ -157,6 +158,7 @@ export default function ExportStudio() {
   const [selectedAge, setSelectedAge] = useState("ALL");
   const [selectedSchool, setSelectedSchool] = useState("ALL");
   const [selectedGender, setSelectedGender] = useState("ALL");
+  const [kpiProfiles, setKpiProfiles] = useState([]);
 
   const stageRef = useRef(null);
   const artboardRef = useRef(null);
@@ -183,13 +185,18 @@ export default function ExportStudio() {
     let cancelled = false;
     (async () => {
       try {
-        const [sessRes, seasonsRes] = await Promise.all([
+        const [sessRes, seasonsRes, kpiRes] = await Promise.all([
           fetch("/api/auth/session", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ token }),
           }).then((r) => r.json()),
           fetch(`/api/seasons?token=${encodeURIComponent(token)}`).then((r) => r.json()),
+          fetch("/api/kpi", {
+            headers: { Authorization: `Bearer ${token}` },
+          })
+            .then((r) => r.json())
+            .catch(() => ({ success: false, profiles: [] })),
         ]);
         if (cancelled) return;
         if (!sessRes?.valid) {
@@ -198,6 +205,9 @@ export default function ExportStudio() {
         }
         setAuthState("ok");
         setExportedBy(sessRes.name || sessRes.username || "Coach");
+        if (kpiRes?.success && Array.isArray(kpiRes.profiles)) {
+          setKpiProfiles(kpiRes.profiles);
+        }
 
         const list = seasonsRes?.seasons || [];
         setSeasons(list);
@@ -467,6 +477,51 @@ export default function ExportStudio() {
     };
   }, [filteredPlayers, filteredSessions, periodMode]);
 
+  const orderedPhysTests = useMemo(() => {
+    const rawTeam =
+      selectedTeam !== "ALL"
+        ? selectedTeam
+        : filteredPlayers[0]?.team || "SMA";
+    const kpiTeam = rawTeam === "KU" ? "CLUB" : rawTeam;
+    const kpiGender = selectedGender !== "ALL" ? selectedGender : "Putra";
+    const kpiAge =
+      kpiTeam === "CLUB"
+        ? selectedAge !== "ALL"
+          ? Number(selectedAge.replace(/[^0-9]/g, "")) || 14
+          : 14
+        : null;
+
+    const matched =
+      kpiProfiles.find(
+        (p) =>
+          String(p.level || "").toUpperCase() === kpiTeam &&
+          p.gender === kpiGender &&
+          (kpiTeam !== "CLUB" || Number(String(p.age_group || "").replace(/[^0-9]/g, "")) === kpiAge)
+      ) ||
+      kpiProfiles.find(
+        (p) => String(p.level || "").toUpperCase() === kpiTeam && p.gender === kpiGender
+      ) ||
+      getDefaultKpiPreset(kpiTeam, kpiTeam === "CLUB" ? `U${kpiAge}` : "ALL", kpiGender);
+
+    const enabledTests = matched?.config?.tests
+      ? matched.config.tests.filter((t) => t.enabled).map((t) => t.id)
+      : Array.isArray(matched?.tests)
+      ? matched.tests.filter((t) => t.enabled).map((t) => t.id)
+      : null;
+
+    const selectedIds = enabledTests && enabledTests.length > 0
+      ? enabledTests
+      : ["beep_test", "illinois"];
+
+    const physList = KPI_TEST_CATALOG.filter(
+      (t) => t.category !== "shooting" && selectedIds.includes(t.id)
+    );
+    if (physList.length > 0) return physList;
+    return KPI_TEST_CATALOG.filter(
+      (t) => t.id === "beep_test" || t.id === "illinois"
+    );
+  }, [kpiProfiles, selectedTeam, selectedGender, selectedAge, filteredPlayers]);
+
   const assessmentRows = useMemo(() => {
     return filteredPlayers.map((p) => {
       const pMonths = p.months || [];
@@ -486,7 +541,20 @@ export default function ExportStudio() {
 
       const beepAvg = safeAvg(scoped.map((m) => m.beep));
       const vo2Avg = safeAvg(scoped.map((m) => m.vo2));
+      const illAvg = safeAvg(scoped.map((m) => m.illinois));
       const agiAvg = safeAvg(scoped.map((m) => Number(m.illinois) || Number(m.tTest) || 0));
+
+      const physValues = {
+        beep_test: beepAvg,
+        yoyo_test: safeAvg(scoped.map((m) => m.customTests?.yoyo_test)),
+        illinois: illAvg,
+        t_test: safeAvg(scoped.map((m) => m.customTests?.t_test)),
+        lane_agility: safeAvg(scoped.map((m) => m.customTests?.lane_agility)),
+        sprint_10m: safeAvg(scoped.map((m) => m.customTests?.sprint_10m)),
+        sprint_20m: safeAvg(scoped.map((m) => m.customTests?.sprint_20m)),
+        standing_vertical: safeAvg(scoped.map((m) => m.customTests?.standing_vertical)),
+        standing_broad: safeAvg(scoped.map((m) => m.customTests?.standing_broad)),
+      };
 
       return {
         id: p.id,
@@ -498,6 +566,7 @@ export default function ExportStudio() {
         beep: beepAvg > 0 ? (Number.isInteger(beepAvg) ? beepAvg : Number(beepAvg.toFixed(1))) : "-",
         vo2: vo2Avg,
         agility: agiAvg,
+        physValues,
       };
     });
   }, [filteredPlayers, periodMode, selectedMonth, periodMeta.monthSet]);
@@ -1091,9 +1160,12 @@ export default function ExportStudio() {
                             <th className="px-3 py-2.5 text-center">2-POINT</th>
                             <th className="px-3 py-2.5 text-center">3-POINT</th>
                             <th className="px-3 py-2.5 text-center">FREE THROW</th>
-                            <th className="px-3 py-2.5 text-center">BEEP TEST</th>
-                            <th className="px-3 py-2.5 text-center">VO2MAX</th>
-                            <th className="px-3 py-2.5 text-center">AGILITY (S)</th>
+                            {orderedPhysTests.map((t) => (
+                              <th key={t.id} className="px-3 py-2.5 text-center">
+                                <div>{(t.label || t.id).toUpperCase()}</div>
+                                <div className="text-[9px] font-normal text-[var(--ab-muted)]">{t.unit}</div>
+                              </th>
+                            ))}
                           </tr>
                         </thead>
                         <tbody>
@@ -1109,13 +1181,31 @@ export default function ExportStudio() {
                                   <div className="text-[11px] text-[var(--ab-gold)]">{pctVal}%</div>
                                 </td>
                               ))}
-                              <td className="px-3 py-2 text-center font-semibold">{p.beep}</td>
-                              <td className="px-3 py-2 text-center font-bold text-[var(--ab-good)]">
-                                {p.vo2 > 0 ? p.vo2.toFixed(1) : "-"}
-                              </td>
-                              <td className="px-3 py-2 text-center font-bold text-[var(--ab-teal)]">
-                                {p.agility > 0 ? `${p.agility.toFixed(2)}s` : "-"}
-                              </td>
+                              {orderedPhysTests.map((t) => {
+                                const v = Number(p.physValues?.[t.id] || 0);
+                                let display = "-";
+                                if (v > 0) {
+                                  if (t.unit === "detik") display = `${v.toFixed(2)}s`;
+                                  else if (Number.isInteger(v)) display = String(v);
+                                  else display = v.toFixed(1);
+                                }
+                                const tone =
+                                  t.category === "endurance"
+                                    ? "text-[var(--ab-good)]"
+                                    : t.category === "agility" || t.category === "speed"
+                                    ? "text-[var(--ab-teal)]"
+                                    : "text-[var(--ab-gold)]";
+                                return (
+                                  <td key={t.id} className={`px-3 py-2 text-center font-bold ${tone}`}>
+                                    <div>{display}</div>
+                                    {t.id === "beep_test" && p.vo2 > 0 && (
+                                      <div className="text-[10px] font-normal text-[var(--ab-muted)]">
+                                        VO2 {p.vo2.toFixed(1)}
+                                      </div>
+                                    )}
+                                  </td>
+                                );
+                              })}
                             </tr>
                           ))}
                         </tbody>

@@ -166,7 +166,8 @@ export async function GET(request) {
         coach: m.coach || 0,
         hustle: m.hustle || 0,
         iq: m.iq || 0,
-        leadership: m.leadership || 0
+        leadership: m.leadership || 0,
+        customTests: (m.custom_tests && typeof m.custom_tests === 'object' && !Array.isArray(m.custom_tests)) ? m.custom_tests : {}
       });
     });
 
@@ -321,6 +322,8 @@ export async function POST(request) {
 
     const { error: gradeColErr } = await supabaseAdmin.from('player_months').select('grade').limit(1);
     const hasGradeCol = !gradeColErr;
+    const { error: customTestsColErr } = await supabaseAdmin.from('player_months').select('custom_tests').limit(1);
+    const hasCustomTestsCol = !customTestsColErr;
 
     // Extract sessions sentinel
     const sentinel = rawPlayers.find(x => x.__absSessions);
@@ -478,6 +481,10 @@ export async function POST(request) {
             leadership: Number(m.leadership) || 0
           };
           if (hasGradeCol) monthRow.grade = m.grade || p.kelas || '';
+          if (hasCustomTestsCol) {
+            const ct = (m.customTests && typeof m.customTests === 'object' && !Array.isArray(m.customTests)) ? m.customTests : {};
+            monthRow.custom_tests = ct;
+          }
           monthRowsMap.set(key, monthRow);
         }
       }

@@ -45,6 +45,13 @@ function asmApplyDraft(p, draft, month, year) {
   var beep = asmStr(draft.beep).trim();
   var shuttle = asmStr(draft.shuttle).trim();
   var ill = asmStr(draft.ill).trim();
+  var rawCustom = (draft.customTests && typeof draft.customTests === 'object') ? draft.customTests : {};
+  var cleanCustom = {};
+  Object.keys(rawCustom).forEach(function (k) {
+    var val = asmStr(rawCustom[k]).trim();
+    if (val !== '') cleanCustom[k] = val;
+  });
+  var hasCustom = Object.keys(cleanCustom).length > 0;
 
   if (s2a > 0 && s2m > s2a) return { ok: false, message: '2PT Made>' + s2a };
   if (s3a > 0 && s3m > s3a) return { ok: false, message: '3PT Made>' + s3a };
@@ -52,7 +59,7 @@ function asmApplyDraft(p, draft, month, year) {
 
   var mExist = asmFindMonth(p, month, year);
   // Bulan belum ada & semua field kosong -> jangan buat entri baru.
-  if (!mExist && !s2m && !s2a && !s3m && !s3a && !ftm && !fta && !beep && !ill) {
+  if (!mExist && !s2m && !s2a && !s3m && !s3a && !ftm && !fta && !beep && !ill && !hasCustom) {
     return { ok: true, skipped: true, created: false };
   }
 
@@ -68,6 +75,7 @@ function asmApplyDraft(p, draft, month, year) {
   m.beep = beep; m.shuttle = shuttle;
   m.vo2 = beep ? calcVO2max(beep, shuttle) : '';
   m.illinois = ill;
+  m.customTests = cleanCustom;
 
   return { ok: true, skipped: false, created: !mExist };
 }

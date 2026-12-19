@@ -98,51 +98,7 @@ function getSchoolList(catFilter, genderFilter){
   return [...set].sort((a,b) => a.localeCompare(b));
 }
 
-function sAtt(v){v=+v;if(isNaN(v))return 0;return v>=90?25:v>=80?20:v>=70?15:v>=60?10:v>=50?5:1}
-function s2PT(v){v=+v;if(isNaN(v))return 0;return v>=70?5:v>=50?4:v>=30?3:v>=10?2:1}
-function s3PT(v){v=+v;if(isNaN(v))return 0;return v>=50?5:v>=40?4:v>=30?3:v>=20?2:1}
-function sFT(v){v=+v;if(isNaN(v))return 0;return v>=90?5:v>=70?4:v>=50?3:v>=30?2:1}
-function sBeep(v){v=+v;if(isNaN(v)||v==='')return 0;return v>=10?10:v>=9?8:v>=8?6:v>=7?4:2}
-function sIll(v,g){v=+v;if(isNaN(v)||v==='')return 0;return g==='Putra'?(v<=15.2?5:v<=16.1?4:v<=18.1?3:v<=19.3?2:1):(v<=17.0?5:v<=17.9?4:v<=21.7?3:v<=23.0?2:1)}
-function sEff(v){v=+v;if(isNaN(v)||v==='')return 0;return v>=15?25:v>=10?20:v>=5?15:v>=1?10:5}
-function sRub(m){return(+m.coach||0)+(+m.hustle||0)+(+m.iq||0)+(+m.leadership||0)}
-function scoreMonth(m,g,inR){
-  const att=m.att!==''?sAtt(m.att):0;
-  const shoot=(m.shoot2!==''||m.shoot3!==''||m.shootFT!=='')?s2PT(m.shoot2)+s3PT(m.shoot3)+sFT(m.shootFT):0;
-  const phys=(m.beep!==''||m.illinois!=='')?sBeep(m.beep)+sIll(m.illinois,g):0;
-  const scrim=(inR&&m.eff!=='')?sEff(m.eff):0;
-  const rubric=inR?sRub(m):0;
-  return{att,shoot,phys,scrim,rubric,total:att+shoot+phys+scrim+rubric}
-}
-function totals(p){
-  const months=p.months||[];
-  const avg=arr=>arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:null;
-
-  const attVals=months.map(m=>(m.att!==''&&m.att!==undefined&&m.att!==null)?+m.att:null).filter(v=>v!==null&&!isNaN(v));
-  const attAvg=avg(attVals);
-  const att=attAvg!==null?sAtt(attAvg):0;
-
-  const s2Vals=months.map(m=>m.shoot2!==''?+m.shoot2:0).filter(v=>v>0);
-  const s3Vals=months.map(m=>m.shoot3!==''?+m.shoot3:0).filter(v=>v>0);
-  const ftVals=months.map(m=>m.shootFT!==''?+m.shootFT:0).filter(v=>v>0);
-  const s2Avg=avg(s2Vals), s3Avg=avg(s3Vals), ftAvg=avg(ftVals);
-  const shoot=(s2Avg!==null?s2PT(s2Avg):0)+(s3Avg!==null?s3PT(s3Avg):0)+(ftAvg!==null?sFT(ftAvg):0);
-
-  const beepVals=months.map(m=>m.beep!==''?+m.beep:0).filter(v=>v>0);
-  const illVals=months.map(m=>m.illinois!==''?+m.illinois:0).filter(v=>v>5);
-  const beepAvg=avg(beepVals), illAvg=avg(illVals);
-  const phys=(beepAvg!==null?sBeep(beepAvg):0)+(illAvg!==null?sIll(illAvg,p.gender):0);
-
-  const effVals=p.inRoster?months.map(m=>(m.eff!==''&&m.eff!==undefined&&m.eff!==null)?+m.eff:null).filter(v=>v!==null&&!isNaN(v)):[];
-  const effAvg=avg(effVals);
-  const scrim=(p.inRoster&&effAvg!==null)?sEff(effAvg):0;
-
-  const rubVals=p.inRoster?months.map(m=>sRub(m)).filter(v=>v>0):[];
-  const rubAvg=avg(rubVals);
-  const rubric=(p.inRoster&&rubAvg!==null)?Math.round(rubAvg):0;
-
-  return{att,shoot,phys,scrim,rubric,total:att+shoot+phys+scrim+rubric};
-}
+// Scoring helpers (sAtt..totals) live in public/js/core/scoring.js (KPI-aware).
 
 // ── Filter state (shim: sekarang dikelola React lewat bridge; cardCharts & kelasFilter ada di config.js) ──
 let _cardCat = 'none', _cardGender = 'all', _cardSchool = 'all';
@@ -434,9 +390,21 @@ window.__mapCardsBridge = {
           return decimals === 0 ? Math.round(res) : res;
         };
 
+        const kpiProf = typeof window.resolveKpiProfile === 'function' ? window.resolveKpiProfile(p) : null;
+        const enabledIds = kpiProf && kpiProf.config && Array.isArray(kpiProf.config.tests)
+          ? kpiProf.config.tests.filter(t => t.enabled).map(t => t.id)
+          : ['beep_test', 'illinois'];
+
         const illVals = months.map(m => toNum(m.illinois)).filter(v => v !== null && v > 5);
+        const tTestVals = months.map(m => toNum(m.customTests && m.customTests.t_test)).filter(v => v !== null && v > 3);
+        const laneVals = months.map(m => toNum(m.customTests && m.customTests.lane_agility)).filter(v => v !== null && v > 3);
         const illAvg = safeAvg(illVals);
-        const agilityNorm = illAvg > 5 ? Math.max(0, Math.min(Math.round((25 - illAvg) / 12 * 100), 100)) : 0;
+        const altAgilAvg = illAvg > 5 ? illAvg : safeAvg(tTestVals.length ? tTestVals : laneVals);
+        const agilityNorm = illAvg > 5
+          ? Math.max(0, Math.min(Math.round((25 - illAvg) / 12 * 100), 100))
+          : altAgilAvg > 3
+            ? Math.max(0, Math.min(Math.round((16 - altAgilAvg) / 8 * 100), 100))
+            : 0;
 
         const s2v = months.map(m => toNum(m.shoot2)).filter(v => v !== null && v > 0);
         const s3v = months.map(m => toNum(m.shoot3)).filter(v => v !== null && v > 0);
@@ -446,7 +414,31 @@ window.__mapCardsBridge = {
         const fta = safeAvg(ftv, 0);
         const vo2v = months.map(m => toNum(m.vo2)).filter(v => v !== null && v > 15);
         const vo2 = safeAvg(vo2v);
-        const vo2Norm = vo2 > 15 ? Math.max(0, Math.min(Math.round((vo2 - 10) / 55 * 100), 100)) : 0;
+        const yoyoVals = months.map(m => toNum(m.customTests && m.customTests.yoyo_test)).filter(v => v !== null && v > 0);
+        const yoyoAvg = safeAvg(yoyoVals);
+        const vo2Norm = vo2 > 15
+          ? Math.max(0, Math.min(Math.round((vo2 - 10) / 55 * 100), 100))
+          : yoyoAvg > 0
+            ? Math.max(0, Math.min(Math.round(yoyoAvg / 22 * 100), 100))
+            : 0;
+
+        const hasSpeed = enabledIds.includes('sprint_10m') || enabledIds.includes('sprint_20m');
+        const sp10 = months.map(m => toNum(m.customTests && m.customTests.sprint_10m)).filter(v => v !== null && v > 0.5);
+        const sp20 = months.map(m => toNum(m.customTests && m.customTests.sprint_20m)).filter(v => v !== null && v > 0.5);
+        const is10m = enabledIds.includes('sprint_10m') || (!enabledIds.includes('sprint_20m') && sp10.length > 0);
+        const speedAvg = safeAvg(is10m ? sp10 : sp20);
+        const speedNorm = speedAvg > 0.5
+          ? Math.max(0, Math.min(Math.round(((is10m ? 2.8 : 4.6) - speedAvg) / (is10m ? 1.3 : 1.8) * 100), 100))
+          : 0;
+
+        const hasExp = enabledIds.includes('standing_vertical') || enabledIds.includes('standing_broad');
+        const vertVals = months.map(m => toNum(m.customTests && m.customTests.standing_vertical)).filter(v => v !== null && v > 5);
+        const broadVals = months.map(m => toNum(m.customTests && m.customTests.standing_broad)).filter(v => v !== null && v > 30);
+        const isVert = enabledIds.includes('standing_vertical') || (!enabledIds.includes('standing_broad') && vertVals.length > 0);
+        const expAvg = safeAvg(isVert ? vertVals : broadVals);
+        const expNorm = expAvg > 5
+          ? Math.max(0, Math.min(Math.round(expAvg / (isVert ? 80 : 280) * 100), 100))
+          : 0;
 
         // Sync radar color with card stat numbers
         const tierOf = (val, hi, mid, hasData) => {
@@ -454,22 +446,44 @@ window.__mapCardsBridge = {
           return val >= hi ? 2 : val >= mid ? 1 : 0;
         };
         const tierRGB = t => t === 2 ? '46,204,113' : t === 1 ? '245,197,24' : t === 0 ? '232,68,90' : '122,150,200';
-        const tAgil = tierOf(25 - illAvg, 8, 4, illAvg > 5);
+        const tAgil = illAvg > 5
+          ? tierOf(25 - illAvg, 8, 4, true)
+          : tierOf(agilityNorm, 70, 45, altAgilAvg > 3);
         const t2PT = tierOf(s2a, 60, 45, s2a > 0);
         const t3PT = tierOf(s3a, 40, 30, s3a > 0);
         const tFT = tierOf(fta, 80, 60, fta > 0);
-        const tVO2 = tierOf(vo2, 55, 40, vo2 > 15);
-        const pointColors = [tAgil, t2PT, t3PT, tFT, tVO2].map(t => `rgba(${tierRGB(t)},1)`);
-        const validTiers = [tAgil, t2PT, t3PT, tFT, tVO2].filter(t => t !== null);
+        const tVO2 = vo2 > 15
+          ? tierOf(vo2, 55, 40, true)
+          : tierOf(yoyoAvg, 18, 15, yoyoAvg > 0);
+
+        const radarLabels = ['Agility', '2PT', '3PT', 'Free Throw', 'Endurance'];
+        const radarData = [agilityNorm, s2a, s3a, fta, vo2Norm];
+        const radarTiers = [tAgil, t2PT, t3PT, tFT, tVO2];
+        const radarTipLabels = ['Agility (avg)', '2PT %', '3PT %', 'FT %', 'Endurance (norm)'];
+        if (hasSpeed) {
+          radarLabels.push('Speed');
+          radarData.push(speedNorm);
+          radarTiers.push(tierOf(speedNorm, 70, 45, speedAvg > 0.5));
+          radarTipLabels.push('Speed (norm)');
+        }
+        if (hasExp) {
+          radarLabels.push('Explosive');
+          radarData.push(expNorm);
+          radarTiers.push(tierOf(expAvg, isVert ? 55 : 220, isVert ? 40 : 185, expAvg > 5));
+          radarTipLabels.push('Explosive (norm)');
+        }
+
+        const pointColors = radarTiers.map(t => `rgba(${tierRGB(t)},1)`);
+        const validTiers = radarTiers.filter(t => t !== null);
         const avgTier = validTiers.length ? validTiers.reduce((a, b) => a + b, 0) / validTiers.length : null;
         const radarRGB = avgTier === null ? '122,150,200' : avgTier >= 1.5 ? '46,204,113' : avgTier >= 0.75 ? '245,197,24' : '232,68,90';
 
         cardCharts[p.id] = new window.Chart(el, {
           type: 'radar',
           data: {
-            labels: ['Agility', '2PT', '3PT', 'Free Throw', 'VO2max'],
+            labels: radarLabels,
             datasets: [{
-              data: [agilityNorm, s2a, s3a, fta, vo2Norm],
+              data: radarData,
               borderColor: `rgba(${radarRGB},0.9)`,
               backgroundColor: `rgba(${radarRGB},0.14)`,
               pointBackgroundColor: pointColors,
@@ -486,9 +500,8 @@ window.__mapCardsBridge = {
               tooltip: {
                 callbacks: {
                   label: ctx => {
-                    const lbs = ['Agility (avg)', '2PT %', '3PT %', 'FT %', 'VO2 (norm)'];
-                    if (ctx.dataIndex === 0 && illAvg > 5) return ` ${lbs[0]}: ${ctx.raw} (${illAvg.toFixed(1)}s)`;
-                    return ` ${lbs[ctx.dataIndex]}: ${ctx.raw}`;
+                    if (ctx.dataIndex === 0 && illAvg > 5) return ` ${radarTipLabels[0]}: ${ctx.raw} (${illAvg.toFixed(1)}s)`;
+                    return ` ${radarTipLabels[ctx.dataIndex] || ctx.label}: ${ctx.raw}`;
                   }
                 }
               }
@@ -558,8 +571,6 @@ window.statColor = statColor;
 window.attColor = attColor;
 window.perfLabel = perfLabel;
 window.momDeltaBadge = momDeltaBadge;
-window.totals = totals;
-window.scoreMonth = scoreMonth;
 window.escHtml = escHtml;
 window.matchGradeFilter = matchGradeFilter;
 window.matchSchool = matchSchool;

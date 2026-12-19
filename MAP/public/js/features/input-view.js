@@ -182,6 +182,14 @@ window.__mapInputBridge = {
     m.shuttle = form.shuttle || '';
     m.illinois = form.illinois;
     m.vo2 = m.beep ? calcVO2max(m.beep, m.shuttle) : '';
+    if (form.customTests && typeof form.customTests === 'object') {
+      const cleaned = {};
+      Object.keys(form.customTests).forEach(k => {
+        const v = form.customTests[k];
+        if (v !== '' && v !== null && v !== undefined) cleaned[k] = v;
+      });
+      m.customTests = cleaned;
+    }
     if (p.inRoster) m.eff = form.eff;
 
     savePlayers();

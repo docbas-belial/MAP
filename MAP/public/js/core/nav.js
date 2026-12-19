@@ -1,10 +1,10 @@
 // ════════════ NAV ════════════
-const TITLES={dashboard:'📊 Dashboard',rankings:'🏆 Player Rankings',input:'✏️ Input Data',roster:'⭐ Roster 12',cards:'🃏 Player Cards',absensi:'✅ Training Attendance',assessment:'📋 Assessment',competitions:'🏆 Statistics Competitions',accounts:'👥 Account Center'};
+const TITLES={dashboard:'📊 Dashboard',rankings:'🏆 Player Rankings',input:'✏️ Input Data',roster:'⭐ Roster 12',cards:'🃏 Player Cards',absensi:'✅ Training Attendance',assessment:'📋 Assessment',competitions:'🏆 Statistics Competitions',accounts:'👥 Account Center',kpi:'🎯 KPI Standard'};
 
 // Views that can be reached from the URL. "input" has no sidebar button but is
 // opened from dashboard rows, so it is allowed wherever the dashboard is.
 const VIEWS_PER_ROLE={
-  admin:   ["dashboard","rankings","input","roster","cards","absensi","assessment","competitions","accounts"],
+  admin:   ["dashboard","rankings","input","roster","cards","absensi","assessment","competitions","accounts","kpi"],
   pelatih: ["dashboard","rankings","input","roster","absensi","competitions"],
   guru:    ["dashboard","rankings","input","roster","absensi"],
   pemain:  ["cards","competitions"]
@@ -96,6 +96,7 @@ function switchView(name, opts){
   if(name==='assessment')renderAssessmentView();
   if(name==='competitions' && typeof loadCompetitionStats==='function')loadCompetitionStats();
   if(name==='accounts' && typeof loadAccountsCenter==='function')loadAccountsCenter();
+  if(name==='kpi' && typeof window!=='undefined')window.dispatchEvent(new CustomEvent('map:kpi-open'));
 }
 
 // Browser back/forward should move between app views instead of leaving the app.
