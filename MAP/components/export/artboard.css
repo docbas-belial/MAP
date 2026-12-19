@@ -1,0 +1,200 @@
+.preview-stage {
+  background-color: #0b0405;
+  background-image: radial-gradient(rgba(212, 175, 55, 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.artboard {
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  transform-origin: top left;
+  font-family: "Inter", sans-serif;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+}
+
+.artboard.theme-dark {
+  --ab-bg: #180608;
+  --ab-bg-grad: linear-gradient(145deg, #180608 0%, #20090c 55%, #180608 100%);
+  --ab-surface: #250b0e;
+  --ab-surface-2: #2f0e13;
+  --ab-row-odd: #250b0e;
+  --ab-row-even: #1e080b;
+  --ab-border: rgba(229, 181, 79, 0.22);
+  --ab-border-soft: rgba(251, 245, 236, 0.09);
+  --ab-gold: #e5b54f;
+  --ab-gold-dim: #d4a644;
+  --ab-accent: #c81e2b;
+  --ab-text: #fbf5ec;
+  --ab-muted: #c8b2a6;
+  --ab-header-bg: linear-gradient(100deg, #2b090e 0%, #1d0609 65%, #340b11 100%);
+  --ab-th-bg: #2f0e13;
+  --ab-th-text: #e5b54f;
+  --ab-footer-bg: rgba(24, 6, 8, 0.85);
+  --ab-h-bg: #15803d;
+  --ab-h-fg: #dcfce7;
+  --ab-s-bg: #b91c1c;
+  --ab-s-fg: #fee2e2;
+  --ab-i-bg: #b45309;
+  --ab-i-fg: #fef3c7;
+  --ab-a-bg: #334155;
+  --ab-a-fg: #e2e8f0;
+  --ab-good: #22c55e;
+  --ab-teal: #2dd4bf;
+  --ab-mid: #f59e0b;
+  --ab-low: #ef4444;
+  --ab-bar-track: rgba(255, 255, 255, 0.12);
+  --ab-zero: rgba(200, 178, 166, 0.34);
+  --ab-pill-s-bg: rgba(239, 68, 68, 0.2);
+  --ab-pill-s-fg: #fca5a5;
+  --ab-pill-i-bg: rgba(245, 158, 11, 0.2);
+  --ab-pill-i-fg: #fcd34d;
+  --ab-pill-a-bg: rgba(148, 163, 184, 0.2);
+  --ab-pill-a-fg: #cbd5e1;
+}
+
+.artboard.theme-light {
+  --ab-bg: #ffffff;
+  --ab-bg-grad: #ffffff;
+  --ab-surface: #faf7f4;
+  --ab-surface-2: #f4eee9;
+  --ab-row-odd: #ffffff;
+  --ab-row-even: #faf7f4;
+  --ab-border: #e2d6ce;
+  --ab-border-soft: #ebe1da;
+  --ab-gold: #a67617;
+  --ab-gold-dim: #b88725;
+  --ab-accent: #4a1118;
+  --ab-text: #1f1616;
+  --ab-muted: #6e5752;
+  --ab-header-bg: linear-gradient(100deg, #4a1118 0%, #3a0c12 100%);
+  --ab-th-bg: #f1e9e3;
+  --ab-th-text: #4a1118;
+  --ab-footer-bg: #faf7f4;
+  --ab-h-bg: #dcfce7;
+  --ab-h-fg: #14532d;
+  --ab-s-bg: #fee2e2;
+  --ab-s-fg: #7f1d1d;
+  --ab-i-bg: #fef3c7;
+  --ab-i-fg: #78350f;
+  --ab-a-bg: #e2e8f0;
+  --ab-a-fg: #1e293b;
+  --ab-good: #15803d;
+  --ab-teal: #0f766e;
+  --ab-mid: #b45309;
+  --ab-low: #b91c1c;
+  --ab-bar-track: #e5dbd4;
+  --ab-zero: rgba(110, 87, 82, 0.35);
+  --ab-pill-s-bg: #fee2e2;
+  --ab-pill-s-fg: #b91c1c;
+  --ab-pill-i-bg: #fef3c7;
+  --ab-pill-i-fg: #b45309;
+  --ab-pill-a-bg: #e2e8f0;
+  --ab-pill-a-fg: #334155;
+}
+
+.artboard-bg {
+  background: var(--ab-bg-grad);
+  color: var(--ab-text);
+}
+
+.artboard-header {
+  background: var(--ab-header-bg);
+  border-bottom: 3px solid var(--ab-gold-dim);
+  color: #f8f4f0;
+}
+
+.ab-card {
+  background: var(--ab-surface);
+  border: 1px solid var(--ab-border);
+}
+
+.ab-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.ab-table th {
+  background: var(--ab-th-bg);
+  color: var(--ab-th-text);
+  border-bottom: 1px solid var(--ab-border);
+  border-right: 1px solid var(--ab-border-soft);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ab-table td {
+  border-bottom: 1px solid var(--ab-border-soft);
+  border-right: 1px solid var(--ab-border-soft);
+}
+
+.ab-table tbody tr:nth-child(odd) td {
+  background: var(--ab-row-odd);
+}
+
+.ab-table tbody tr:nth-child(even) td {
+  background: var(--ab-row-even);
+}
+
+.ab-footer {
+  background: var(--ab-footer-bg);
+  border-top: 1px solid var(--ab-border);
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-cell-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  border-right: 1px solid var(--ab-border-soft);
+}
+
+.detail-cell-item:last-child {
+  border-right: none;
+}
+
+.detail-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.detail-zero {
+  color: var(--ab-zero);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media print {
+  @page {
+    margin: 8mm;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-stage {
+    padding: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+  .artboard {
+    transform: none !important;
+    box-shadow: none !important;
+  }
+}

@@ -1,3 +1,5 @@
+import "./globals.css";
+
 export const metadata = {
   title: "My Assessment Performance",
   description: "My Assessment Performance — Basketball Athlete Tracker",
@@ -16,18 +18,6 @@ export default function RootLayout({ children }) {
         />
         <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-
-        {/* Modular Stylesheets */}
-        <link rel="stylesheet" href="/css/base.css" />
-        <link rel="stylesheet" href="/css/layout.css" />
-        <link rel="stylesheet" href="/css/auth.css" />
-        <link rel="stylesheet" href="/css/dashboard.css" />
-        <link rel="stylesheet" href="/css/input-form.css" />
-        <link rel="stylesheet" href="/css/assessment.css" />
-        <link rel="stylesheet" href="/css/absensi.css" />
-        <link rel="stylesheet" href="/css/cards.css" />
-        <link rel="stylesheet" href="/css/competitions.css" />
-        <link rel="stylesheet" href="/css/responsive.css" />
 
         {/* Pre-render session check */}
         <script src="/js/auth/session-check.js"></script>
