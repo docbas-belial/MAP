@@ -68,6 +68,7 @@ const NEXT_GRADE_MAP = {
   'X': 'XI', 'XI': 'XII', 'XII': 'graduated',
   'SEM 1': 'Sem 2', 'SEM 2': 'Sem 3', 'SEM 3': 'Sem 4', 'SEM 4': 'Sem 5',
   'SEM 5': 'Sem 6', 'SEM 6': 'Sem 7', 'SEM 7': 'Sem 8', 'SEM 8': 'graduated',
+  'U8': 'U9', 'U9': 'U10', 'U10': 'U11', 'U11': 'U12',
   'U12': 'U13', 'U13': 'U14', 'U14': 'U15', 'U15': 'U16',
   'U16': 'U17', 'U17': 'U18', 'U18': 'graduated'
 };
@@ -81,8 +82,8 @@ function computeNextGrade(p, targetYear) {
     if (!Number.isNaN(by) && !Number.isNaN(ty) && by > 1990 && ty >= by) {
       const age = ty - by;
       if (age > 18) return 'graduated';
-      if (age >= 12) return 'U' + age;
-      return 'U12';
+      if (age >= 8) return 'U' + age;
+      return 'U8';
     }
   }
   return NEXT_GRADE_MAP[curUp] || curRaw;
@@ -161,7 +162,9 @@ export async function POST(request) {
           if (t.action === 'graduated') {
             await supabaseAdmin.from('players').update({ status: 'graduated' }).eq('id', t.id);
           } else if (t.action === 'promote' && t.newGrade) {
-            await supabaseAdmin.from('players').update({ grade: t.newGrade }).eq('id', t.id);
+            const upd = { grade: t.newGrade };
+            if (t.newTeam) upd.team = t.newTeam;
+            await supabaseAdmin.from('players').update(upd).eq('id', t.id);
           }
         }
       } else {
@@ -172,6 +175,7 @@ export async function POST(request) {
 
         if (activePlayers && activePlayers.length > 0) {
           for (const p of activePlayers) {
+            if (p.team !== 'KU') continue;
             const newG = computeNextGrade(p, year);
             if (newG === 'graduated') {
               await supabaseAdmin.from('players').update({ status: 'graduated' }).eq('id', p.id);

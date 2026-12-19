@@ -17,7 +17,7 @@ const TEAMS=[
   {key:'KU-Putra',   team:'KU',   gender:'Putra', label:'Club Boys',    short:'KM', color:'#10B981', rgba:'rgba(16,185,129,',  tab:'ku-m',   radar:'radar-ku-m',   icon:'🟢', pill:'pill-smp'},
   {key:'KU-Putri',   team:'KU',   gender:'Putri', label:'Club Girls',   short:'KF', color:'#F43F5E', rgba:'rgba(244,63,94,',   tab:'ku-f',   radar:'radar-ku-f',   icon:'🔴', pill:'pill-smp'},
 ];
-const KU_AGES=['U12','U13','U14','U15','U16','U17','U18'];
+const KU_AGES=['U8','U9','U10','U11','U12','U13','U14','U15','U16','U17','U18'];
 const KELAS_SMA=['XII','XI','X'];
 const KELAS_SMP=['IX','VIII','VII'];
 const KELAS_ALL=[...KELAS_SMA,...KELAS_SMP];
@@ -26,7 +26,7 @@ const CAT_OPTIONS=[
   {val:'SMA',  label:'🏀 Senior High School'},
   {val:'SMP',  label:'⚡ Junior High School'},
   {val:'UNIV', label:'🎓 University'},
-  {val:'KU',   label:'🏆 Club / Age Group (U12–U18)'},
+  {val:'KU',   label:'🏆 Club / Age Group (U8–U18)'},
 ];
 function matchAgeGrade(kelas, age){
   if(!age || age==='all') return true;
@@ -62,7 +62,7 @@ function getGradeOptionsForCat(cat){
   return [...KELAS_SMA,...KELAS_SMP,...SEMESTERS,...KU_AGES];
 }
 function getGradeAllLabel(cat){
-  if(cat==='KU') return 'All Ages (U12–U18)';
+  if(cat==='KU') return 'All Ages (U8–U18)';
   if(cat==='UNIV') return 'All Semesters';
   if(cat==='SMA'||cat==='SMP'||cat==='SEKOLAH') return 'All Grades';
   return 'All Grade / Sem';
