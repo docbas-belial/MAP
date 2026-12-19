@@ -50,6 +50,7 @@ export async function GET(request) {
     if (!session) {
       return NextResponse.json({ success: false, message: 'Tidak terotentikasi.' }, { status: 401 });
     }
+    const includeGraduated = searchParams.get('include_graduated') === '1' && session.role === 'admin';
 
     // 1. Determine target season and its status
     let seasonId = seasonParam;
@@ -184,9 +185,10 @@ export async function GET(request) {
       if (session.role === 'pemain') return true;
       const hasSeasonData = monthsByPlayer.has(p.id) || Object.keys(attendanceByPlayer.get(p.id) || {}).length > 0;
       if (seasonStatus === 'active') {
+        if (includeGraduated) return true;
         return p.status !== 'graduated' || hasSeasonData;
       }
-      return p.status !== 'graduated' || hasSeasonData;
+      return hasSeasonData;
     });
 
     let playerList = filteredRawPlayers.map(p => {
