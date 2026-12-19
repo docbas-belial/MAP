@@ -19,17 +19,6 @@ export default function Home() {
 
   return (
     <>
-      {/* Legacy Stylesheets (scoped to main app route only) */}
-      <link rel="stylesheet" href="/css/base.css" />
-      <link rel="stylesheet" href="/css/layout.css" />
-      <link rel="stylesheet" href="/css/auth.css" />
-      <link rel="stylesheet" href="/css/dashboard.css" />
-      <link rel="stylesheet" href="/css/input-form.css" />
-      <link rel="stylesheet" href="/css/assessment.css" />
-      <link rel="stylesheet" href="/css/absensi.css" />
-      <link rel="stylesheet" href="/css/cards.css" />
-      <link rel="stylesheet" href="/css/competitions.css" />
-      <link rel="stylesheet" href="/css/responsive.css" />
 
       <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: bodyHtml }} />
 
