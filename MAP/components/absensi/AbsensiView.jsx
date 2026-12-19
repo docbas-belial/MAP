@@ -384,48 +384,6 @@ export default function AbsensiView() {
     }
   }
 
-  const exportAbsensiCSV = () => {
-    const filtered = getFilteredPlayers();
-    if (!filtered.length) {
-      window.showToast('Belum ada pemain', 'err');
-      return;
-    }
-    const teamsNeeded = teamFilter === 'all' ? teams.map(t => t.key) : [teamFilter];
-    const rows = [];
-    teamsNeeded.forEach(team => {
-      const teamSessions = sessionsForTeam(team);
-      const gPlayers = teamFilter === 'all'
-        ? players.filter(p => !p.__absSessions && teamKeyOf(p) === team)
-        : filtered;
-      if (!gPlayers.length && !teamSessions.length) return;
-      rows.push([teamLabel[team]]);
-      rows.push(['Name', 'Grade', 'Team', 'Gender', 'Summary %', 'Present', 'Sick', 'Excused', 'Absent',
-        ...teamSessions.map(s => `${s.day} ${s.date} ${s.month}${s.year ? ' ' + s.year : ''}`)]);
-      gPlayers.forEach(p => {
-        const { pct, H, S, I, A } = bridge.statsFor(p);
-        const cells = teamSessions.map(s => {
-          const v = (p.attendance || {})[s.id] || '';
-          return v ? ABS_LABELS[v] : '';
-        });
-        rows.push([p.nama, p.kelas, p.team, p.gender, pct + '%', H, S, I, A, ...cells]);
-      });
-      rows.push([]);
-    });
-    if (!rows.length) {
-      window.showToast('Belum ada data absensi', 'err');
-      return;
-    }
-    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'attendance_olifant_' + new Date().toISOString().slice(0, 10) + '.csv';
-    a.click();
-    URL.revokeObjectURL(url);
-    window.showToast('Attendance CSV exported ✓');
-  };
-
   let calendar = null;
   if (pickMonth) {
     const mn = monthNum[pickMonth] || 1;
@@ -502,20 +460,6 @@ export default function AbsensiView() {
               color: saveStatus === 'saving' ? '#E8B800' : '#2ECC71'
             } : { display: 'none' }}
           >{saveStatus === 'saving' ? '● Saving...' : '✓ Saved'}</span>
-          <button className="export-btn" onClick={exportAbsensiCSV}>⬇ Attendance CSV</button>
-          <button
-            className="export-btn"
-            onClick={() => {
-              if (typeof window.openDownloadJpgModal !== 'function') { window.showToast('Fitur belum siap', 'err'); return; }
-              window.openDownloadJpgModal({
-                type: 'attendance',
-                year: pickYear || new Date().getFullYear(),
-                context: teamFilter === 'all' ? 'Semua Tim' : (teamLabel[teamFilter] || teamFilter),
-                filters: { cat, gender, age, school, teamFilter }
-              });
-            }}
-            style={{ whiteSpace: 'nowrap' }}
-          >🖼 Download JPG</button>
         </div>
       </div>
 
