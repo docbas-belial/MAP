@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { toPng } from "html-to-image";
 import "./artboard.css";
 
 const TEMPLATES = {
@@ -517,30 +518,24 @@ export default function ExportStudio() {
   };
 
   const handleExportImage = async () => {
-    if (!artboardRef.current || typeof window.html2canvas !== "function") {
-      showNotice("html2canvas belum siap. Coba muat ulang halaman.");
-      return;
-    }
+    if (!artboardRef.current) return;
     setExporting(true);
     try {
       const targetHeight = Math.max(spec.height, artboardRef.current.scrollHeight);
-      const canvas = await window.html2canvas(artboardRef.current, {
-        scale: 2,
-        useCORS: true,
+      const dataUrl = await toPng(artboardRef.current, {
+        pixelRatio: 2,
+        cacheBust: true,
         backgroundColor: theme === "dark" ? "#180608" : "#ffffff",
         width: spec.width,
         height: targetHeight,
-        onclone: (doc) => {
-          const cloned = doc.getElementById("export-artboard");
-          if (cloned) cloned.style.transform = "none";
-        },
+        style: { transform: "none" },
       });
       const link = document.createElement("a");
       const safeTeam = (teamName || "MAP").replace(/[^a-z0-9]/gi, "_").toLowerCase();
-      link.download = `map_${template}_${safeTeam}_${periodMeta.tag}.jpg`;
-      link.href = canvas.toDataURL("image/jpeg", 0.94);
+      link.download = `map_${template}_${safeTeam}_${periodMeta.tag}.png`;
+      link.href = dataUrl;
       link.click();
-      showNotice("Downloaded 2× HD JPG.");
+      showNotice("Downloaded 2× HD PNG.");
     } catch {
       showNotice("Failed to render export image.");
     } finally {
@@ -798,7 +793,7 @@ export default function ExportStudio() {
             onClick={handleExportImage}
             className="rounded-lg bg-map-gold py-2 text-xs font-bold text-[#1a0709] transition hover:brightness-110 disabled:opacity-60"
           >
-            {exporting ? "Rendering..." : "Export 2× JPG"}
+            {exporting ? "Rendering..." : "Export 2× PNG"}
           </button>
         </div>
       </aside>
@@ -816,7 +811,7 @@ export default function ExportStudio() {
           </div>
           <div className="flex items-center gap-3 text-xs text-map-cream/70">
             <span>Scale: {Math.round(scale * 100)}% (Fit Screen)</span>
-            <span>Export Quality: 2× HD JPG</span>
+            <span>Export Quality: 2× HD PNG</span>
           </div>
         </div>
 
