@@ -210,6 +210,58 @@ function deleteAccountItem(id) {
     .catch(err => showToast('Error: ' + err.message, 'err'));
 }
 
+function getKnownInstitutions() {
+  const byKey = new Map();
+  const add = raw => {
+    String(raw || '')
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean)
+      .forEach(val => {
+        const key = val.toLowerCase();
+        if (!byKey.has(key)) byKey.set(key, val);
+      });
+  };
+  if (typeof players !== 'undefined' && Array.isArray(players)) {
+    players.forEach(p => {
+      if (p && !p.__absSessions) add(p.school_name);
+    });
+  }
+  if (Array.isArray(_accountsCache)) {
+    _accountsCache.forEach(a => {
+      if (!a) return;
+      add(a.school_name);
+      add(a.club_name);
+      add(a.players && a.players.school_name);
+    });
+  }
+  return Array.from(byKey.values()).sort((a, b) => a.localeCompare(b));
+}
+
+function getKnownPlayers() {
+  const byId = new Map();
+  const addPlayer = p => {
+    if (!p || !p.id || p.__absSessions || byId.has(p.id)) return;
+    byId.set(p.id, {
+      id: p.id,
+      nama: p.nama || p.full_name || p.name || '(Unnamed)',
+      team: p.team || '',
+      gender: p.gender || '',
+      kelas: p.kelas || p.grade || '',
+      school_name: p.school_name || ''
+    });
+  };
+  if (typeof players !== 'undefined' && Array.isArray(players)) {
+    players.forEach(addPlayer);
+  }
+  if (Array.isArray(_accountsCache)) {
+    _accountsCache.forEach(a => {
+      if (a && a.players) addPlayer(a.players);
+    });
+  }
+  return Array.from(byId.values()).sort((a, b) => a.nama.localeCompare(b.nama));
+}
+
 window.__mapAccountsBridge = {
   getState: () => ({
     roleFilter: _acRoleFilter,
@@ -223,6 +275,8 @@ window.__mapAccountsBridge = {
     modal: _acModal
   }),
   getModel: getAccountsModel,
+  getKnownInstitutions,
+  getKnownPlayers,
   renderCatBar: renderAcCatBar,
   setRoleFilter: setAccountRoleFilter,
   setSearch: val => {

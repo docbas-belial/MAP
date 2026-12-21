@@ -36,6 +36,75 @@ function splitCsv(value) {
     .filter(Boolean);
 }
 
+function InstitutionSelectInput({ id, value, options, placeholder, onChange }) {
+  const [customMode, setCustomMode] = useState(false);
+  const hasOptions = Array.isArray(options) && options.length > 0;
+  const trimmedVal = String(value || '').trim();
+  const inOptions = !trimmedVal || options.some(o => o.toLowerCase() === trimmedVal.toLowerCase());
+  const matchedOption = trimmedVal
+    ? (options.find(o => o.toLowerCase() === trimmedVal.toLowerCase()) || trimmedVal)
+    : '';
+
+  if (customMode || !hasOptions) {
+    return (
+      <div>
+        <input
+          className="fi"
+          id={id}
+          type="text"
+          placeholder={placeholder}
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          autoFocus={customMode}
+        />
+        {hasOptions ? (
+          <button
+            type="button"
+            onClick={() => setCustomMode(false)}
+            style={{
+              marginTop: 4,
+              fontSize: '.66rem',
+              color: '#F5C518',
+              background: 'transparent',
+              border: 'none',
+              padding: 0,
+              cursor: 'pointer'
+            }}
+          >
+            ← Pick from registered list
+          </button>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <select
+      className="fi"
+      id={id}
+      value={matchedOption}
+      onChange={e => {
+        const next = e.target.value;
+        if (next === '__CUSTOM__') {
+          setCustomMode(true);
+          onChange('');
+        } else {
+          onChange(next);
+        }
+      }}
+    >
+      <option value="">-- Select School / Club --</option>
+      {options.map(opt => (
+        <option key={opt} value={opt}>{opt}</option>
+      ))}
+      {!inOptions ? (
+        <option value={trimmedVal}>{trimmedVal} (Unlisted)</option>
+      ) : null}
+      <option value="__CUSTOM__">+ Type New School / Club...</option>
+    </select>
+  );
+}
+
 function buildInitialCoachScopes(account) {
   if (!account) {
     return [{ tim: 'SMA-Putra', kuAge: 'all', org: '' }];
@@ -71,6 +140,12 @@ function createInitialForm(account) {
       asalSekolah: '',
       nick: '',
       statsToken: '',
+      linkedPlayerId: '',
+      linkSearch: '',
+      linkedMode: 'existing',
+      linkNewTim: 'KU-Putra',
+      linkNewKelas: 'U16',
+      linkNewOrg: '',
       kat: 'SMA',
       gender: 'Putra',
       kelas: 'X',
@@ -89,6 +164,12 @@ function createInitialForm(account) {
     asalSekolah: account.school_name || account.players?.school_name || '',
     nick: account.players?.name || '',
     statsToken: account.players?.stats_token || '',
+    linkedPlayerId: splitCsv(account.linked_player_ids)[0] || '',
+    linkSearch: '',
+    linkedMode: 'existing',
+    linkNewTim: 'KU-Putra',
+    linkNewKelas: 'U16',
+    linkNewOrg: '',
     kat: 'SMA',
     gender: 'Putra',
     kelas: 'X',
@@ -134,6 +215,15 @@ function AccountModal({ modalAccount, bridge }) {
       if (form.role === 'pemain') {
         payload.pemain = form.nick.trim();
         payload.statsToken = form.statsToken.trim();
+        if (form.linkedMode === 'create') {
+          payload.createLinkedProfile = {
+            tim: form.linkNewTim,
+            kelas: form.linkNewKelas,
+            org: form.linkNewOrg.trim()
+          };
+        } else {
+          payload.linkedPlayerIds = form.linkedPlayerId || '';
+        }
         if (!form.id) {
           payload.pemainTim = (form.kat === 'SMP' && form.gender === 'Putra')
             ? 'SMP'
@@ -275,6 +365,108 @@ function AccountModal({ modalAccount, bridge }) {
                 value={form.statsToken}
                 onChange={e => updateField('statsToken', e.target.value)}
               />
+              <label className="fl">
+                Link 2nd Profile{' '}
+                <span style={{ color: '#B89096', fontWeight: 400 }}>(School / Club - Optional)</span>
+              </label>
+              {form.linkedMode === 'create' ? (
+                <div
+                  style={{
+                    padding: '10px',
+                    marginBottom: 8,
+                    borderRadius: 8,
+                    border: '1px solid rgba(245,197,24,.3)',
+                    background: 'rgba(0,0,0,.22)'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                    <span style={{ fontSize: '.66rem', fontWeight: 700, color: '#F5C518', letterSpacing: .4 }}>
+                      + CREATE &amp; LINK 2ND PROFILE
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setForm(prev => ({ ...prev, linkedMode: 'existing', linkedPlayerId: '' }))}
+                      style={{
+                        fontSize: '.65rem',
+                        color: '#D4B4B9',
+                        background: 'transparent',
+                        border: 'none',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      ← Pick existing
+                    </button>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: 8 }}>
+                    <select
+                      className="fi"
+                      id="ac-p-link-tim"
+                      value={form.linkNewTim}
+                      onChange={e => {
+                        const t = e.target.value;
+                        const kat = t.split('-')[0];
+                        setForm(prev => ({
+                          ...prev,
+                          linkNewTim: t,
+                          linkNewKelas: kat === 'KU' ? 'U16' : getDefaultGrade(kat)
+                        }));
+                      }}
+                    >
+                      <option value="KU-Putra">Club Boys (KU)</option>
+                      <option value="KU-Putri">Club Girls (KU)</option>
+                      <option value="SMA-Putra">Senior Boys</option>
+                      <option value="SMA-Putri">Senior Girls</option>
+                      <option value="SMP">Junior Boys</option>
+                      <option value="SMP-Putri">Junior Girls</option>
+                      <option value="UNIV-Putra">Univ Boys</option>
+                      <option value="UNIV-Putri">Univ Girls</option>
+                    </select>
+                    <select
+                      className="fi"
+                      id="ac-p-link-kelas"
+                      value={form.linkNewKelas}
+                      onChange={e => updateField('linkNewKelas', e.target.value)}
+                    >
+                      {getGradeOptions(form.linkNewTim.split('-')[0]).map(opt => (
+                        <option key={opt} value={opt}>{opt}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <InstitutionSelectInput
+                    id="ac-p-link-org"
+                    value={form.linkNewOrg}
+                    options={bridge.getKnownInstitutions ? bridge.getKnownInstitutions() : []}
+                    placeholder="Club / School Name (e.g. Spartan)"
+                    onChange={val => updateField('linkNewOrg', val)}
+                  />
+                </div>
+              ) : (
+                <div>
+                  <select
+                    className="fi"
+                    id="ac-p-linked"
+                    value={form.linkedPlayerId}
+                    onChange={e => {
+                      if (e.target.value === '__CREATE_NEW__') {
+                        setForm(prev => ({ ...prev, linkedMode: 'create', linkedPlayerId: '' }));
+                      } else {
+                        updateField('linkedPlayerId', e.target.value);
+                      }
+                    }}
+                  >
+                    <option value="">-- None (Single Profile) --</option>
+                    {form.linkedPlayerId ? (() => {
+                      const cur = (bridge.getKnownPlayers ? bridge.getKnownPlayers() : [])
+                        .find(p => p.id === form.linkedPlayerId);
+                      const lbl = cur
+                        ? `${cur.nama} · ${cur.team}${cur.gender ? `-${cur.gender}` : ''}${cur.kelas ? ` (${cur.kelas})` : ''}${cur.school_name ? ` · ${cur.school_name}` : ''}`
+                        : `Linked Profile (${form.linkedPlayerId.slice(0, 8)}...)`;
+                      return <option value={form.linkedPlayerId}>{lbl}</option>;
+                    })() : null}
+                    <option value="__CREATE_NEW__">+ Create &amp; Link New Profile (Club / School)...</option>
+                  </select>
+                </div>
+              )}
               {!isEdit ? (
                 <div id="ac-pemain-create-only">
                   <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: 8 }}>
@@ -448,14 +640,13 @@ function AccountModal({ modalAccount, bridge }) {
                       ))}
                     </select>
                   ) : null}
-                  <input
-                    className="fi"
+                  <InstitutionSelectInput
                     id={idx === 0 ? 'ac-coach-club' : `ac-coach-org-${idx}`}
-                    type="text"
-                    placeholder={sc.tim.indexOf('KU-') === 0 ? 'Club Name (e.g. Olifant Basketball Club)' : 'School / Univ Name (e.g. Olifant, UII)'}
                     value={sc.org}
-                    onChange={e => {
-                      const next = form.coachScopes.map((item, i) => i === idx ? { ...item, org: e.target.value } : item);
+                    options={bridge.getKnownInstitutions ? bridge.getKnownInstitutions() : []}
+                    placeholder={sc.tim.indexOf('KU-') === 0 ? 'Club Name (e.g. Olifant Basketball Club)' : 'School / Univ Name (e.g. Olifant School, UII)'}
+                    onChange={val => {
+                      const next = form.coachScopes.map((item, i) => i === idx ? { ...item, org: val } : item);
                       updateField('coachScopes', next);
                     }}
                   />
@@ -467,13 +658,12 @@ function AccountModal({ modalAccount, bridge }) {
           {form.role !== 'pelatih' ? (
             <div id="ac-school-wrap">
               <label className="fl">Tim (School / University / Club)</label>
-              <input
-                className="fi"
+              <InstitutionSelectInput
                 id="ac-school"
-                type="text"
-                placeholder="e.g. SMA Olifant"
                 value={form.asalSekolah}
-                onChange={e => updateField('asalSekolah', e.target.value)}
+                options={bridge.getKnownInstitutions ? bridge.getKnownInstitutions() : []}
+                placeholder="e.g. Olifant School"
+                onChange={val => updateField('asalSekolah', val)}
               />
             </div>
           ) : null}

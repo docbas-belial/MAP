@@ -22,27 +22,36 @@ function buildCardsModel(bridge) {
   const myTim = readTeam();
   const isPemain = role === 'pemain';
   const isCoach = role === 'pelatih';
-  const myTims = String(myTim || '').split(',').map(s => s.trim()).filter(Boolean);
-  const coachLevels = [...new Set(myTims.map(t => {
-    const lv = t.toUpperCase().split('-')[0];
-    return lv === 'KU' ? 'KU' : lv;
-  }).filter(Boolean))];
+  const isGuru = role === 'guru';
   const scoped = isPemain;
   const st = bridge.getState();
+  const roleScope = (typeof window !== 'undefined' && typeof window.getRoleFilterScope === 'function')
+    ? window.getRoleFilterScope(st.cat, st.school)
+    : { isScoped: false, allowedLevels: [], allowedOrgs: [], allowedGenders: [] };
+  const myTims = String(myTim || '').split(',').map(s => s.trim()).filter(Boolean);
+  const coachLevels = roleScope.isScoped && roleScope.allowedLevels.length
+    ? roleScope.allowedLevels
+    : [...new Set(myTims.map(t => {
+        const lv = t.toUpperCase().split('-')[0];
+        return lv === 'KU' ? 'KU' : lv;
+      }).filter(Boolean))];
 
   const teams = bridge.teams();
   const rawCatOptions = bridge.catOptions();
-  const catOptions = isCoach && coachLevels.length
+  const catOptions = (isCoach || isGuru) && coachLevels.length
     ? rawCatOptions.filter(c => coachLevels.includes(c.val))
     : rawCatOptions;
-  const schools = bridge.schools(st.cat, st.gender);
-  const effectiveGradeCat = (isCoach && (st.cat === 'none' || st.cat === 'all') && coachLevels.length === 1)
+  const schools = roleScope.isScoped && roleScope.allowedOrgs.length
+    ? roleScope.allowedOrgs
+    : bridge.schools(st.cat, st.gender);
+  const effectiveGradeCat = ((isCoach || isGuru) && (st.cat === 'none' || st.cat === 'all') && coachLevels.length === 1)
     ? coachLevels[0]
     : st.cat;
-  const gradeOptions = (isCoach && (st.cat === 'none' || st.cat === 'all') && coachLevels.length > 1)
-    ? [...new Set(coachLevels.flatMap(lv => bridge.gradeOptions(lv)))]
+  const gradeOptions = roleScope.isScoped && typeof roleScope.getGrades === 'function'
+    ? roleScope.getGrades(effectiveGradeCat)
     : bridge.gradeOptions(effectiveGradeCat);
   const gradeAllLabel = bridge.gradeAllLabel(effectiveGradeCat);
+  const allowedGenders = roleScope.isScoped ? roleScope.allowedGenders : ['Putra', 'Putri'];
 
   const filteredPlayers = bridge.getFilteredPlayers();
 
@@ -59,7 +68,9 @@ function buildCardsModel(bridge) {
   return {
     isPemain,
     isCoach,
+    isGuru,
     coachLevels,
+    allowedGenders,
     scoped,
     st,
     teams,
@@ -85,6 +96,7 @@ export default function CardsView() {
   const [bridge, setBridge] = useState(null);
   const [version, setVersion] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
+  const [activePemainId, setActivePemainId] = useState('');
 
   const gridRefs = useRef({});
   const chartRefs = useRef({});
@@ -119,7 +131,9 @@ export default function CardsView() {
   const {
     isPemain = false,
     isCoach = false,
+    isGuru = false,
     coachLevels = [],
+    allowedGenders = ['Putra', 'Putri'],
     scoped,
     st,
     catOptions = [],
@@ -149,7 +163,7 @@ export default function CardsView() {
         return kelasUpper.includes(target_upper) || ((window.matchGradeFilter || (() => true))(p.kelas, st.kelas));
       });
 
-  // Trigger chart redraw on version or search change
+  // Trigger chart redraw on version, search, or profile switch change
   useEffect(() => {
     if (!bridge || !target) return;
 
@@ -160,12 +174,19 @@ export default function CardsView() {
     }, 50);
 
     return () => clearTimeout(timeoutId);
-  }, [version, bridge, target, searchTerm]);
+  }, [version, bridge, target, searchTerm, activePemainId]);
 
   if (!target || !bridge) return null;
 
+  const selectedPemainId = (isPemain && gradeFilteredPlayers.length > 1)
+    ? (gradeFilteredPlayers.some(p => p.id === activePemainId) ? activePemainId : gradeFilteredPlayers[0].id)
+    : '';
+  const displayedPlayers = (isPemain && gradeFilteredPlayers.length > 1)
+    ? gradeFilteredPlayers.filter(p => p.id === selectedPemainId)
+    : gradeFilteredPlayers;
+
   // Determine if we need to hide the filter UI (loading state)
-  const needsSelection = !scoped && st.cat === 'none' && st.school === 'all' && st.kelas === 'all';
+  const needsSelection = !scoped && !isCoach && !isGuru && st.cat === 'none' && st.school === 'all' && st.kelas === 'all';
 
   const handleCatChange = (v) => {
     bridge.setState({ cat: v, school: 'all', kelas: 'all' });
@@ -208,9 +229,9 @@ export default function CardsView() {
         <div className="cards-controls">
           {yearSelectHtml && <span dangerouslySetInnerHTML={{ __html: yearSelectHtml }} />}
 
-          {!isPemain && !scoped && (!isCoach || coachLevels.length > 1) && (
+          {!isPemain && !scoped && (!(isCoach || isGuru) || coachLevels.length > 1) && (
             <select className="cat-sel" value={st.cat} onChange={e => handleCatChange(e.target.value)}>
-              {!isCoach && <option value="none">— Select Level —</option>}
+              {!(isCoach || isGuru) && <option value="none">— Select Level —</option>}
               <option value="all">🌐 All Levels</option>
               {catOptions.map(c => (
                 <option key={c.val} value={c.val}>{c.label}</option>
@@ -225,7 +246,7 @@ export default function CardsView() {
               value={st.school}
               onChange={e => handleSchoolChange(e.target.value)}
             >
-              <option value="all">🏫 All Tim</option>
+              {(!(isCoach || isGuru) || schools.length > 1) && <option value="all">🏫 All Tim</option>}
               {schools.map(s => (
                 <option key={s} value={s}>{s}</option>
               ))}
@@ -241,11 +262,15 @@ export default function CardsView() {
             </select>
           )}
 
-          {!isPemain && !scoped && (st.cat !== 'none' || st.school !== 'all') && (
+          {!isPemain && !scoped && ((isCoach || isGuru) ? allowedGenders.length > 1 : (st.cat !== 'none' || st.school !== 'all')) && (
             <div className="cat-sub-group">
               <button className={`cat-sub-btn ${st.gender === 'all' ? 'active' : ''}`} onClick={() => handleGenderChange('all')}>All</button>
-              <button className={`cat-sub-btn ${st.gender === 'Putra' ? 'active' : ''}`} onClick={() => handleGenderChange('Putra')}>Boys</button>
-              <button className={`cat-sub-btn ${st.gender === 'Putri' ? 'active' : ''}`} onClick={() => handleGenderChange('Putri')}>Girls</button>
+              {allowedGenders.includes('Putra') && (
+                <button className={`cat-sub-btn ${st.gender === 'Putra' ? 'active' : ''}`} onClick={() => handleGenderChange('Putra')}>Boys</button>
+              )}
+              {allowedGenders.includes('Putri') && (
+                <button className={`cat-sub-btn ${st.gender === 'Putri' ? 'active' : ''}`} onClick={() => handleGenderChange('Putri')}>Girls</button>
+              )}
             </div>
           )}
         </div>
@@ -289,18 +314,40 @@ export default function CardsView() {
         </div>
       )}
 
+      {/* School / Club Switcher for multi-profile players */}
+      {isPemain && gradeFilteredPlayers.length > 1 && (
+        <div className="cat-sub-group" style={{ marginBottom: 14, display: 'inline-flex', flexWrap: 'wrap', gap: 6 }}>
+          {gradeFilteredPlayers.map(prof => {
+            const isClub = String(prof.team || '').toUpperCase() === 'KU';
+            const icon = isClub ? '🏀' : '🏫';
+            const label = `${icon} ${prof.school_name || prof.team} (${prof.team}${prof.kelas ? ` · ${prof.kelas}` : ''})`;
+            const active = prof.id === selectedPemainId;
+            return (
+              <button
+                key={prof.id}
+                type="button"
+                className={`cat-sub-btn ${active ? 'active' : ''}`}
+                onClick={() => setActivePemainId(prof.id)}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Player Grid */}
       <div id="playerGrid" className="cards-grid">
         {needsSelection ? (
           <div className="cards-empty">
             Please select a Level or Tim filter above to view player cards.
           </div>
-        ) : gradeFilteredPlayers.length === 0 ? (
+        ) : displayedPlayers.length === 0 ? (
           <div className="cards-empty">
             No players found for this filter.
           </div>
         ) : (
-          gradeFilteredPlayers.map((p, idx) => {
+          displayedPlayers.map((p, idx) => {
             // === Helper functions from cards.js (global window.*) ===
             const gCls = window.gradeClass ? window.gradeClass(p.kelas) : 'gOther';
             const initials = (p.nama || '?').slice(0, 2).toUpperCase();

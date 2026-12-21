@@ -164,6 +164,9 @@
     sessionStorage.removeItem("mo_role");
     sessionStorage.removeItem("mo_tim");
     sessionStorage.removeItem("mo_pemain");
+    sessionStorage.removeItem("mo_sekolah");
+    sessionStorage.removeItem("mo_club");
+    sessionStorage.removeItem("mo_ku_age");
     document.getElementById("app").classList.remove("unlocked");
     document.getElementById("login-gate").classList.remove("hidden");
     document.getElementById("lg-username").value = "";
@@ -196,6 +199,9 @@
         sessionStorage.setItem("mo_role", res.role || "admin");
         sessionStorage.setItem("mo_tim", res.tim || "");
         sessionStorage.setItem("mo_pemain", res.pemain || "");
+        sessionStorage.setItem("mo_sekolah", res.schoolName || "");
+        sessionStorage.setItem("mo_club", res.clubName || "");
+        sessionStorage.setItem("mo_ku_age", res.kuAge || "");
         unlockApp(res.name || username);
       } else {
         showGateError((res && res.message) || "Incorrect username or password.");
@@ -483,6 +489,9 @@
     .then(function(res){
       var hideStyle = document.getElementById('sess-hide-style');
       if(res && res.valid){
+        if(res.schoolName !== undefined) sessionStorage.setItem('mo_sekolah', res.schoolName || '');
+        if(res.clubName !== undefined) sessionStorage.setItem('mo_club', res.clubName || '');
+        if(res.kuAge !== undefined) sessionStorage.setItem('mo_ku_age', res.kuAge || '');
         unlockApp(sessionStorage.getItem('mo_name'));
       } else {
         if(window.MOPreview && window.MOPreview.isActive()){
@@ -493,6 +502,9 @@
         sessionStorage.removeItem('mo_role');
         sessionStorage.removeItem('mo_tim');
         sessionStorage.removeItem('mo_pemain');
+        sessionStorage.removeItem('mo_sekolah');
+        sessionStorage.removeItem('mo_club');
+        sessionStorage.removeItem('mo_ku_age');
         if(hideStyle) hideStyle.remove();
       }
     })
@@ -548,6 +560,9 @@
     sessionStorage.setItem('mo_role', sessionStorage.getItem(ADMIN_KEYS.role) || 'admin');
     sessionStorage.setItem('mo_tim', sessionStorage.getItem(ADMIN_KEYS.tim) || '');
     sessionStorage.setItem('mo_pemain', sessionStorage.getItem(ADMIN_KEYS.pemain) || '');
+    sessionStorage.removeItem('mo_sekolah');
+    sessionStorage.removeItem('mo_club');
+    sessionStorage.removeItem('mo_ku_age');
     clearPreviewKeys();
     return true;
   }
@@ -653,6 +668,9 @@
         sessionStorage.setItem('mo_role', res.role || '');
         sessionStorage.setItem('mo_tim', res.tim || '');
         sessionStorage.setItem('mo_pemain', res.pemain || '');
+        sessionStorage.setItem('mo_sekolah', res.schoolName || '');
+        sessionStorage.setItem('mo_club', res.clubName || '');
+        sessionStorage.setItem('mo_ku_age', res.kuAge || '');
 
         window.location.reload();
       })

@@ -1,9 +1,14 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin, verifyToken } from '@/lib/supabase';
-import { pelatihCanAccess, orgsMatch } from '@/lib/scoping';
+import { pelatihCanAccess, orgsMatch, splitScopeList } from '@/lib/scoping';
 import { isPreviewSession, PREVIEW_WRITE_MESSAGE } from '@/lib/preview';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function getPemainPlayerIds(session) {
+  if (!session || session.role !== 'pemain') return [];
+  return [...new Set([session.playerId, ...splitScopeList(session.linkedPlayerIds)].filter(Boolean))];
+}
 
 // Coaches may only write players that match the team/KU/school scope on their
 // account. Existing records are checked against the database, not the payload,
@@ -66,15 +71,16 @@ export async function GET(request) {
 
       // For pemain with no data in the active season (e.g. graduated/alumni),
       // fall back to the latest season where they actually have records.
-      if (session.role === 'pemain' && session.playerId && seasonId) {
+      const pemainIds = getPemainPlayerIds(session);
+      if (session.role === 'pemain' && pemainIds.length > 0 && seasonId) {
         const [{ count: pmCount }, { count: attCount }] = await Promise.all([
-          supabaseAdmin.from('player_months').select('id', { count: 'exact', head: true }).eq('player_id', session.playerId).eq('season_id', seasonId),
-          supabaseAdmin.from('attendance').select('id', { count: 'exact', head: true }).eq('player_id', session.playerId).eq('season_id', seasonId)
+          supabaseAdmin.from('player_months').select('id', { count: 'exact', head: true }).in('player_id', pemainIds).eq('season_id', seasonId),
+          supabaseAdmin.from('attendance').select('id', { count: 'exact', head: true }).in('player_id', pemainIds).eq('season_id', seasonId)
         ]);
         if ((pmCount || 0) === 0 && (attCount || 0) === 0) {
           const [{ data: pmSeasons }, { data: attSeasons }] = await Promise.all([
-            supabaseAdmin.from('player_months').select('season_id').eq('player_id', session.playerId),
-            supabaseAdmin.from('attendance').select('season_id').eq('player_id', session.playerId)
+            supabaseAdmin.from('player_months').select('season_id').in('player_id', pemainIds),
+            supabaseAdmin.from('attendance').select('season_id').in('player_id', pemainIds)
           ]);
           const dataSeasonIds = new Set([
             ...(pmSeasons || []).map(r => r.season_id),
@@ -121,17 +127,18 @@ export async function GET(request) {
     }
 
     // 2. Fetch players, months for this season, sessions, and ALL attendance (paginated with deterministic order)
-    const isPemainScoped = session.role === 'pemain' && session.playerId;
+    const pemainIds = getPemainPlayerIds(session);
+    const isPemainScoped = session.role === 'pemain' && pemainIds.length > 0;
     const [playersData, monthsData, sessionsData, attendanceData] = await Promise.all([
       isPemainScoped
-        ? fetchAll(() => supabaseAdmin.from('players').select('*').eq('id', session.playerId).order('id'))
+        ? fetchAll(() => supabaseAdmin.from('players').select('*').in('id', pemainIds).order('id'))
         : fetchAll(() => supabaseAdmin.from('players').select('*').order('name').order('id')),
       isPemainScoped
-        ? fetchAll(() => supabaseAdmin.from('player_months').select('*').eq('season_id', seasonId).eq('player_id', session.playerId).order('id'))
+        ? fetchAll(() => supabaseAdmin.from('player_months').select('*').eq('season_id', seasonId).in('player_id', pemainIds).order('id'))
         : fetchAll(() => supabaseAdmin.from('player_months').select('*').eq('season_id', seasonId).order('id')),
       fetchAll(() => supabaseAdmin.from('attendance_sessions').select('*').eq('season_id', seasonId).order('date').order('id')),
       isPemainScoped
-        ? fetchAll(() => supabaseAdmin.from('attendance').select('*, attendance_sessions!inner(season_id)').eq('attendance_sessions.season_id', seasonId).eq('player_id', session.playerId).order('id'))
+        ? fetchAll(() => supabaseAdmin.from('attendance').select('*, attendance_sessions!inner(season_id)').eq('attendance_sessions.season_id', seasonId).in('player_id', pemainIds).order('id'))
         : fetchAll(() => supabaseAdmin.from('attendance').select('*, attendance_sessions!inner(season_id)').eq('attendance_sessions.season_id', seasonId).order('id'))
     ]);
 
@@ -227,7 +234,8 @@ export async function GET(request) {
         ? playerList.filter(p => orgsMatch(p.school_name, session.schoolName))
         : [];
     } else if (session.role === 'pemain') {
-      playerList = session.playerId ? playerList.filter(p => p.id === session.playerId) : [];
+      const pemainIds = getPemainPlayerIds(session);
+      playerList = pemainIds.length > 0 ? playerList.filter(p => pemainIds.includes(p.id)) : [];
     }
 
     // Attendance sessions array for sentinel
@@ -280,15 +288,16 @@ export async function POST(request) {
 
       // For pemain with no data in the active season (e.g. graduated/alumni),
       // fall back to the latest season where they actually have records.
-      if (session.role === 'pemain' && session.playerId && seasonId) {
+      const pemainIds = getPemainPlayerIds(session);
+      if (session.role === 'pemain' && pemainIds.length > 0 && seasonId) {
         const [{ count: pmCount }, { count: attCount }] = await Promise.all([
-          supabaseAdmin.from('player_months').select('id', { count: 'exact', head: true }).eq('player_id', session.playerId).eq('season_id', seasonId),
-          supabaseAdmin.from('attendance').select('id', { count: 'exact', head: true }).eq('player_id', session.playerId).eq('season_id', seasonId)
+          supabaseAdmin.from('player_months').select('id', { count: 'exact', head: true }).in('player_id', pemainIds).eq('season_id', seasonId),
+          supabaseAdmin.from('attendance').select('id', { count: 'exact', head: true }).in('player_id', pemainIds).eq('season_id', seasonId)
         ]);
         if ((pmCount || 0) === 0 && (attCount || 0) === 0) {
           const [{ data: pmSeasons }, { data: attSeasons }] = await Promise.all([
-            supabaseAdmin.from('player_months').select('season_id').eq('player_id', session.playerId),
-            supabaseAdmin.from('attendance').select('season_id').eq('player_id', session.playerId)
+            supabaseAdmin.from('player_months').select('season_id').in('player_id', pemainIds),
+            supabaseAdmin.from('attendance').select('season_id').in('player_id', pemainIds)
           ]);
           const dataSeasonIds = new Set([
             ...(pmSeasons || []).map(r => r.season_id),
