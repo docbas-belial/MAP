@@ -21,13 +21,18 @@ function buildDashboardModel(bridge) {
   const role = readRole();
   const myTim = readTeam();
   const myTims = String(myTim || '').split(',').map(s => s.trim()).filter(Boolean);
-  const scoped = role === 'pelatih' && myTims.length > 0;
-  const isMultiCoach = scoped && myTims.length > 1;
-  const coachLevels = [...new Set(myTims.map(t => {
-    const lv = t.toUpperCase().split('-')[0];
-    return lv === 'KU' ? 'KU' : lv;
-  }).filter(Boolean))];
   const st = bridge.getState();
+  const roleScope = (typeof window !== 'undefined' && typeof window.getRoleFilterScope === 'function')
+    ? window.getRoleFilterScope(st.cat, st.school)
+    : { isScoped: false, allowedLevels: [], allowedOrgs: [], allowedGenders: [] };
+  const scoped = (role === 'pelatih' && myTims.length > 0) || role === 'guru';
+  const coachLevels = roleScope.isScoped && roleScope.allowedLevels.length
+    ? roleScope.allowedLevels
+    : [...new Set(myTims.map(t => {
+        const lv = t.toUpperCase().split('-')[0];
+        return lv === 'KU' ? 'KU' : lv;
+      }).filter(Boolean))];
+  const isMultiCoach = scoped && coachLevels.length > 1;
 
   const teamMatched = t => {
     if (scoped) {
@@ -72,13 +77,18 @@ function buildDashboardModel(bridge) {
   const effectiveGradeCat = (scoped && (st.cat === 'none' || st.cat === 'all') && coachLevels.length === 1)
     ? coachLevels[0]
     : st.cat;
-  const scopedGradeOptions = (scoped && (st.cat === 'none' || st.cat === 'all') && coachLevels.length > 1)
-    ? [...new Set(coachLevels.flatMap(lv => bridge.gradeOptions(lv)))]
+  const scopedGradeOptions = roleScope.isScoped && typeof roleScope.getGrades === 'function'
+    ? roleScope.getGrades(effectiveGradeCat)
     : bridge.gradeOptions(effectiveGradeCat);
+  const scopedSchools = roleScope.isScoped && roleScope.allowedOrgs.length
+    ? roleScope.allowedOrgs
+    : bridge.schools(st.cat, st.gender);
+  const allowedGenders = roleScope.isScoped ? roleScope.allowedGenders : ['Putra', 'Putri'];
 
   return {
     scoped,
     isMultiCoach,
+    allowedGenders,
     st,
     needsSelection,
     teams,
@@ -88,10 +98,10 @@ function buildDashboardModel(bridge) {
     totalRegistered,
     chipText: needsSelection ? '' : chipParts.slice(0, 4).join(' · '),
     legend: needsSelection ? [] : bridge.lineTeams(),
-    catOptions: isMultiCoach
+    catOptions: (scoped && coachLevels.length)
       ? bridge.catOptions().filter(c => coachLevels.includes(c.val))
       : bridge.catOptions(),
-    schools: bridge.schools(st.cat, st.gender),
+    schools: scopedSchools,
     gradeOptions: scopedGradeOptions
   };
 }
@@ -161,7 +171,7 @@ export default function DashboardView() {
 
   if (!model) return null;
 
-  const { scoped, isMultiCoach, st, needsSelection, teams, teamMatched, isDefaultVisible, summaryCards, totalRegistered, legend, catOptions, schools, gradeOptions } = model;
+  const { scoped, isMultiCoach, allowedGenders = ['Putra', 'Putri'], st, needsSelection, teams, teamMatched, isDefaultVisible, summaryCards, totalRegistered, legend, catOptions, schools, gradeOptions } = model;
 
   return createPortal(
     <>
@@ -186,7 +196,7 @@ export default function DashboardView() {
             value={st.school}
             onChange={e => bridge.setSchool(e.target.value)}
           >
-            <option value="all">🏫 All Tim</option>
+            {(!scoped || schools.length > 1) && <option value="all">🏫 All Tim</option>}
             {schools.map(s => <option key={s} value={s}>{s}</option>)}
           </select>
         )}
@@ -196,11 +206,15 @@ export default function DashboardView() {
           {gradeOptions.map(g => <option key={g} value={g}>{g}</option>)}
         </select>
 
-        {!scoped && (st.cat !== 'none' || st.school !== 'all') && (
+        {(scoped ? allowedGenders.length > 1 : (st.cat !== 'none' || st.school !== 'all')) && (
           <div className="cat-sub-group">
             <button className={`cat-sub-btn ${st.gender === 'all' ? 'active' : ''}`} onClick={() => bridge.setGender('all')}>All</button>
-            <button className={`cat-sub-btn ${st.gender === 'Putra' ? 'active' : ''}`} onClick={() => bridge.setGender('Putra')}>Boys</button>
-            <button className={`cat-sub-btn ${st.gender === 'Putri' ? 'active' : ''}`} onClick={() => bridge.setGender('Putri')}>Girls</button>
+            {allowedGenders.includes('Putra') && (
+              <button className={`cat-sub-btn ${st.gender === 'Putra' ? 'active' : ''}`} onClick={() => bridge.setGender('Putra')}>Boys</button>
+            )}
+            {allowedGenders.includes('Putri') && (
+              <button className={`cat-sub-btn ${st.gender === 'Putri' ? 'active' : ''}`} onClick={() => bridge.setGender('Putri')}>Girls</button>
+            )}
           </div>
         )}
       </div>

@@ -16,7 +16,10 @@ export async function POST(request) {
       name: session.name,
       role: session.role,
       tim: session.team,
-      pemain: session.playerName
+      pemain: session.playerName,
+      schoolName: session.schoolName || '',
+      clubName: session.clubName || '',
+      kuAge: session.kuAge || ''
     });
   } catch (err) {
     return NextResponse.json({ valid: false }, { status: 400 });

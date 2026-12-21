@@ -21,36 +21,50 @@ function buildRankingsModel(bridge) {
   const role = readRole();
   const myTim = readTeam();
   const myTims = String(myTim || '').split(',').map(s => s.trim()).filter(Boolean);
-  const scoped = role === 'pelatih' && myTims.length > 0;
-  const isMultiCoach = scoped && myTims.length > 1;
-  const coachLevels = [...new Set(myTims.map(t => {
-    const lv = t.toUpperCase().split('-')[0];
-    return lv === 'KU' ? 'KU' : lv;
-  }).filter(Boolean))];
   const st = bridge.getState();
+  const roleScope = (typeof window !== 'undefined' && typeof window.getRoleFilterScope === 'function')
+    ? window.getRoleFilterScope(st.cat, st.school)
+    : { isScoped: false, allowedLevels: [], allowedOrgs: [], allowedGenders: [] };
+  const scoped = (role === 'pelatih' && myTims.length > 0) || role === 'guru';
+  const coachLevels = roleScope.isScoped && roleScope.allowedLevels.length
+    ? roleScope.allowedLevels
+    : [...new Set(myTims.map(t => {
+        const lv = t.toUpperCase().split('-')[0];
+        return lv === 'KU' ? 'KU' : lv;
+      }).filter(Boolean))];
+  const isMultiCoach = scoped && coachLevels.length > 1;
 
   const teams = bridge.teams || (() => []);
   const rawCatOptions = (bridge.catOptions || (() => []))();
-  const catOptions = isMultiCoach
+  const catOptions = (scoped && coachLevels.length)
     ? rawCatOptions.filter(c => coachLevels.includes(c.val))
     : rawCatOptions;
-  const schools = bridge.schools || (() => []);
-  const gradeOptions = bridge.gradeOptions || (() => []);
+  const schools = roleScope.isScoped && roleScope.allowedOrgs.length
+    ? roleScope.allowedOrgs
+    : (bridge.schools ? bridge.schools(st.cat, st.gender) : []);
+  const effectiveGradeCat = (scoped && (st.cat === 'none' || st.cat === 'all') && coachLevels.length === 1)
+    ? coachLevels[0]
+    : st.cat;
+  const gradeOptionsList = roleScope.isScoped && typeof roleScope.getGrades === 'function'
+    ? roleScope.getGrades(effectiveGradeCat)
+    : (bridge.gradeOptions ? bridge.gradeOptions(effectiveGradeCat) : []);
   const gradeAllLabel = bridge.gradeAllLabel || (() => 'All');
   const yearSelectHtml = bridge.yearSelectHtml || (() => '');
   const getRankGroup = bridge.getRankGroup || (() => []);
+  const allowedGenders = roleScope.isScoped ? roleScope.allowedGenders : ['Putra', 'Putri'];
 
   const ranked = getRankGroup();
 
   return {
     scoped,
     isMultiCoach,
+    allowedGenders,
     st,
     teams: teams(),
     catOptions,
-    schools: schools(st.cat, st.gender),
-    gradeOptions: gradeOptions(st.cat),
-    gradeAllLabel: gradeAllLabel(st.cat),
+    schools,
+    gradeOptions: gradeOptionsList,
+    gradeAllLabel: gradeAllLabel(effectiveGradeCat),
     yearSelectHtml: yearSelectHtml(),
     ranked,
   };
@@ -101,7 +115,7 @@ export default function RankingsView() {
   if (!target || !bridge) return null;
 
   const model = buildRankingsModel(bridge);
-  const { scoped, isMultiCoach, st, teams, catOptions, schools, gradeOptions, gradeAllLabel, yearSelectHtml, ranked } = model;
+  const { scoped, isMultiCoach, allowedGenders = ['Putra', 'Putri'], st, teams, catOptions, schools, gradeOptions, gradeAllLabel, yearSelectHtml, ranked } = model;
 
   const currentTeam = teams.find(t => t.team === st.cat && t.gender === st.gender);
 
@@ -130,7 +144,7 @@ export default function RankingsView() {
             value={st.school}
             onChange={e => bridge.setSchool(e.target.value)}
           >
-            <option value="all">🏫 All Tim</option>
+            {(!scoped || schools.length > 1) && <option value="all">🏫 All Tim</option>}
             {schools.map(s => (
               <option key={s} value={s}>{s}</option>
             ))}
@@ -144,11 +158,15 @@ export default function RankingsView() {
           ))}
         </select>
 
-        {!scoped && st.cat !== 'none' && st.cat !== 'all' && (
+        {(scoped ? allowedGenders.length > 1 : (st.cat !== 'none' && st.cat !== 'all')) && (
           <div className="cat-sub-group">
             <button className={`cat-sub-btn ${st.gender === 'all' ? 'active' : ''}`} onClick={() => bridge.setGender('all')}>All</button>
-            <button className={`cat-sub-btn ${st.gender === 'Putra' ? 'active' : ''}`} onClick={() => bridge.setGender('Putra')}>Boys</button>
-            <button className={`cat-sub-btn ${st.gender === 'Putri' ? 'active' : ''}`} onClick={() => bridge.setGender('Putri')}>Girls</button>
+            {allowedGenders.includes('Putra') && (
+              <button className={`cat-sub-btn ${st.gender === 'Putra' ? 'active' : ''}`} onClick={() => bridge.setGender('Putra')}>Boys</button>
+            )}
+            {allowedGenders.includes('Putri') && (
+              <button className={`cat-sub-btn ${st.gender === 'Putri' ? 'active' : ''}`} onClick={() => bridge.setGender('Putri')}>Girls</button>
+            )}
           </div>
         )}
       </div>
