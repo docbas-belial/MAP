@@ -29,6 +29,37 @@ function getDefaultGrade(kat) {
   return 'X';
 }
 
+function splitCsv(value) {
+  return String(value || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
+function buildInitialCoachScopes(account) {
+  if (!account) {
+    return [{ tim: 'SMA-Putra', kuAge: 'all', org: '' }];
+  }
+  const teams = splitCsv(account.team);
+  const schools = splitCsv(account.school_name);
+  const clubs = splitCsv(account.club_name);
+  const kuAges = splitCsv(account.ku_age);
+  if (!teams.length) {
+    return [{ tim: 'SMA-Putra', kuAge: 'all', org: schools[0] || clubs[0] || '' }];
+  }
+  let sIdx = 0;
+  let cIdx = 0;
+  let kIdx = 0;
+  return teams.map(tim => {
+    const isKu = tim.indexOf('KU-') === 0;
+    const org = isKu
+      ? (clubs[cIdx++] || schools[sIdx++] || '')
+      : (schools[sIdx++] || clubs[cIdx++] || '');
+    const kuAge = isKu ? (kuAges[kIdx++] || 'all') : 'all';
+    return { tim, kuAge, org };
+  });
+}
+
 function createInitialForm(account) {
   if (!account) {
     return {
@@ -46,9 +77,7 @@ function createInitialForm(account) {
       dob: '',
       tinggi: '',
       berat: '',
-      coachTim: 'SMA-Putra',
-      coachKu: 'all',
-      coachClub: ''
+      coachScopes: buildInitialCoachScopes(null)
     };
   }
   return {
@@ -66,9 +95,7 @@ function createInitialForm(account) {
     dob: '',
     tinggi: '',
     berat: '',
-    coachTim: account.team || 'SMA-Putra',
-    coachKu: account.ku_age || 'all',
-    coachClub: account.club_name || ''
+    coachScopes: buildInitialCoachScopes(account)
   };
 }
 
@@ -117,11 +144,21 @@ function AccountModal({ modalAccount, bridge }) {
           payload.beratBadan = form.berat;
         }
       } else if (form.role === 'pelatih') {
-        payload.tim = form.coachTim;
-        payload.asalClub = form.coachClub.trim();
-        if (form.coachTim.indexOf('KU-') === 0) {
-          payload.kuAge = form.coachKu;
-        }
+        const scopes = (form.coachScopes || []).length
+          ? form.coachScopes
+          : [{ tim: 'SMA-Putra', kuAge: 'all', org: '' }];
+        payload.tim = scopes.map(s => s.tim).join(', ');
+        payload.asalSekolah = scopes
+          .filter(s => s.tim.indexOf('KU-') !== 0 && s.org.trim())
+          .map(s => s.org.trim())
+          .join(', ');
+        payload.asalClub = scopes
+          .filter(s => s.tim.indexOf('KU-') === 0 && s.org.trim())
+          .map(s => s.org.trim())
+          .join(', ');
+        payload.kuAge = scopes.some(s => s.tim.indexOf('KU-') === 0)
+          ? scopes.filter(s => s.tim.indexOf('KU-') === 0).map(s => s.kuAge || 'all').join(', ')
+          : '';
       }
       await bridge.saveAccount(payload);
     } finally {
@@ -324,61 +361,122 @@ function AccountModal({ modalAccount, bridge }) {
 
           {form.role === 'pelatih' ? (
             <div id="ac-fields-pelatih">
-              <label className="fl">Coached Team</label>
-              <select
-                className="fi"
-                id="ac-coach-tim"
-                value={form.coachTim}
-                onChange={e => updateField('coachTim', e.target.value)}
-              >
-                <option value="SMA-Putra">Senior Boys</option>
-                <option value="SMA-Putri">Senior Girls</option>
-                <option value="SMP">Junior Boys</option>
-                <option value="SMP-Putri">Junior Girls</option>
-                <option value="UNIV-Putra">Univ Boys</option>
-                <option value="UNIV-Putri">Univ Girls</option>
-                <option value="KU-Putra">Club Boys (KU)</option>
-                <option value="KU-Putri">Club Girls (KU)</option>
-              </select>
-              {form.coachTim.indexOf('KU-') === 0 ? (
-                <div id="ac-coach-ku-wrap">
-                  <label className="fl">Age Group (U12 - U18)</label>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                <label className="fl" style={{ marginBottom: 0 }}>Coached Teams &amp; Institutions</label>
+                <button
+                  type="button"
+                  onClick={() => updateField('coachScopes', [
+                    ...(form.coachScopes || []),
+                    { tim: 'SMA-Putra', kuAge: 'all', org: '' }
+                  ])}
+                  style={{
+                    fontSize: '.68rem',
+                    fontWeight: 700,
+                    padding: '3px 9px',
+                    borderRadius: 6,
+                    border: '1px solid rgba(245,197,24,.45)',
+                    background: 'rgba(245,197,24,.12)',
+                    color: '#F5C518',
+                    cursor: 'pointer'
+                  }}
+                >
+                  + Add Team
+                </button>
+              </div>
+              {(form.coachScopes || []).map((sc, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    padding: '10px',
+                    marginBottom: 8,
+                    borderRadius: 8,
+                    border: '1px solid rgba(255,255,255,.1)',
+                    background: 'rgba(0,0,0,.22)'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                    <span style={{ fontSize: '.66rem', fontWeight: 700, color: '#D4B4B9', letterSpacing: .5 }}>
+                      TEAM #{idx + 1}
+                    </span>
+                    {(form.coachScopes || []).length > 1 ? (
+                      <button
+                        type="button"
+                        onClick={() => updateField('coachScopes', form.coachScopes.filter((_, i) => i !== idx))}
+                        style={{
+                          fontSize: '.65rem',
+                          color: '#FCA5A5',
+                          background: 'transparent',
+                          border: 'none',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        ✕ Remove
+                      </button>
+                    ) : null}
+                  </div>
                   <select
                     className="fi"
-                    id="ac-coach-ku"
-                    value={form.coachKu}
-                    onChange={e => updateField('coachKu', e.target.value)}
+                    id={idx === 0 ? 'ac-coach-tim' : `ac-coach-tim-${idx}`}
+                    value={sc.tim}
+                    onChange={e => {
+                      const next = form.coachScopes.map((item, i) => i === idx ? { ...item, tim: e.target.value } : item);
+                      updateField('coachScopes', next);
+                    }}
                   >
-                    <option value="all">All Ages (U12 - U18)</option>
-                    {['U12', 'U13', 'U14', 'U15', 'U16', 'U17', 'U18'].map(u => (
-                      <option key={u} value={u}>{u}</option>
-                    ))}
+                    <option value="SMA-Putra">Senior Boys</option>
+                    <option value="SMA-Putri">Senior Girls</option>
+                    <option value="SMP">Junior Boys</option>
+                    <option value="SMP-Putri">Junior Girls</option>
+                    <option value="UNIV-Putra">Univ Boys</option>
+                    <option value="UNIV-Putri">Univ Girls</option>
+                    <option value="KU-Putra">Club Boys (KU)</option>
+                    <option value="KU-Putri">Club Girls (KU)</option>
                   </select>
+                  {sc.tim.indexOf('KU-') === 0 ? (
+                    <select
+                      className="fi"
+                      id={idx === 0 ? 'ac-coach-ku' : `ac-coach-ku-${idx}`}
+                      value={sc.kuAge || 'all'}
+                      onChange={e => {
+                        const next = form.coachScopes.map((item, i) => i === idx ? { ...item, kuAge: e.target.value } : item);
+                        updateField('coachScopes', next);
+                      }}
+                    >
+                      <option value="all">All Ages (U12 - U18)</option>
+                      {['U12', 'U13', 'U14', 'U15', 'U16', 'U17', 'U18'].map(u => (
+                        <option key={u} value={u}>{u}</option>
+                      ))}
+                    </select>
+                  ) : null}
+                  <input
+                    className="fi"
+                    id={idx === 0 ? 'ac-coach-club' : `ac-coach-org-${idx}`}
+                    type="text"
+                    placeholder={sc.tim.indexOf('KU-') === 0 ? 'Club Name (e.g. Olifant Basketball Club)' : 'School / Univ Name (e.g. Olifant, UII)'}
+                    value={sc.org}
+                    onChange={e => {
+                      const next = form.coachScopes.map((item, i) => i === idx ? { ...item, org: e.target.value } : item);
+                      updateField('coachScopes', next);
+                    }}
+                  />
                 </div>
-              ) : null}
-              <label className="fl">Club Name</label>
-              <input
-                className="fi"
-                id="ac-coach-club"
-                type="text"
-                placeholder="e.g. Olifant Basketball Club"
-                value={form.coachClub}
-                onChange={e => updateField('coachClub', e.target.value)}
-              />
+              ))}
             </div>
           ) : null}
 
-          <div id="ac-school-wrap">
-            <label className="fl">Tim (School / University / Club)</label>
-            <input
-              className="fi"
-              id="ac-school"
-              type="text"
-              placeholder="e.g. SMA Olifant"
-              value={form.asalSekolah}
-              onChange={e => updateField('asalSekolah', e.target.value)}
-            />
-          </div>
+          {form.role !== 'pelatih' ? (
+            <div id="ac-school-wrap">
+              <label className="fl">Tim (School / University / Club)</label>
+              <input
+                className="fi"
+                id="ac-school"
+                type="text"
+                placeholder="e.g. SMA Olifant"
+                value={form.asalSekolah}
+                onChange={e => updateField('asalSekolah', e.target.value)}
+              />
+            </div>
+          ) : null}
 
           <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
             <button type="submit" className="btn-save" style={{ flex: 1 }} disabled={saving}>

@@ -94,7 +94,8 @@ export default function AssessmentView() {
 
   const applyTeamRef = useRef(teamKey => {
     if (!teamKey) return;
-    const parts = String(teamKey).split('-');
+    const firstTeam = String(teamKey).split(',')[0].trim();
+    const parts = firstTeam.split('-');
     setCat(parts[0]);
     setGender(parts[1] || 'Putra');
     setMonth(null);
@@ -194,7 +195,7 @@ export default function AssessmentView() {
       includeAllCat: false,
       includeAllGender: false,
       showGradeFilter: true,
-      scopedTeam: scoped,
+      scopedTeam: scoped ? myTim : '',
       onCatChange: 'onAsmCatChange',
       onGenderChange: 'onAsmGenderChange',
       onAgeChange: 'onAsmAgeChange',

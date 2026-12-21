@@ -158,10 +158,11 @@ export default function AbsensiView() {
   useEffect(() => {
     if (!bridge) return;
     const applyTeam = team => {
-      const t = bridge.getTeams().find(x => x.key === team);
+      const firstTeam = String(team || '').split(',')[0].trim();
+      const t = bridge.getTeams().find(x => x.key === firstTeam || (firstTeam === 'SMP-Putra' && x.key === 'SMP'));
       if (!t) return;
-      setTeamFilter(team);
-      setPickTeam(team);
+      setTeamFilter(t.key);
+      setPickTeam(t.key);
       setPickMonth('');
       setCat(t.team);
       setGender(t.gender);
@@ -174,7 +175,10 @@ export default function AbsensiView() {
     } else if (version === 0) {
       const r = sessionStorage.getItem('mo_role') || 'admin';
       const myTim = sessionStorage.getItem('mo_tim') || '';
-      if (r === 'pelatih' && myTim && bridge.getTeams().some(t => t.key === myTim)) applyTeam(myTim);
+      const firstTim = myTim.split(',')[0].trim();
+      if (r === 'pelatih' && firstTim && bridge.getTeams().some(t => t.key === firstTim || (firstTim === 'SMP-Putra' && t.key === 'SMP'))) {
+        applyTeam(firstTim);
+      }
     }
     return () => {
       if (window.__mapAbsensiSetTeam === applyTeam) delete window.__mapAbsensiSetTeam;
@@ -200,7 +204,7 @@ export default function AbsensiView() {
       includeAllCat: false,
       includeAllGender: false,
       showGradeFilter: true,
-      scopedTeam: scoped,
+      scopedTeam: scoped ? myTim : '',
       onCatChange: 'onAbsCatChange',
       onGenderChange: 'onAbsGenderChange',
       onAgeChange: 'onAbsAgeChange',

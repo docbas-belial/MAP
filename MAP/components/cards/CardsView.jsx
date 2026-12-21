@@ -21,14 +21,28 @@ function buildCardsModel(bridge) {
   const role = readRole();
   const myTim = readTeam();
   const isPemain = role === 'pemain';
-  const scoped = (role === 'pelatih' && !!myTim) || isPemain;
+  const isCoach = role === 'pelatih';
+  const myTims = String(myTim || '').split(',').map(s => s.trim()).filter(Boolean);
+  const coachLevels = [...new Set(myTims.map(t => {
+    const lv = t.toUpperCase().split('-')[0];
+    return lv === 'KU' ? 'KU' : lv;
+  }).filter(Boolean))];
+  const scoped = isPemain;
   const st = bridge.getState();
 
   const teams = bridge.teams();
-  const catOptions = bridge.catOptions();
+  const rawCatOptions = bridge.catOptions();
+  const catOptions = isCoach && coachLevels.length
+    ? rawCatOptions.filter(c => coachLevels.includes(c.val))
+    : rawCatOptions;
   const schools = bridge.schools(st.cat, st.gender);
-  const gradeOptions = bridge.gradeOptions(st.cat);
-  const gradeAllLabel = bridge.gradeAllLabel(st.cat);
+  const effectiveGradeCat = (isCoach && (st.cat === 'none' || st.cat === 'all') && coachLevels.length === 1)
+    ? coachLevels[0]
+    : st.cat;
+  const gradeOptions = (isCoach && (st.cat === 'none' || st.cat === 'all') && coachLevels.length > 1)
+    ? [...new Set(coachLevels.flatMap(lv => bridge.gradeOptions(lv)))]
+    : bridge.gradeOptions(effectiveGradeCat);
+  const gradeAllLabel = bridge.gradeAllLabel(effectiveGradeCat);
 
   const filteredPlayers = bridge.getFilteredPlayers();
 
@@ -44,6 +58,8 @@ function buildCardsModel(bridge) {
 
   return {
     isPemain,
+    isCoach,
+    coachLevels,
     scoped,
     st,
     teams,
@@ -102,6 +118,8 @@ export default function CardsView() {
   const model = (target && bridge) ? buildCardsModel(bridge) : null;
   const {
     isPemain = false,
+    isCoach = false,
+    coachLevels = [],
     scoped,
     st,
     catOptions = [],
@@ -190,28 +208,28 @@ export default function CardsView() {
         <div className="cards-controls">
           {yearSelectHtml && <span dangerouslySetInnerHTML={{ __html: yearSelectHtml }} />}
 
-          {!isPemain && !scoped && (
-            <>
-              <select className="cat-sel" value={st.cat} onChange={e => handleCatChange(e.target.value)}>
-                <option value="none">— Select Level —</option>
-                <option value="all">🌐 All Levels</option>
-                {catOptions.map(c => (
-                  <option key={c.val} value={c.val}>{c.label}</option>
-                ))}
-              </select>
+          {!isPemain && !scoped && (!isCoach || coachLevels.length > 1) && (
+            <select className="cat-sel" value={st.cat} onChange={e => handleCatChange(e.target.value)}>
+              {!isCoach && <option value="none">— Select Level —</option>}
+              <option value="all">🌐 All Levels</option>
+              {catOptions.map(c => (
+                <option key={c.val} value={c.val}>{c.label}</option>
+              ))}
+            </select>
+          )}
 
-              <select
-                className="cat-age-sel"
-                style={{ borderColor: 'rgba(245,197,24,0.35)', color: '#FAF0E6' }}
-                value={st.school}
-                onChange={e => handleSchoolChange(e.target.value)}
-              >
-                <option value="all">🏫 All Tim</option>
-                {schools.map(s => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
-            </>
+          {!isPemain && !scoped && (
+            <select
+              className="cat-age-sel"
+              style={{ borderColor: 'rgba(245,197,24,0.35)', color: '#FAF0E6' }}
+              value={st.school}
+              onChange={e => handleSchoolChange(e.target.value)}
+            >
+              <option value="all">🏫 All Tim</option>
+              {schools.map(s => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
           )}
 
           {!isPemain && (

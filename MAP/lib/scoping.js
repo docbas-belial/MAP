@@ -38,32 +38,43 @@ export function matchesKu(grade, kuAge) {
   return value === target || value === target.replace(/^U/, '');
 }
 
+export function splitScopeList(value) {
+  return String(value || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 export function orgCanAccess(player, session) {
-  if (session.schoolName && orgsMatch(player.school_name, session.schoolName)) return true;
-  if (session.clubName && orgsMatch(player.school_name, session.clubName)) return true;
-  return false;
+  const orgs = [...splitScopeList(session.schoolName), ...splitScopeList(session.clubName)];
+  return orgs.some((org) => orgsMatch(player.school_name, org));
 }
 
 // A coach may only touch players inside every scope that is configured on the
-// account. An account without any scope is denied rather than seeing everything.
+// account. Supports comma-separated multi-team / multi-org values.
+// An account without any scope is denied rather than seeing everything.
 export function pelatihCanAccess(player, session) {
   if (!session || session.role !== 'pelatih') return true;
-  let hasScope = false;
+  const teams = splitScopeList(session.team);
+  const schools = splitScopeList(session.schoolName);
+  const clubs = splitScopeList(session.clubName);
+  const orgs = [...schools, ...clubs];
+  const kuAges = splitScopeList(session.kuAge).filter((k) => k.toLowerCase() !== 'all');
 
-  if (session.team) {
-    hasScope = true;
-    if (!timCocok(player, session.team)) return false;
+  if (!teams.length && !orgs.length && !kuAges.length) return false;
+
+  // Strict per-index pairing when multiple teams match an equal number of schools (and no separate club list).
+  if (teams.length > 1 && schools.length === teams.length && clubs.length === 0) {
+    const matchedPair = teams.some((t, idx) => timCocok(player, t) && orgsMatch(player.school_name, schools[idx]));
+    if (!matchedPair) return false;
+  } else {
+    if (teams.length && !teams.some((t) => timCocok(player, t))) return false;
+    if (orgs.length && !orgs.some((org) => orgsMatch(player.school_name, org))) return false;
   }
 
-  if (session.kuAge && String(session.kuAge).toLowerCase() !== 'all') {
-    hasScope = true;
-    if (!matchesKu(player.kelas || player.grade, session.kuAge)) return false;
+  if (kuAges.length && (player.team === 'KU' || teams.every((t) => t.toUpperCase().startsWith('KU-')))) {
+    if (!kuAges.some((ku) => matchesKu(player.kelas || player.grade, ku))) return false;
   }
 
-  if (session.schoolName || session.clubName) {
-    hasScope = true;
-    if (!orgCanAccess(player, session)) return false;
-  }
-
-  return hasScope;
+  return true;
 }

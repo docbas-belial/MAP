@@ -94,37 +94,41 @@
     var RTAB_BY_TIM = {"SMA-Putra":"sma-m","SMA-Putri":"sma-f","SMP":"smp-m","SMP-Putri":"smp-f","UNIV-Putra":"univ-m","UNIV-Putri":"univ-f","KU-Putra":"ku-m","KU-Putri":"ku-f"};
     var RADAR_ID_BY_TIM = {"SMA-Putra":"radar-sma-m","SMA-Putri":"radar-sma-f","SMP":"radar-smp-m","SMP-Putri":"radar-smp-f","UNIV-Putra":"radar-univ-m","UNIV-Putri":"radar-univ-f","KU-Putra":"radar-ku-m","KU-Putri":"radar-ku-f"};
     var myTim = sessionStorage.getItem("mo_tim") || "";
-    var isPelatihScoped = (role === "pelatih" && myTim);
+    var myTims = myTim.split(",").map(function(s){ return s.trim(); }).filter(Boolean);
+    var isPelatihScoped = (role === "pelatih" && myTims.length > 0);
+    var allowedRadars = myTims.map(function(t){ return RADAR_ID_BY_TIM[t]; }).filter(Boolean);
+    var allowedRtabs = myTims.map(function(t){ return RTAB_BY_TIM[t]; }).filter(Boolean);
 
     document.querySelectorAll("#radar-grid > .kard").forEach(function(kard){
       var canvas = kard.querySelector("canvas[id^=radar-]");
       var cid = canvas ? canvas.id : "";
-      kard.style.display = (!isPelatihScoped || cid === RADAR_ID_BY_TIM[myTim]) ? "" : "none";
+      kard.style.display = (!isPelatihScoped || allowedRadars.indexOf(cid) !== -1) ? "" : "none";
     });
     document.querySelectorAll("#rank-tabs [data-rtab]").forEach(function(btn){
       var rtab = btn.getAttribute("data-rtab");
-      btn.style.display = (!isPelatihScoped || rtab === RTAB_BY_TIM[myTim]) ? "" : "none";
+      btn.style.display = (!isPelatihScoped || allowedRtabs.indexOf(rtab) !== -1) ? "" : "none";
     });
     document.querySelectorAll(".filter-btn-team").forEach(function(btn){
       var t = btn.getAttribute("data-team");
-      btn.style.display = (!isPelatihScoped || t === myTim) ? "" : "none";
+      btn.style.display = (!isPelatihScoped || myTims.indexOf(t) !== -1) ? "" : "none";
     });
     document.querySelectorAll(".abs-team-btn").forEach(function(btn){
       var t = btn.getAttribute("data-absteam");
-      btn.style.display = (!isPelatihScoped || t === myTim) ? "" : "none";
+      btn.style.display = (!isPelatihScoped || myTims.indexOf(t) !== -1) ? "" : "none";
     });
 
     if(isPelatihScoped){
-      if(typeof switchRankTab === "function" && RTAB_BY_TIM[myTim]){
-        try { switchRankTab(RTAB_BY_TIM[myTim]); } catch(e){}
+      var firstTim = myTims[0];
+      if(typeof switchRankTab === "function" && RTAB_BY_TIM[firstTim]){
+        try { switchRankTab(RTAB_BY_TIM[firstTim]); } catch(e){}
       }
-      var teamBtn = document.querySelector('.filter-btn-team[data-team="' + myTim + '"]');
+      var teamBtn = document.querySelector('.filter-btn-team[data-team="' + firstTim + '"]');
       if(teamBtn && typeof setTeamFilter === "function"){
-        try { setTeamFilter(myTim, teamBtn); } catch(e){}
+        try { setTeamFilter(firstTim, teamBtn); } catch(e){}
       }
-      var absBtn = document.querySelector('.abs-team-btn[data-absteam="' + myTim + '"]');
+      var absBtn = document.querySelector('.abs-team-btn[data-absteam="' + firstTim + '"]');
       if(absBtn && typeof setAbsTeam === "function"){
-        try { setAbsTeam(myTim, absBtn); } catch(e){}
+        try { setAbsTeam(firstTim, absBtn); } catch(e){}
       }
     }
 
