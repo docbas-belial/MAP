@@ -64,13 +64,19 @@ export default function RosterView() {
     };
   }, []);
 
-  // Pelatih terkunci ke timnya sendiri (sama seperti renderRosterView versi lama).
+  // Pelatih terkunci ke timnya sendiri (single tim) atau All Levels miliknya (multi tim).
   useEffect(() => {
     if (!bridge) return;
     const role = sessionStorage.getItem('mo_role') || 'admin';
     if (role !== 'pelatih') return;
-    const myTim = sessionStorage.getItem('mo_tim') || '';
-    const tObj = bridge.getTeams().find(t => t.key === myTim || (myTim === 'SMP-Putra' && t.key === 'SMP'));
+    const myTims = String(sessionStorage.getItem('mo_tim') || '').split(',').map(s => s.trim()).filter(Boolean);
+    if (myTims.length > 1) {
+      setCat('all');
+      setGender('all');
+      return;
+    }
+    const firstTim = myTims[0] || '';
+    const tObj = bridge.getTeams().find(t => t.key === firstTim || (firstTim === 'SMP-Putra' && t.key === 'SMP'));
     if (tObj) {
       setCat(tObj.team);
       setGender(tObj.gender);
@@ -90,7 +96,7 @@ export default function RosterView() {
       includeAllCat: false,
       includeAllGender: true,
       showGradeFilter: true,
-      scopedTeam: scoped,
+      scopedTeam: scoped ? myTim : '',
       onCatChange: 'onRosterCatChange',
       onGenderChange: 'onRosterGenderChange',
       onAgeChange: 'onRosterAgeChange',
@@ -113,7 +119,17 @@ export default function RosterView() {
     return players.filter(p => p.inRoster && g.filter(p)).length;
   };
 
+  const myCoachTims = role === 'pelatih'
+    ? String(sessionStorage.getItem('mo_tim') || '').split(',').map(s => s.trim()).filter(Boolean)
+    : [];
+  const teamsList = bridge.getTeams() || [];
+
   const visibleGroups = groups.filter(g => {
+    if (myCoachTims.length > 0) {
+      const tMeta = teamsList.find(t => t.tab === g.key);
+      const tKey = tMeta ? tMeta.key : '';
+      if (!myCoachTims.some(tm => tKey === tm || (tm === 'SMP-Putra' && tKey === 'SMP'))) return false;
+    }
     if (cat !== 'all' && cat !== 'none' && g.team !== cat) return false;
     if (cat !== 'all' && cat !== 'none' && gender !== 'all' && g.gender !== gender) return false;
     return true;

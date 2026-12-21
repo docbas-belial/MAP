@@ -85,9 +85,11 @@ function dashLineTeams() {
     .map(t => ({ label: t.label, color: t.color, group: getDashGroup(t), timKey: t.key }))
     .filter(t => t.group.length > 0 || ((_dashCat === 'all' && _dashGender === 'all') && ['SMA-Putra','SMA-Putri','SMP'].includes(t.timKey)) || _dashCat !== 'all');
   var __isPelatihChart = sessionStorage.getItem('mo_role') === 'pelatih';
-  var __myTim = sessionStorage.getItem('mo_tim') || '';
-  var teams = __isPelatihChart
-    ? __allTeams.filter(function (t) { return t.timKey === __myTim || (__myTim === 'SMP-Putra' && t.timKey === 'SMP'); })
+  var __myTims = String(sessionStorage.getItem('mo_tim') || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+  var teams = __isPelatihChart && __myTims.length
+    ? __allTeams.filter(function (t) {
+        return __myTims.some(function (tm) { return t.timKey === tm || (tm === 'SMP-Putra' && t.timKey === 'SMP'); });
+      })
     : __allTeams;
   if (!teams.length) teams = __allTeams;
   return teams;
@@ -234,9 +236,12 @@ function switchRankTab(tab){
 }
 function renderRankings(){
   if(sessionStorage.getItem('mo_role')==='pelatih'){
-    var __tm=sessionStorage.getItem('mo_tim')||'';
-    var __tObj=TEAMS.find(function(t){return t.key===__tm||(__tm==='SMP-Putra'&&t.key==='SMP');});
-    if(__tObj){ curRankTab=__tObj.tab; _rankCat=__tObj.team; _rankGender=__tObj.gender; }
+    var __tms=String(sessionStorage.getItem('mo_tim')||'').split(',').map(function(s){return s.trim();}).filter(Boolean);
+    if(__tms.length===1 || _rankCat==='none'){
+      var __tm=__tms[0]||'';
+      var __tObj=TEAMS.find(function(t){return t.key===__tm||(__tm==='SMP-Putra'&&t.key==='SMP');});
+      if(__tObj){ curRankTab=__tObj.tab; _rankCat=__tObj.team; _rankGender=__tObj.gender; }
+    }
   }
   renderRankCatBar();
 }

@@ -20,11 +20,20 @@ const readTeam = () => {
 function buildRankingsModel(bridge) {
   const role = readRole();
   const myTim = readTeam();
-  const scoped = role === 'pelatih' && !!myTim;
+  const myTims = String(myTim || '').split(',').map(s => s.trim()).filter(Boolean);
+  const scoped = role === 'pelatih' && myTims.length > 0;
+  const isMultiCoach = scoped && myTims.length > 1;
+  const coachLevels = [...new Set(myTims.map(t => {
+    const lv = t.toUpperCase().split('-')[0];
+    return lv === 'KU' ? 'KU' : lv;
+  }).filter(Boolean))];
   const st = bridge.getState();
 
   const teams = bridge.teams || (() => []);
-  const catOptions = bridge.catOptions || (() => []);
+  const rawCatOptions = (bridge.catOptions || (() => []))();
+  const catOptions = isMultiCoach
+    ? rawCatOptions.filter(c => coachLevels.includes(c.val))
+    : rawCatOptions;
   const schools = bridge.schools || (() => []);
   const gradeOptions = bridge.gradeOptions || (() => []);
   const gradeAllLabel = bridge.gradeAllLabel || (() => 'All');
@@ -35,9 +44,10 @@ function buildRankingsModel(bridge) {
 
   return {
     scoped,
+    isMultiCoach,
     st,
     teams: teams(),
-    catOptions: catOptions(),
+    catOptions,
     schools: schools(st.cat, st.gender),
     gradeOptions: gradeOptions(st.cat),
     gradeAllLabel: gradeAllLabel(st.cat),
@@ -91,7 +101,7 @@ export default function RankingsView() {
   if (!target || !bridge) return null;
 
   const model = buildRankingsModel(bridge);
-  const { scoped, st, teams, catOptions, schools, gradeOptions, gradeAllLabel, yearSelectHtml, ranked } = model;
+  const { scoped, isMultiCoach, st, teams, catOptions, schools, gradeOptions, gradeAllLabel, yearSelectHtml, ranked } = model;
 
   const currentTeam = teams.find(t => t.team === st.cat && t.gender === st.gender);
 
@@ -103,27 +113,28 @@ export default function RankingsView() {
       <div className="cat-filter-bar" id="rank-cat-bar">
         <span dangerouslySetInnerHTML={{ __html: yearSelectHtml }} />
 
-        {!scoped && (
-          <>
-            <select className="cat-sel" value={st.cat} onChange={e => bridge.setCat(e.target.value)}>
-              <option value="none">— Select Level —</option>
-              <option value="all">🌐 All Levels</option>
-              {catOptions.map(c => (
-                <option key={c.val} value={c.val}>{c.label}</option>
-              ))}
-            </select>
-            <select
-              className="cat-age-sel"
-              style={{ borderColor: 'rgba(245,197,24,0.35)', color: '#FAF0E6' }}
-              value={st.school}
-              onChange={e => bridge.setSchool(e.target.value)}
-            >
-              <option value="all">🏫 All Tim</option>
-              {schools.map(s => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
-          </>
+        {(!scoped || isMultiCoach) && (
+          <select className="cat-sel" value={st.cat} onChange={e => bridge.setCat(e.target.value)}>
+            {!scoped && <option value="none">— Select Level —</option>}
+            <option value="all">🌐 All Levels</option>
+            {catOptions.map(c => (
+              <option key={c.val} value={c.val}>{c.label}</option>
+            ))}
+          </select>
+        )}
+
+        {(!scoped || schools.length > 0) && (
+          <select
+            className="cat-age-sel"
+            style={{ borderColor: 'rgba(245,197,24,0.35)', color: '#FAF0E6' }}
+            value={st.school}
+            onChange={e => bridge.setSchool(e.target.value)}
+          >
+            <option value="all">🏫 All Tim</option>
+            {schools.map(s => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
         )}
 
         <select className="cat-age-sel" value={st.age} onChange={e => bridge.setAge(e.target.value)}>

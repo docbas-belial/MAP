@@ -96,27 +96,38 @@ function renderCatFilterBar(opts){
   if(!el) return;
   const {cat, gender, age='all', school='all', includeAllCat, includePlaceholderCat, includeAllGender, showGradeFilter=true, scopedTeam, onSchoolChange, onAgeChange, extraSchools=[]} = opts;
 
+  const scopedTeams = scopedTeam
+    ? String(scopedTeam).split(',').map(s => s.trim()).filter(Boolean)
+    : [];
+  const isMultiScoped = scopedTeams.length > 1;
+  const scopedLevels = [...new Set(scopedTeams.map(t => t.toUpperCase().split('-')[0]).filter(Boolean))];
+
   let html = '';
   html += renderSeasonYearSelect();
 
-  if(!scopedTeam){
+  if(!scopedTeam || isMultiScoped){
+    const allowedCats = isMultiScoped
+      ? CAT_OPTIONS.filter(c => scopedLevels.includes(c.val))
+      : CAT_OPTIONS;
     html += `<select class="cat-sel" onchange="${opts.onCatChange}(this.value)">`;
-    if(includePlaceholderCat) html += `<option value="none" ${cat==='none'?'selected':''}>— Select Level —</option>`;
-    if(includeAllCat) html += `<option value="all" ${cat==='all'?'selected':''}>🌐 All Levels</option>`;
-    CAT_OPTIONS.forEach(c => {
+    if(includePlaceholderCat && !isMultiScoped) html += `<option value="none" ${cat==='none'?'selected':''}>— Select Level —</option>`;
+    if(includeAllCat || isMultiScoped) html += `<option value="all" ${cat==='all'?'selected':''}>🌐 All Levels</option>`;
+    allowedCats.forEach(c => {
       html += `<option value="${c.val}" ${cat===c.val?'selected':''}>${c.label}</option>`;
     });
     html += `</select>`;
   }
 
-  if(onSchoolChange && !scopedTeam){
+  if(onSchoolChange){
     const schools = [...new Set([...getSchoolList(cat, gender), ...extraSchools])].sort((a,b)=>a.localeCompare(b));
-    html += `<select class="cat-age-sel" style="border-color:rgba(245,197,24,0.35);color:#FAF0E6" onchange="${onSchoolChange}(this.value)">`;
-    html += `<option value="all" ${school==='all'?'selected':''}>🏫 All Tim</option>`;
-    schools.forEach(s => {
-      html += `<option value="${escHtml(s)}" ${school===s?'selected':''}>${escHtml(s)}</option>`;
-    });
-    html += `</select>`;
+    if(!scopedTeam || schools.length > 0){
+      html += `<select class="cat-age-sel" style="border-color:rgba(245,197,24,0.35);color:#FAF0E6" onchange="${onSchoolChange}(this.value)">`;
+      html += `<option value="all" ${school==='all'?'selected':''}>🏫 All Tim</option>`;
+      schools.forEach(s => {
+        html += `<option value="${escHtml(s)}" ${school===s?'selected':''}>${escHtml(s)}</option>`;
+      });
+      html += `</select>`;
+    }
   }
 
   if(showGradeFilter && onAgeChange){

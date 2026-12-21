@@ -1,17 +1,29 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin, verifyToken } from '@/lib/supabase';
-import { orgsMatch } from '@/lib/scoping';
+import { orgsMatch, splitScopeList } from '@/lib/scoping';
 
 function parseCoachScope(session) {
   if (!session || session.role !== 'pelatih') return null;
-  const organizations = [session.schoolName, session.clubName]
-    .map((v) => String(v || '').trim())
-    .filter(Boolean);
-  const rawTeam = String(session.team || '').trim().toUpperCase();
-  const [rawLvl, rawGen] = rawTeam.split('-');
-  const level = rawLvl === 'KU' ? 'CLUB' : ['SMP', 'SMA', 'UNIV', 'CLUB'].includes(rawLvl) ? rawLvl : '';
-  const gender = rawGen === 'PUTRI' ? 'Putri' : rawGen === 'PUTRA' ? 'Putra' : '';
-  return { organizations, level, gender };
+  const organizations = [
+    ...splitScopeList(session.schoolName),
+    ...splitScopeList(session.clubName),
+  ];
+  const levels = [];
+  const genders = [];
+  splitScopeList(session.team).forEach((raw) => {
+    const [rawLvl, rawGen] = raw.toUpperCase().split('-');
+    const lv = rawLvl === 'KU' ? 'CLUB' : ['SMP', 'SMA', 'UNIV', 'CLUB'].includes(rawLvl) ? rawLvl : '';
+    const gn = rawGen === 'PUTRI' ? 'Putri' : rawGen === 'PUTRA' ? 'Putra' : '';
+    if (lv && !levels.includes(lv)) levels.push(lv);
+    if (gn && !genders.includes(gn)) genders.push(gn);
+  });
+  return {
+    organizations,
+    levels,
+    genders,
+    level: levels.length === 1 ? levels[0] : '',
+    gender: genders.length === 1 ? genders[0] : '',
+  };
 }
 
 function requireKpiEditor(token) {
@@ -95,11 +107,11 @@ export async function POST(request) {
         return NextResponse.json({ success: false, message: 'Coach hanya dapat mengisi KPI untuk Sekolah/Club/Univ yang terdaftar.' }, { status: 403 });
       }
       organization = matchedOrg;
-      if (coachScope.level && level !== coachScope.level) {
-        return NextResponse.json({ success: false, message: `Level KPI harus sesuai tim Anda (${coachScope.level}).` }, { status: 403 });
+      if (coachScope.levels.length && !coachScope.levels.includes(level)) {
+        return NextResponse.json({ success: false, message: `Level KPI harus sesuai tim Anda (${coachScope.levels.join(', ')}).` }, { status: 403 });
       }
-      if (coachScope.gender && gender !== coachScope.gender && !(level === 'CLUB' && gender === 'Mix')) {
-        return NextResponse.json({ success: false, message: `Gender KPI harus sesuai tim Anda (${coachScope.gender}).` }, { status: 403 });
+      if (coachScope.genders.length && !coachScope.genders.includes(gender) && !(level === 'CLUB' && gender === 'Mix')) {
+        return NextResponse.json({ success: false, message: `Gender KPI harus sesuai tim Anda (${coachScope.genders.join(', ')}).` }, { status: 403 });
       }
     }
 
