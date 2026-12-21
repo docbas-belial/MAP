@@ -29,9 +29,37 @@ export default function AbsensiView() {
   const [pickMonth, setPickMonth] = useState('');
   const [pickYear, setPickYear] = useState(0);
   const [pickTeam, setPickTeam] = useState('SMA-Putra');
-  const [addOpen, setAddOpen] = useState(true);
+  const [calOpen, setCalOpen] = useState(false);
   const [saveStatus, setSaveStatus] = useState('');
   const catBarRef = useRef(null);
+  const calAnchorRef = useRef(null);
+
+  // Tutup floating calendar saat klik di luar atau tekan Escape.
+  useEffect(() => {
+    if (!calOpen) return;
+    const onDown = e => {
+      if (calAnchorRef.current && !calAnchorRef.current.contains(e.target)) {
+        setCalOpen(false);
+      }
+    };
+    const onKey = e => {
+      if (e.key === 'Escape') setCalOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [calOpen]);
+
+  // Tahun sesi mengikuti season aktif dari dropdown kiri / #season-selector.
+  useEffect(() => {
+    const sel = document.querySelector('#season-selector option:checked')
+      || document.querySelector('#abs-cat-bar select option:checked');
+    const parsed = sel ? parseInt((sel.textContent || '').trim(), 10) : NaN;
+    setPickYear(Number.isFinite(parsed) && parsed > 2000 ? parsed : new Date().getFullYear());
+  }, [version]);
 
   // Tunggu container #view-absensi dan bridge dari absensi.js siap.
   useEffect(() => {
@@ -434,16 +462,6 @@ export default function AbsensiView() {
   return createPortal(
     <>
       <div className="accent-line"></div>
-      <div className="tab-bar" style={{ marginBottom: 14 }}>
-        <button className="tab-btn active" onClick={() => window.switchView('absensi')}>✅ Attendance</button>
-        {/* Selalu dirender supaya style.display dari auth.js tetap sinkron saat role berubah. */}
-        <button
-          id="tracking-asmt-tab"
-          className="tab-btn"
-          style={{ display: isAdmin ? '' : 'none' }}
-          onClick={() => window.switchView('assessment')}
-        >📋 Assessment</button>
-      </div>
 
       <div className="abs-header">
         <div>
@@ -463,43 +481,70 @@ export default function AbsensiView() {
         </div>
       </div>
 
-      <div className="cat-filter-bar" id="abs-cat-bar" ref={catBarRef}></div>
+      <div className="cat-filter-bar map-inline-filter-bar">
+        <div className="map-inline-cat-slot" id="abs-cat-bar" ref={catBarRef}></div>
+        <div className="map-inline-period-group">
+          <select
+            id="abs-view-month-select"
+            className="cat-sel"
+            aria-label="View Month"
+            value={tableMonth}
+            onChange={e => setTableMonth(e.target.value)}
+          >
+            <option value="all">View: All Months</option>
+            {MONTH_NAMES.map(m => (
+              <option key={m} value={m}>View: {m.slice(0, 3)}</option>
+            ))}
+          </select>
 
-      {canEdit ? (
-        <div className={`abs-add-session${addOpen ? ' mob-open' : ' abs-collapsed'}`}>
-          <div onClick={() => setAddOpen(o => !o)} style={{ fontSize: '.63rem', fontWeight: 700, color: '#EAD7CE', textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', userSelect: 'none' }}>
-            <span>+ Add Training Session · <span id="abs-active-team-label" style={{ color: '#E8B800' }}>{teamLabel[pickTeam] || ''}</span></span>
-            <svg id="abs-add-toggle-icon" viewBox="0 0 24 24" style={{ width: 14, height: 14, stroke: '#EAD7CE', fill: 'none', strokeWidth: 2.5, transition: 'transform .2s', flexShrink: 0 }}><polyline points="6 9 12 15 18 9" /></svg>
-          </div>
-          <div className="abs-add-row" id="abs-add-row-body" style={{ alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <div style={{ fontSize: '.58rem', color: '#EAD7CE', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em' }}>Year</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <button type="button" onClick={() => setPickYear(y => y - 1)} style={yearBtnStyle}>‹</button>
-                <span id="abs-year-label" style={{ fontFamily: F, fontWeight: 800, fontSize: '1rem', color: '#E8B800', minWidth: 44, textAlign: 'center' }}>{pickYear}</span>
-                <button type="button" onClick={() => setPickYear(y => y + 1)} style={yearBtnStyle}>›</button>
-              </div>
+          {canEdit ? (
+            <div ref={calAnchorRef} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+              <button
+                type="button"
+                className={`cat-sel abs-cal-trigger${calOpen ? ' active' : ''}`}
+                onClick={() => {
+                  if (!pickMonth) setPickMonth(MONTH_NAMES[new Date().getMonth()]);
+                  setCalOpen(o => !o);
+                }}
+                aria-expanded={calOpen}
+              >
+                📅 + Session ({pickMonth ? pickMonth.slice(0, 3) : 'Date'})
+              </button>
+
+              {calOpen && pickMonth ? (
+                <div className="abs-cal-popover" role="dialog" aria-label="Training Session Calendar">
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, paddingBottom: 6, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+                    <span style={{ fontSize: '.64rem', fontWeight: 700, color: '#EAD7CE', textTransform: 'uppercase', letterSpacing: '.08em' }}>
+                      + Session · <span style={{ color: '#E8B800' }}>{teamLabel[pickTeam] || ''}</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setCalOpen(false)}
+                      aria-label="Close calendar"
+                      style={{ background: 'transparent', border: 'none', color: '#C29BA2', cursor: 'pointer', fontSize: '.85rem', padding: '0 4px', lineHeight: 1 }}
+                    >✕</button>
+                  </div>
+                  <div style={{ marginBottom: 10 }}>
+                    <select
+                      id="abs-month-select"
+                      className="cat-sel"
+                      aria-label="Session Month"
+                      style={{ width: '100%', minHeight: 30, fontSize: '.76rem', padding: '4px 8px' }}
+                      value={pickMonth || ''}
+                      onChange={e => setPickMonth(e.target.value)}
+                    >
+                      {MONTH_NAMES.map(m => (
+                        <option key={m} value={m}>{m} {pickYear}</option>
+                      ))}
+                    </select>
+                  </div>
+                  {calendar}
+                </div>
+              ) : null}
             </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <div style={{ fontSize: '.58rem', color: '#EAD7CE', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em' }}>Month</div>
-              <div className="abs-month-chips-row" style={{ display: 'flex', gap: 4, flexWrap: 'wrap', maxWidth: 260 }}>
-                {MONTH_NAMES.map(m => (
-                  <button
-                    type="button"
-                    key={m}
-                    className={`abs-month-chip${pickMonth === m ? ' active' : ''}`}
-                    data-m={m}
-                    onClick={() => setPickMonth(m)}
-                  >{m.slice(0, 3)}</button>
-                ))}
-              </div>
-            </div>
-
-            {calendar}
-          </div>
+          ) : null}
         </div>
-      ) : null}
+      </div>
 
       <div className="abs-legend">
         <div className="abs-leg-item"><div className="abs-leg-dot abs-leg-H"></div>Present</div>
@@ -507,22 +552,6 @@ export default function AbsensiView() {
         <div className="abs-leg-item"><div className="abs-leg-dot abs-leg-I"></div>Excused (Regional / School)</div>
         <div className="abs-leg-item"><div className="abs-leg-dot abs-leg-A"></div>Absent</div>
         <div style={{ fontSize: '.6rem', color: '#EAD7CE', marginLeft: 'auto' }}>{role === 'guru' ? '👁 View only — guru tidak bisa edit' : 'Select status via dropdown'}</div>
-      </div>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
-        <span style={{ fontSize: '.6rem', fontWeight: 700, color: '#EAD7CE', textTransform: 'uppercase', letterSpacing: '.1em', flexShrink: 0 }}>View Month:</span>
-        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }} id="abs-table-month-chips">
-          <button type="button" className={`abs-month-chip${tableMonth === 'all' ? ' active' : ''}`} data-tm="all" onClick={() => setTableMonth('all')}>All</button>
-          {MONTH_NAMES.map(m => (
-            <button
-              type="button"
-              key={m}
-              className={`abs-month-chip${tableMonth === m ? ' active' : ''}`}
-              data-tm={m}
-              onClick={() => setTableMonth(m)}
-            >{m.slice(0, 3)}</button>
-          ))}
-        </div>
       </div>
 
       <div className="kard" style={{ padding: 0, overflow: 'hidden' }}>

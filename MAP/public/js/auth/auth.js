@@ -83,17 +83,13 @@
     });
     var addPlayerBtn = document.querySelector(".nb[onclick='openModal()']");
     if(addPlayerBtn) addPlayerBtn.style.display = (role === "admin") ? "" : "none";
-    document.querySelectorAll(".export-btn").forEach(function(btn){
+    document.querySelectorAll(".export-btn:not(#asmt-save-btn)").forEach(function(btn){
       btn.style.display = (role === "admin") ? "" : "none";
     });
     var seasonChip = document.querySelector(".season-chip");
     if(seasonChip) seasonChip.style.display = (role === "admin") ? "" : "none";
     var rbChip = document.getElementById("rb-chip");
     if(rbChip) rbChip.style.display = (role === "admin") ? "" : "none";
-    var cardsControls = document.querySelectorAll("#view-cards .cards-controls");
-    cardsControls.forEach(function(el){
-      el.style.display = (role === "pelatih") ? "none" : "";
-    });
 
     var RTAB_BY_TIM = {"SMA-Putra":"sma-m","SMA-Putri":"sma-f","SMP":"smp-m","SMP-Putri":"smp-f","UNIV-Putra":"univ-m","UNIV-Putri":"univ-f","KU-Putra":"ku-m","KU-Putri":"ku-f"};
     var RADAR_ID_BY_TIM = {"SMA-Putra":"radar-sma-m","SMA-Putri":"radar-sma-f","SMP":"radar-smp-m","SMP-Putri":"radar-smp-f","UNIV-Putra":"radar-univ-m","UNIV-Putri":"radar-univ-f","KU-Putra":"radar-ku-m","KU-Putri":"radar-ku-f"};
@@ -132,9 +128,9 @@
       }
     }
 
-    // Sembunyikan sub-tab Assessment untuk non-admin
+    // Tampilkan sub-tab Assessment untuk role yang punya akses assessment (admin, pelatih, guru)
     var asmTab = document.getElementById('tracking-asmt-tab');
-    if(asmTab) asmTab.style.display = (role === 'admin') ? '' : 'none';
+    if(asmTab) asmTab.style.display = (allowed.indexOf('assessment') !== -1) ? '' : 'none';
 
     // Sembunyikan form "Tambah Sesi" untuk guru & pemain; pelatih boleh input absensi
     var absAddSec = document.querySelector('.abs-add-session');

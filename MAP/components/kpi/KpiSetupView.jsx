@@ -33,7 +33,10 @@ export default function KpiSetupView() {
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const [simValues, setSimValues] = useState({});
+  const [coachScope, setCoachScope] = useState(null);
   const [, setRefreshTick] = useState(0);
+  const role = typeof window !== 'undefined' ? (sessionStorage.getItem('mo_role') || 'admin') : 'admin';
+  const isCoach = role === 'pelatih';
 
   useEffect(() => {
     const el = document.getElementById('view-kpi');
@@ -50,6 +53,17 @@ export default function KpiSetupView() {
       if (json.success) {
         setSavedProfiles(json.profiles || []);
         setTableMissing(Boolean(json.tableMissing));
+        if (json.coachScope) {
+          setCoachScope(json.coachScope);
+          if (json.coachScope.level) setLevel(json.coachScope.level);
+          if (json.coachScope.gender) setGender(json.coachScope.gender);
+          if (Array.isArray(json.coachScope.organizations) && json.coachScope.organizations.length) {
+            setOrganization(json.coachScope.organizations[0]);
+            setCustomOrgMode(false);
+          }
+        } else {
+          setCoachScope(null);
+        }
       }
     } catch (err) {
       console.error('Failed to fetch KPI profiles:', err);
@@ -204,7 +218,7 @@ export default function KpiSetupView() {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#4a1c24] bg-[#210b0f]/90 p-4">
         <div>
           <h2 className="font-['Barlow_Condensed'] text-xl font-bold tracking-wide text-[#F5C518]">
-            🎯 KPI STANDARD BUILDER (ADMIN ONLY)
+            🎯 KPI STANDARD BUILDER {isCoach ? '· TEAM SCOPE' : '(ADMIN)'}
           </h2>
           <p className="text-xs text-[#D4B4B9]">
             Atur jenis tes fisik & shooting, jumlah attempt, dan standar nilai per Level, Usia (8–18 thn), dan Gender.
@@ -220,7 +234,7 @@ export default function KpiSetupView() {
           </button>
           <button
             type="button"
-            disabled={saving}
+            disabled={saving || (isCoach && !(coachScope?.organizations?.length))}
             onClick={handleSave}
             className="rounded-lg bg-[#F5C518] px-4 py-2 text-xs font-bold text-[#1A080C] hover:bg-[#ffd644] disabled:opacity-50"
           >
@@ -257,9 +271,10 @@ export default function KpiSetupView() {
           </label>
           <select
             aria-label="Pilih Level KPI"
+            disabled={isCoach && Boolean(coachScope?.level)}
             value={level}
             onChange={(e) => setLevel(e.target.value)}
-            className="w-full rounded-lg border border-[#5a242e] bg-[#160609] px-3 py-2 text-xs text-[#F5E6E8]"
+            className="w-full rounded-lg border border-[#5a242e] bg-[#160609] px-3 py-2 text-xs text-[#F5E6E8] disabled:opacity-65"
           >
             {KPI_LEVELS.map((lv) => (
               <option key={lv.id} value={lv.id}>
@@ -312,9 +327,26 @@ export default function KpiSetupView() {
 
         <div>
           <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#D4B4B9]">
-            4. Sekolah / Club (Opsional)
+            4. Sekolah / Club / Univ {isCoach ? '(Terdaftar)' : '(Opsional)'}
           </label>
-          {(() => {
+          {isCoach ? (
+            coachScope?.organizations?.length ? (
+              <select
+                value={organization}
+                disabled={coachScope.organizations.length === 1}
+                onChange={(e) => setOrganization(e.target.value)}
+                className="w-full rounded-lg border border-[#5a242e] bg-[#160609] px-3 py-2 text-xs text-[#F5E6E8] disabled:opacity-75"
+              >
+                {coachScope.organizations.map((org) => (
+                  <option key={org} value={org}>{org}</option>
+                ))}
+              </select>
+            ) : (
+              <div className="rounded-lg border border-amber-500/40 bg-amber-950/30 px-3 py-2 text-[11px] text-amber-200">
+                Belum ada Sekolah/Club/Univ terdaftar di akun ini.
+              </div>
+            )
+          ) : (() => {
             const bridge = typeof window !== 'undefined' ? window.__mapCardsBridge : null;
             const bridgeSchools = bridge && typeof bridge.schools === 'function'
               ? bridge.schools(level === 'CLUB' ? 'KU' : level, 'all')

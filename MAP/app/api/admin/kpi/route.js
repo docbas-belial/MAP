@@ -1,9 +1,22 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin, verifyToken } from '@/lib/supabase';
+import { orgsMatch } from '@/lib/scoping';
 
-function requireAdmin(token) {
+function parseCoachScope(session) {
+  if (!session || session.role !== 'pelatih') return null;
+  const organizations = [session.schoolName, session.clubName]
+    .map((v) => String(v || '').trim())
+    .filter(Boolean);
+  const rawTeam = String(session.team || '').trim().toUpperCase();
+  const [rawLvl, rawGen] = rawTeam.split('-');
+  const level = rawLvl === 'KU' ? 'CLUB' : ['SMP', 'SMA', 'UNIV', 'CLUB'].includes(rawLvl) ? rawLvl : '';
+  const gender = rawGen === 'PUTRI' ? 'Putri' : rawGen === 'PUTRA' ? 'Putra' : '';
+  return { organizations, level, gender };
+}
+
+function requireKpiEditor(token) {
   const session = verifyToken(token);
-  if (!session || session.role !== 'admin') return null;
+  if (!session || (session.role !== 'admin' && session.role !== 'pelatih')) return null;
   return session;
 }
 
@@ -16,8 +29,9 @@ function isMissingTableError(error) {
 export async function GET(request) {
   try {
     const token = request.nextUrl?.searchParams?.get('token') || '';
-    if (!requireAdmin(token)) {
-      return NextResponse.json({ success: false, message: 'Akses ditolak. Khusus Admin.' }, { status: 403 });
+    const session = requireKpiEditor(token);
+    if (!session) {
+      return NextResponse.json({ success: false, message: 'Akses ditolak. Khusus Admin atau Coach.' }, { status: 403 });
     }
 
     const { data, error } = await supabaseAdmin
@@ -26,14 +40,23 @@ export async function GET(request) {
       .order('level', { ascending: true })
       .order('age_group', { ascending: true });
 
+    const coachScope = parseCoachScope(session);
+
     if (error) {
       if (isMissingTableError(error)) {
-        return NextResponse.json({ success: true, profiles: [], tableMissing: true });
+        return NextResponse.json({ success: true, profiles: [], tableMissing: true, coachScope });
       }
       throw error;
     }
 
-    return NextResponse.json({ success: true, profiles: data || [], tableMissing: false });
+    let profiles = data || [];
+    if (coachScope) {
+      profiles = profiles.filter((p) =>
+        p.organization && coachScope.organizations.some((org) => orgsMatch(p.organization, org))
+      );
+    }
+
+    return NextResponse.json({ success: true, profiles, tableMissing: false, coachScope });
   } catch (err) {
     console.error('GET /api/admin/kpi error:', err);
     return NextResponse.json({ success: false, message: err.message }, { status: 500 });
@@ -44,15 +67,15 @@ export async function POST(request) {
   try {
     const body = await request.json();
     const token = body?.token || '';
-    const session = requireAdmin(token);
+    const session = requireKpiEditor(token);
     if (!session) {
-      return NextResponse.json({ success: false, message: 'Akses ditolak. Khusus Admin.' }, { status: 403 });
+      return NextResponse.json({ success: false, message: 'Akses ditolak. Khusus Admin atau Coach.' }, { status: 403 });
     }
 
     const level = String(body?.level || '').trim().toUpperCase();
     const ageGroup = String(body?.ageGroup || 'ALL').trim();
     const gender = String(body?.gender || 'Putra').trim();
-    const organization = String(body?.organization || '').trim();
+    let organization = String(body?.organization || '').trim();
     const tests = Array.isArray(body?.tests) ? body.tests : [];
 
     if (!['SMP', 'SMA', 'UNIV', 'CLUB'].includes(level)) {
@@ -60,6 +83,24 @@ export async function POST(request) {
     }
     if (!['Putra', 'Putri', 'Mix'].includes(gender)) {
       return NextResponse.json({ success: false, message: 'Gender tidak valid.' }, { status: 400 });
+    }
+
+    const coachScope = parseCoachScope(session);
+    if (coachScope) {
+      if (!coachScope.organizations.length) {
+        return NextResponse.json({ success: false, message: 'Akun Coach belum memiliki Sekolah/Club/Univ terdaftar.' }, { status: 403 });
+      }
+      const matchedOrg = coachScope.organizations.find((org) => orgsMatch(org, organization));
+      if (!organization || !matchedOrg) {
+        return NextResponse.json({ success: false, message: 'Coach hanya dapat mengisi KPI untuk Sekolah/Club/Univ yang terdaftar.' }, { status: 403 });
+      }
+      organization = matchedOrg;
+      if (coachScope.level && level !== coachScope.level) {
+        return NextResponse.json({ success: false, message: `Level KPI harus sesuai tim Anda (${coachScope.level}).` }, { status: 403 });
+      }
+      if (coachScope.gender && gender !== coachScope.gender && !(level === 'CLUB' && gender === 'Mix')) {
+        return NextResponse.json({ success: false, message: `Gender KPI harus sesuai tim Anda (${coachScope.gender}).` }, { status: 403 });
+      }
     }
 
     const payload = {
@@ -121,13 +162,27 @@ export async function DELETE(request) {
   try {
     const body = await request.json();
     const token = body?.token || '';
-    if (!requireAdmin(token)) {
-      return NextResponse.json({ success: false, message: 'Akses ditolak. Khusus Admin.' }, { status: 403 });
+    const session = requireKpiEditor(token);
+    if (!session) {
+      return NextResponse.json({ success: false, message: 'Akses ditolak. Khusus Admin atau Coach.' }, { status: 403 });
     }
 
     const id = body?.id;
     if (!id) {
       return NextResponse.json({ success: false, message: 'ID profil wajib diisi.' }, { status: 400 });
+    }
+
+    const coachScope = parseCoachScope(session);
+    if (coachScope) {
+      const { data: existing, error: fetchErr } = await supabaseAdmin
+        .from('kpi_profiles')
+        .select('id, organization')
+        .eq('id', id)
+        .maybeSingle();
+      if (fetchErr) throw fetchErr;
+      if (!existing || !existing.organization || !coachScope.organizations.some((org) => orgsMatch(existing.organization, org))) {
+        return NextResponse.json({ success: false, message: 'Coach hanya dapat menghapus KPI milik Sekolah/Club/Univ terdaftar.' }, { status: 403 });
+      }
     }
 
     const { error } = await supabaseAdmin.from('kpi_profiles').delete().eq('id', id);
