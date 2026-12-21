@@ -177,11 +177,24 @@
       <span class="nb-label">Player Cards</span>
       <span class="nb-tooltip">Player Cards</span>
     </button>
-    <button class="nb" data-view="absensi" onclick="switchView('absensi')" title="Tracking">
-      <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-      <span class="nb-label">Tracking</span>
-      <span class="nb-tooltip">Tracking</span>
-    </button>
+    <div class="nb-group" id="nav-group-tracking">
+      <button type="button" class="nb nb-has-sub" data-view="absensi" onclick="handleTrackingNavClick()" title="Tracking" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span class="nb-label">Tracking</span>
+        <span class="nb-chevron" aria-hidden="true">▾</span>
+      </button>
+      <div class="nb-submenu" role="group" aria-label="Tracking submenu">
+        <div class="nb-submenu-flyout-title">Tracking</div>
+        <button type="button" class="nb-sub-item" data-sub-view="absensi" onclick="switchView('absensi')">
+          <span class="nb-sub-dot"></span>
+          <span>Training Attendance</span>
+        </button>
+        <button type="button" class="nb-sub-item" data-sub-view="assessment" onclick="switchView('assessment')">
+          <span class="nb-sub-dot"></span>
+          <span>Assessment</span>
+        </button>
+      </div>
+    </div>
     <button class="nb" data-view="competitions" onclick="switchView('competitions')" title="Statistics Competitions">
       <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
       <span class="nb-label">Statistics Competitions</span>

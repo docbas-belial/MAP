@@ -10,6 +10,14 @@ import { KPI_TEST_CATALOG } from '@/lib/kpi-engine';
 
 const F = "'Barlow Condensed',sans-serif";
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const CATEGORY_PILLS = [
+  { id: 'all', label: 'All' },
+  { id: 'shooting', label: '🎯 Shooting' },
+  { id: 'endurance', label: '🫀 Endurance' },
+  { id: 'agility', label: '⚡ Agility' },
+  { id: 'speed', label: '💨 Speed' },
+  { id: 'explosive', label: '💥 Explosive' },
+];
 
 const EMPTY_DRAFT = { s2m: '', s2a: '', s3m: '', s3a: '', ftm: '', fta: '', beep: '', shuttle: '', ill: '', customTests: {} };
 
@@ -70,6 +78,7 @@ export default function AssessmentView() {
   const [school, setSchool] = useState('all');
   const [year, setYear] = useState(0);
   const [month, setMonth] = useState(null);
+  const [activeCategory, setActiveCategory] = useState('all');
   const [draftState, setDraftState] = useState({ key: '', drafts: {} });
   const [saveInfo, setSaveInfo] = useState({ text: '', tone: '' });
 
@@ -108,10 +117,13 @@ export default function AssessmentView() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  // Tahun kalender aktual (hindari new Date saat prerender).
+  // Tahun mengikuti season aktif dari dropdown kiri / #season-selector.
   useEffect(() => {
-    setYear(new Date().getFullYear());
-  }, []);
+    const sel = document.querySelector('#season-selector option:checked')
+      || document.querySelector('#asmt-cat-bar select option:checked');
+    const parsed = sel ? parseInt((sel.textContent || '').trim(), 10) : NaN;
+    setYear(Number.isFinite(parsed) && parsed > 2000 ? parsed : new Date().getFullYear());
+  }, [version]);
 
   // Pemanggil lama (sync.js, nav.js) tetap lewat shim di assessment.js.
   useEffect(() => {
@@ -270,12 +282,12 @@ export default function AssessmentView() {
 
   if (!target || !bridge) return null;
 
-  const readOnly = role === 'pelatih';
-  const canEdit = !readOnly;
   const isAdmin = role === 'admin';
+  const readOnly = role !== 'admin' && role !== 'pelatih';
+  const canEdit = !readOnly;
 
   const group = bridge.teamPlayers(cat, gender, school, age) || [];
-  const needsSelection = !readOnly && cat === 'none' && school === 'all' && age === 'all';
+  const needsSelection = isAdmin && cat === 'none' && school === 'all' && age === 'all';
   const monthLabel = month ? `${month} ${year}` : '';
   const existCount = month ? group.filter(p => bridge.findMonth(p, month, year)).length : 0;
 
@@ -309,13 +321,23 @@ export default function AssessmentView() {
   const activeKpiTests = activeKpiScope?.config?.tests?.filter(t => t.enabled) || [];
   const hasKpi = Boolean(activeKpiScope);
   const hasTest = (id) => !hasKpi || activeKpiTests.some(t => t.id === id);
-  const show2pt = hasTest('shoot_2pt');
-  const show3pt = hasTest('shoot_3pt');
-  const showFt = hasTest('shoot_ft');
-  const orderedPhysTests = KPI_TEST_CATALOG.filter(c =>
+  const has2pt = hasTest('shoot_2pt');
+  const has3pt = hasTest('shoot_3pt');
+  const hasFt = hasTest('shoot_ft');
+  const allPhysTests = KPI_TEST_CATALOG.filter(c =>
     c.category !== 'shooting' &&
     (hasKpi ? activeKpiTests.some(t => t.id === c.id) : (c.id === 'beep_test' || c.id === 'illinois'))
   );
+  const availableCats = new Set();
+  if (has2pt || has3pt || hasFt) availableCats.add('shooting');
+  allPhysTests.forEach(c => availableCats.add(c.category));
+  const visiblePills = CATEGORY_PILLS.filter(p => p.id === 'all' || availableCats.has(p.id));
+  const effectiveCategory = activeCategory === 'all' || availableCats.has(activeCategory) ? activeCategory : 'all';
+
+  const show2pt = has2pt && (effectiveCategory === 'all' || effectiveCategory === 'shooting');
+  const show3pt = has3pt && (effectiveCategory === 'all' || effectiveCategory === 'shooting');
+  const showFt = hasFt && (effectiveCategory === 'all' || effectiveCategory === 'shooting');
+  const orderedPhysTests = allPhysTests.filter(c => effectiveCategory === 'all' || c.category === effectiveCategory);
   const shootColCount = (show2pt ? 1 : 0) + (show3pt ? 1 : 0) + (showFt ? 1 : 0);
   const physColCount = orderedPhysTests.reduce((acc, t) => acc + (t.id === 'beep_test' ? 2 : 1), 0);
 
@@ -327,7 +349,7 @@ export default function AssessmentView() {
           <input
             className="asmt-inp"
             id={`asmt-${p.id}-${type}-made`}
-            type="number" min="0" max="999" placeholder="M"
+            type="number" inputMode="numeric" min="0" max="999" placeholder="M"
             value={draft[madeKey]}
             disabled={readOnly}
             style={dis}
@@ -337,7 +359,7 @@ export default function AssessmentView() {
           <input
             className="asmt-inp"
             id={`asmt-${p.id}-${type}-att`}
-            type="number" min="0" max="999" placeholder="A"
+            type="number" inputMode="numeric" min="0" max="999" placeholder="A"
             value={draft[attKey]}
             disabled={readOnly}
             style={dis}
@@ -361,7 +383,7 @@ export default function AssessmentView() {
     const dis = readOnly ? { opacity: .5, cursor: 'not-allowed' } : undefined;
     return (
       <tr key={p.id}>
-        <td style={{ padding: '6px 10px', minWidth: 110, borderBottom: '1px solid rgba(255,255,255,.04)' }}>
+        <td className="asmt-sticky-col" style={{ padding: '6px 10px', minWidth: 110, borderBottom: '1px solid rgba(255,255,255,.04)' }}>
           <div className="asmt-player-name">
             {p.nama}
             {m ? <span style={{ fontSize: '.55rem', color: '#2ECC71', marginLeft: 4 }}>●</span> : null}
@@ -380,7 +402,7 @@ export default function AssessmentView() {
                 <input
                   className="asmt-phys-inp"
                   id={`asmt-${p.id}-beep`}
-                  type="number" min="1" max="21" step="1" placeholder="Lvl"
+                  type="number" inputMode="numeric" min="1" max="21" step="1" placeholder="Lvl"
                   value={draft.beep}
                   disabled={readOnly}
                   style={{ width: 36, ...(dis || {}) }}
@@ -390,7 +412,7 @@ export default function AssessmentView() {
                 <input
                   className="asmt-phys-inp"
                   id={`asmt-${p.id}-shuttle`}
-                  type="number" min="1" max="20" step="1" placeholder="Sht"
+                  type="number" inputMode="numeric" min="1" max="20" step="1" placeholder="Sht"
                   value={draft.shuttle}
                   disabled={readOnly}
                   style={{ width: 30, ...(dis || {}) }}
@@ -410,7 +432,7 @@ export default function AssessmentView() {
                 <input
                   className="asmt-phys-inp"
                   id={`asmt-${p.id}-ill`}
-                  type="number" min="10" max="40" step="0.1" placeholder="Sec"
+                  type="number" inputMode="decimal" min="10" max="40" step="0.1" placeholder="Sec"
                   value={draft.ill}
                   disabled={readOnly}
                   style={dis}
@@ -424,7 +446,7 @@ export default function AssessmentView() {
               <input
                 className="asmt-phys-inp"
                 id={`asmt-${p.id}-${t.id}`}
-                type="number" min="0" max="999" step="0.01" placeholder={t.unit || 'Val'}
+                type="number" inputMode="decimal" min="0" max="999" step="0.01" placeholder={t.unit || 'Val'}
                 value={(draft.customTests && draft.customTests[t.id]) ?? ''}
                 disabled={readOnly}
                 style={{ width: 54, ...(dis || {}) }}
@@ -454,14 +476,14 @@ export default function AssessmentView() {
       <div className="asmt-no-month">Please select a Level or Tim filter above to view assessment.</div>
     );
   } else if (!month) {
-    tableBody = <div className="asmt-no-month">← Select a month above</div>;
+    tableBody = <div className="asmt-no-month">Select a month in the filter bar above</div>;
   } else {
     tableBody = (
       <div className="asmt-table-wrap">
         <table className="asmt-tbl">
           <thead>
             <tr>
-              <th rowSpan="2" style={{ textAlign: 'left', padding: '8px 10px', color: '#E8B800', fontSize: '.65rem', textTransform: 'uppercase', letterSpacing: '.08em', borderRight: '1px solid rgba(255,255,255,.06)' }}>
+              <th rowSpan="2" className="asmt-sticky-col" style={{ textAlign: 'left', padding: '8px 10px', color: '#E8B800', fontSize: '.65rem', textTransform: 'uppercase', letterSpacing: '.08em', borderRight: '1px solid rgba(255,255,255,.06)' }}>
                 Player<br /><span style={{ color: '#C29BA2', fontWeight: 400 }}>{monthLabel}</span>
               </th>
               {shootColCount > 0 && <th colSpan={shootColCount} style={{ ...catHdrStyle, color: '#F5C518' }}>🎯 Shooting Test</th>}
@@ -502,16 +524,6 @@ export default function AssessmentView() {
 
   return createPortal(
     <>
-      <div className="tab-bar" style={{ marginBottom: 14 }}>
-        <button className="tab-btn" onClick={() => window.switchView('absensi')}>✅ Attendance</button>
-        <button className="tab-btn active" onClick={() => window.switchView('assessment')}>📋 Assessment</button>
-        {activeKpiScope ? (
-          <span style={{ marginLeft: 'auto', alignSelf: 'center', fontSize: '.68rem', color: '#E8B800', background: 'rgba(245,197,24,0.08)', border: '1px solid rgba(245,197,24,0.25)', padding: '3px 9px', borderRadius: 999 }}>
-            🎯 KPI Standard: {activeKpiScope.level}{activeKpiScope.age_group && activeKpiScope.age_group !== 'ALL' ? ` ${activeKpiScope.age_group}` : ''} · {activeKpiScope.gender}{activeKpiScope.organization ? ` (${activeKpiScope.organization})` : ''} · {activeKpiTests.length} tests
-          </span>
-        ) : null}
-      </div>
-
       <div className="asmt-view-header">
         <div>
           <div className="asmt-view-title">ASSESSMENT</div>
@@ -540,46 +552,42 @@ export default function AssessmentView() {
         </div>
       </div>
 
-      {/* Team sub-tabs / filter bar (dirender renderCatFilterBar) */}
-      <div className="cat-filter-bar" id="asmt-cat-bar" ref={catBarRef}></div>
-
-      {/* Month/Year selector */}
-      <div className="asmt-month-sel">
-        <div>
-          <div className="asmt-month-sel-lbl">Year</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <button
-              type="button"
-              onClick={() => setYear(y => y - 1)}
-              style={yearBtnStyle}
-              onMouseOver={e => { e.currentTarget.style.borderColor = 'rgba(245,197,24,.4)'; e.currentTarget.style.color = '#F5C518'; }}
-              onMouseOut={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'; e.currentTarget.style.color = '#EAD7CE'; }}
-            >‹</button>
-            <span id="asmt-year-label" style={{ fontFamily: F, fontWeight: 800, fontSize: '1rem', color: '#F5C518', minWidth: 44, textAlign: 'center' }}>{year || ''}</span>
-            <button
-              type="button"
-              onClick={() => setYear(y => y + 1)}
-              style={yearBtnStyle}
-              onMouseOver={e => { e.currentTarget.style.borderColor = 'rgba(245,197,24,.4)'; e.currentTarget.style.color = '#F5C518'; }}
-              onMouseOut={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'; e.currentTarget.style.color = '#EAD7CE'; }}
-            >›</button>
-          </div>
-        </div>
-        <div>
-          <div className="asmt-month-sel-lbl">Month</div>
-          <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', maxWidth: 300 }} id="asmt-month-chips">
+      {/* Team sub-tabs / filter bar + inline Month dropdown */}
+      <div className="cat-filter-bar map-inline-filter-bar">
+        <div className="map-inline-cat-slot" id="asmt-cat-bar" ref={catBarRef}></div>
+        <div className="map-inline-period-group">
+          <select
+            id="asmt-month-select"
+            className="cat-sel"
+            aria-label="Assessment Month"
+            value={month || ''}
+            onChange={e => setMonth(e.target.value || null)}
+          >
+            <option value="">-- Month --</option>
             {MONTH_NAMES.map(m => (
-              <button
-                type="button"
-                key={m}
-                className={`asmt-month-chip${month === m ? ' active' : ''}`}
-                data-m={m}
-                onClick={() => setMonth(m)}
-              >{m.slice(0, 3)}</button>
+              <option key={m} value={m}>{m}</option>
             ))}
-          </div>
+          </select>
         </div>
       </div>
+
+      {/* Category Pill Filter (field-friendly for HP & tablet) */}
+      {!needsSelection && month && visiblePills.length > 2 ? (
+        <div className="asmt-cat-pills" role="tablist" aria-label="Assessment Category">
+          {visiblePills.map(pill => (
+            <button
+              key={pill.id}
+              type="button"
+              role="tab"
+              aria-selected={effectiveCategory === pill.id}
+              className={`asmt-cat-pill${effectiveCategory === pill.id ? ' active' : ''}`}
+              onClick={() => setActiveCategory(pill.id)}
+            >
+              {pill.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {/* Table area */}
       <div id="asmt-table-area">{tableBody}</div>

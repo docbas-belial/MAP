@@ -93,7 +93,8 @@
     @apply bg-[#FFD84D];
   }
   .view {
-    @apply hidden pt-[18px] px-5 pb-7 min-w-0 max-w-full overflow-x-hidden;
+    @apply hidden pt-[18px] px-5 pb-7 min-w-0 max-w-full;
+    overflow-x: clip;
   }
   .view.active {
     @apply block;
@@ -191,6 +192,51 @@
     @apply hidden;
   }
 
+  /* ── Sidebar Submenu (Accordion when expanded, Flyout when collapsed) ── */
+  .nb-group {
+    @apply relative flex flex-col w-full;
+  }
+  .nb-chevron {
+    @apply hidden ml-auto text-[0.65rem] text-[#a68d91] transition-transform duration-150;
+  }
+  #sidebar.rail-expanded .nb-chevron {
+    @apply inline-flex items-center;
+  }
+  .nb-group.open .nb-chevron {
+    transform: rotate(180deg);
+    @apply text-[#eab308];
+  }
+  .nb-submenu {
+    @apply hidden flex-col gap-0.5;
+  }
+  #sidebar.rail-expanded .nb-group.open .nb-submenu {
+    @apply flex mt-1 ml-4 pl-2.5 border-l border-[#451018];
+  }
+  .nb-submenu-flyout-title {
+    @apply hidden px-2.5 pt-1 pb-1 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-[#eab308] border-b border-white/[0.07] mb-0.5;
+  }
+  #sidebar:not(.rail-expanded) .nb-group:hover .nb-submenu {
+    @apply flex absolute left-[calc(100%+8px)] top-0 min-w-[184px] rounded-xl border border-[#eab308]/35 bg-[#1e080b] p-1.5 shadow-2xl z-[130];
+  }
+  #sidebar:not(.rail-expanded) .nb-group:hover .nb-submenu-flyout-title {
+    @apply block;
+  }
+  .nb-sub-item {
+    @apply flex items-center gap-2 w-full py-1.5 px-2.5 rounded-lg border-none bg-transparent text-[#d8b8bd] font-sans text-[0.71rem] font-medium text-left cursor-pointer transition-colors duration-150 whitespace-nowrap;
+  }
+  .nb-sub-item:hover {
+    @apply bg-white/[0.06] text-map-cream;
+  }
+  .nb-sub-item.active {
+    @apply bg-[#2a0c10] text-[#eab308] font-semibold;
+  }
+  .nb-sub-dot {
+    @apply w-1.5 h-1.5 rounded-full bg-[#a68d91]/60 shrink-0;
+  }
+  .nb-sub-item.active .nb-sub-dot {
+    @apply bg-[#eab308];
+  }
+
   /* ── Topbar ── */
   .tb-left {
     @apply flex items-center gap-3 min-w-0;
@@ -243,6 +289,54 @@
   }
   .cat-filter-bar {
     @apply flex items-center gap-2 flex-wrap py-2.5 px-3.5 bg-white/[0.035] border border-map-gold/12 rounded-[11px] mb-4;
+  }
+  .map-inline-cat-slot {
+    display: contents;
+  }
+  .map-inline-period-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+  .abs-cal-trigger.active {
+    border-color: rgba(245, 197, 24, 0.7);
+    background: rgba(245, 197, 24, 0.14);
+    color: #F5C518;
+  }
+  .abs-cal-popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 60;
+    width: max-content;
+    min-width: 260px;
+    max-width: calc(100vw - 24px);
+    background: #18060A;
+    border: 1px solid rgba(245, 197, 24, 0.35);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  }
+  .abs-cal-popover .abs-cal-grid {
+    width: 100%;
+  }
+  @media (max-width: 900px) {
+    .map-inline-period-group {
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+  @media (max-width: 640px) {
+    .abs-cal-popover {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      right: auto;
+      transform: translate(-50%, -50%);
+      width: min(320px, calc(100vw - 24px));
+    }
   }
   .cat-sel {
     @apply min-h-[34px] bg-map-surface border border-map-gold/30 text-[#E8B800] font-display font-extrabold text-[0.85rem] tracking-[0.06em] uppercase py-1.5 px-3 leading-[1.25] rounded-[7px] cursor-pointer outline-none transition-colors duration-150;
@@ -712,6 +806,50 @@
   }
   .asmt-player-cat {
     @apply text-[0.58rem] text-[#D8B8BD];
+  }
+  .asmt-cat-pills {
+    @apply flex items-center gap-1.5 overflow-x-auto pb-1.5 mb-2.5;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .asmt-cat-pills::-webkit-scrollbar {
+    display: none;
+  }
+  .asmt-cat-pill {
+    @apply shrink-0 py-1.5 px-3 rounded-full border border-white/10 bg-white/4 text-[#C29BA2] font-display font-bold text-[0.78rem] tracking-[0.04em] cursor-pointer transition-all duration-150 whitespace-nowrap;
+  }
+  .asmt-cat-pill:hover {
+    @apply border-map-gold/40 text-map-cream;
+  }
+  .asmt-cat-pill.active {
+    @apply bg-map-gold/16 border-map-gold/55 text-[#F5C518];
+  }
+  .asmt-tbl .asmt-sticky-col {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: #140508;
+    box-shadow: 2px 0 6px rgba(0, 0, 0, 0.35);
+  }
+  .asmt-tbl thead .asmt-sticky-col {
+    z-index: 3;
+    background: #18060A;
+  }
+  @media (max-width: 900px) {
+    .asmt-cat-pill {
+      @apply py-2 px-3.5 text-[0.84rem];
+    }
+    .asmt-inp,
+    .asmt-phys-inp {
+      min-height: 36px;
+      font-size: 1rem;
+    }
+    .asmt-inp {
+      width: 50px;
+    }
+    .asmt-phys-inp {
+      width: 60px;
+    }
   }
 
   /* ── Shoot pills (player card) ── */
@@ -1845,6 +1983,20 @@
       display: block;
     }
     #sidebar .nb-tooltip {
+      display: none !important;
+    }
+    #sidebar.mob-open .nb-chevron {
+      display: inline-flex;
+      align-items: center;
+    }
+    #sidebar.mob-open .nb-group.open .nb-submenu {
+      display: flex;
+      margin-top: 4px;
+      margin-left: 16px;
+      padding-left: 10px;
+      border-left: 1px solid #451018;
+    }
+    #sidebar.mob-open .nb-submenu-flyout-title {
       display: none !important;
     }
     #content {
