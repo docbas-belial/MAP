@@ -39,6 +39,7 @@ export async function POST(request) {
       role: user.role,
       team: user.team,
       playerId: user.player_id,
+      linkedPlayerIds: user.linked_player_ids || '',
       playerName: user.players?.name || '',
       schoolName: user.school_name || '',
       clubName: user.club_name || '',
@@ -52,6 +53,7 @@ export async function POST(request) {
       role: user.role,
       tim: user.team,
       pemain: user.players?.name || '',
+      linkedPlayerIds: user.linked_player_ids || '',
       schoolName: user.school_name || '',
       clubName: user.club_name || '',
       kuAge: user.ku_age || ''

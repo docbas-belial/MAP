@@ -27,10 +27,19 @@ export async function GET(request) {
       return NextResponse.json({ success: false, message: 'Akses ditolak. Khusus Admin.' }, { status: 403 });
     }
 
-    const { data: users, error } = await supabaseAdmin
+    let { data: users, error } = await supabaseAdmin
       .from('users')
-      .select('id, username, name, role, team, player_id, school_name, club_name, ku_age, reset_requested, reset_note, reset_requested_at, created_at, players(id, name, full_name, team, gender, grade, school_name, status, stats_token, stats_synced_at)')
+      .select('id, username, name, role, team, player_id, linked_player_ids, school_name, club_name, ku_age, reset_requested, reset_note, reset_requested_at, created_at, players(id, name, full_name, team, gender, grade, school_name, status, stats_token, stats_synced_at)')
       .order('created_at', { ascending: false });
+
+    if (error && String(error.message || '').includes('linked_player_ids')) {
+      const fallback = await supabaseAdmin
+        .from('users')
+        .select('id, username, name, role, team, player_id, school_name, club_name, ku_age, reset_requested, reset_note, reset_requested_at, created_at, players(id, name, full_name, team, gender, grade, school_name, status, stats_token, stats_synced_at)')
+        .order('created_at', { ascending: false });
+      users = fallback.data;
+      error = fallback.error;
+    }
 
     if (error) throw error;
     return NextResponse.json({ success: true, accounts: users || [] });
@@ -134,7 +143,39 @@ export async function POST(request) {
       }
     }
 
-    const { error: insertErr } = await supabaseAdmin.from('users').insert({
+    let linkedPlayerIds = role === 'pemain' && data.linkedPlayerIds ? String(data.linkedPlayerIds).trim() : '';
+    if (role === 'pemain' && playerId && data.createLinkedProfile && data.createLinkedProfile.org) {
+      const lp = data.createLinkedProfile;
+      const mappedLp = TEAM_MAP[(lp.tim || '').trim()] || { team: 'KU', gender: 'Putra' };
+      const { data: baseP } = await supabaseAdmin
+        .from('players')
+        .select('name, full_name, birth_date, height_cm, weight_kg, stats_token')
+        .eq('id', playerId)
+        .single();
+      const { data: createdLp, error: lpErr } = await supabaseAdmin
+        .from('players')
+        .insert({
+          name: baseP?.name || pemain || nama,
+          full_name: baseP?.full_name || nama || pemain,
+          team: mappedLp.team,
+          gender: mappedLp.gender,
+          grade: String(lp.kelas || 'U16').trim(),
+          school_name: String(lp.org || '').trim(),
+          birth_date: baseP?.birth_date || '',
+          height_cm: Number(baseP?.height_cm) || 0,
+          weight_kg: Number(baseP?.weight_kg) || 0,
+          stats_token: baseP?.stats_token || null,
+          status: 'active'
+        })
+        .select('id')
+        .single();
+      if (lpErr) {
+        return NextResponse.json({ success: false, message: 'Gagal membuat profil ke-2: ' + lpErr.message }, { status: 500 });
+      }
+      if (createdLp?.id) linkedPlayerIds = createdLp.id;
+    }
+
+    const insertPayload = {
       username,
       password: hashPassword(password),
       name: nama,
@@ -144,7 +185,12 @@ export async function POST(request) {
       school_name: asalSekolah || null,
       club_name: asalClub || null,
       ku_age: kuAge || null
-    });
+    };
+    if (role === 'pemain' && linkedPlayerIds) {
+      insertPayload.linked_player_ids = linkedPlayerIds;
+    }
+
+    const { error: insertErr } = await supabaseAdmin.from('users').insert(insertPayload);
 
     if (insertErr) throw insertErr;
     return NextResponse.json({ success: true, message: 'Akun berhasil ditambahkan.' });
@@ -197,6 +243,47 @@ export async function PATCH(request) {
     if (data.asalSekolah !== undefined) patch.school_name = String(data.asalSekolah).trim() || null;
     if (data.asalClub !== undefined) patch.club_name = String(data.asalClub).trim() || null;
     if (data.kuAge !== undefined) patch.ku_age = String(data.kuAge).trim() || null;
+    if (data.linkedPlayerIds !== undefined && existing.role === 'pemain') {
+      patch.linked_player_ids = String(data.linkedPlayerIds).trim() || null;
+    }
+    if (existing.role === 'pemain' && data.createLinkedProfile) {
+      const lp = data.createLinkedProfile;
+      const lpOrg = String(lp.org || '').trim();
+      if (!lpOrg) {
+        return NextResponse.json({ success: false, message: 'Nama Sekolah/Club untuk profil ke-2 wajib diisi.' }, { status: 400 });
+      }
+      const mappedLp = TEAM_MAP[(lp.tim || '').trim()] || { team: 'KU', gender: 'Putra' };
+      const baseP = existing.player_id
+        ? (await supabaseAdmin
+            .from('players')
+            .select('name, full_name, birth_date, height_cm, weight_kg, stats_token')
+            .eq('id', existing.player_id)
+            .single()).data
+        : null;
+      const { data: createdLp, error: lpErr } = await supabaseAdmin
+        .from('players')
+        .insert({
+          name: baseP?.name || String(data.pemain || data.nama || existing.username).trim(),
+          full_name: baseP?.full_name || String(data.nama || baseP?.name || existing.username).trim(),
+          team: mappedLp.team,
+          gender: mappedLp.gender,
+          grade: String(lp.kelas || 'U16').trim(),
+          school_name: lpOrg,
+          birth_date: baseP?.birth_date || '',
+          height_cm: Number(baseP?.height_cm) || 0,
+          weight_kg: Number(baseP?.weight_kg) || 0,
+          stats_token: baseP?.stats_token || null,
+          status: 'active'
+        })
+        .select('id')
+        .single();
+      if (lpErr) {
+        return NextResponse.json({ success: false, message: 'Gagal membuat profil ke-2: ' + lpErr.message }, { status: 500 });
+      }
+      if (createdLp?.id) {
+        patch.linked_player_ids = createdLp.id;
+      }
+    }
 
     if (Object.keys(patch).length > 0) {
       const { error: updErr } = await supabaseAdmin.from('users').update(patch).eq('id', id);

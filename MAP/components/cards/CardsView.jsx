@@ -85,6 +85,7 @@ export default function CardsView() {
   const [bridge, setBridge] = useState(null);
   const [version, setVersion] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
+  const [activePemainId, setActivePemainId] = useState('');
 
   const gridRefs = useRef({});
   const chartRefs = useRef({});
@@ -149,7 +150,7 @@ export default function CardsView() {
         return kelasUpper.includes(target_upper) || ((window.matchGradeFilter || (() => true))(p.kelas, st.kelas));
       });
 
-  // Trigger chart redraw on version or search change
+  // Trigger chart redraw on version, search, or profile switch change
   useEffect(() => {
     if (!bridge || !target) return;
 
@@ -160,9 +161,16 @@ export default function CardsView() {
     }, 50);
 
     return () => clearTimeout(timeoutId);
-  }, [version, bridge, target, searchTerm]);
+  }, [version, bridge, target, searchTerm, activePemainId]);
 
   if (!target || !bridge) return null;
+
+  const selectedPemainId = (isPemain && gradeFilteredPlayers.length > 1)
+    ? (gradeFilteredPlayers.some(p => p.id === activePemainId) ? activePemainId : gradeFilteredPlayers[0].id)
+    : '';
+  const displayedPlayers = (isPemain && gradeFilteredPlayers.length > 1)
+    ? gradeFilteredPlayers.filter(p => p.id === selectedPemainId)
+    : gradeFilteredPlayers;
 
   // Determine if we need to hide the filter UI (loading state)
   const needsSelection = !scoped && st.cat === 'none' && st.school === 'all' && st.kelas === 'all';
@@ -289,18 +297,40 @@ export default function CardsView() {
         </div>
       )}
 
+      {/* School / Club Switcher for multi-profile players */}
+      {isPemain && gradeFilteredPlayers.length > 1 && (
+        <div className="cat-sub-group" style={{ marginBottom: 14, display: 'inline-flex', flexWrap: 'wrap', gap: 6 }}>
+          {gradeFilteredPlayers.map(prof => {
+            const isClub = String(prof.team || '').toUpperCase() === 'KU';
+            const icon = isClub ? '🏀' : '🏫';
+            const label = `${icon} ${prof.school_name || prof.team} (${prof.team}${prof.kelas ? ` · ${prof.kelas}` : ''})`;
+            const active = prof.id === selectedPemainId;
+            return (
+              <button
+                key={prof.id}
+                type="button"
+                className={`cat-sub-btn ${active ? 'active' : ''}`}
+                onClick={() => setActivePemainId(prof.id)}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Player Grid */}
       <div id="playerGrid" className="cards-grid">
         {needsSelection ? (
           <div className="cards-empty">
             Please select a Level or Tim filter above to view player cards.
           </div>
-        ) : gradeFilteredPlayers.length === 0 ? (
+        ) : displayedPlayers.length === 0 ? (
           <div className="cards-empty">
             No players found for this filter.
           </div>
         ) : (
-          gradeFilteredPlayers.map((p, idx) => {
+          displayedPlayers.map((p, idx) => {
             // === Helper functions from cards.js (global window.*) ===
             const gCls = window.gradeClass ? window.gradeClass(p.kelas) : 'gOther';
             const initials = (p.nama || '?').slice(0, 2).toUpperCase();
