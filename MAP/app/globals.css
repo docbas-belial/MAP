@@ -29,25 +29,41 @@
 }
 
 @layer components {
-  /* ── Layout ── */
+  /* ── Layout (Icon Rail Hybrid) ── */
   #app {
     @apply hidden min-h-screen w-full max-w-[100vw] overflow-x-hidden;
   }
   #app.unlocked {
     @apply flex;
   }
-  #sidebar {
-    @apply w-full h-[54px] bg-[rgba(18,4,7,0.96)] backdrop-blur-[10px] border-b border-map-gold/14 flex flex-row items-center px-[18px] gap-1 fixed top-0 left-0 z-[60] overflow-x-auto;
-    scrollbar-width: none;
+  #sidebar-backdrop {
+    @apply hidden fixed inset-0 z-[75] bg-black/75 backdrop-blur-xs;
   }
-  #sidebar::-webkit-scrollbar {
-    display: none;
+  #sidebar-backdrop.open {
+    @apply block md:hidden;
+  }
+  #sidebar {
+    @apply w-[68px] h-screen sticky top-0 left-0 z-[80] shrink-0 bg-[#1e080b] border-r border-[#451018] flex flex-col transition-[width,transform] duration-200 select-none;
+  }
+  #sidebar.rail-expanded {
+    @apply w-[220px];
   }
   #content {
-    @apply ml-0 mt-[54px] flex-1 min-w-0 w-full max-w-full flex flex-col min-h-[calc(100vh-54px)];
+    @apply flex-1 min-w-0 w-full max-w-full flex flex-col min-h-screen;
   }
   #topbar {
-    @apply min-h-[52px] bg-map-bg border-b border-map-gold/10 flex items-center justify-between flex-wrap gap-2.5 py-2 px-5 sticky top-[54px] z-[55] min-w-0 max-w-full;
+    @apply min-h-[60px] bg-[#1b070a]/95 backdrop-blur-md flex items-center justify-between flex-wrap gap-2.5 py-2 px-5 sticky top-0 z-[55] min-w-0 max-w-full relative;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  #topbar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(234, 179, 8, 0.72) 0%, rgba(245, 158, 11, 0.28) 42%, rgba(255, 255, 255, 0.06) 80%, transparent 100%);
   }
 
   /* Admin preview-role banner (read-only) */
@@ -83,65 +99,147 @@
     @apply block;
   }
 
-  /* ── Sidebar (Desktop Top Nav) ── */
+  /* ── Sidebar (Icon Rail Hybrid) ── */
+  .sb-header {
+    @apply h-[60px] flex items-center justify-center px-2 border-b border-white/[0.07] shrink-0;
+  }
+  #sidebar.rail-expanded .sb-header {
+    @apply justify-between px-4;
+  }
   .sb-logo {
-    @apply h-9 flex items-center justify-center mr-3.5 shrink-0;
+    @apply flex items-center gap-2.5 shrink-0 bg-transparent border-none p-1 rounded-lg cursor-pointer text-left transition-colors duration-150;
+  }
+  .sb-logo:hover {
+    @apply bg-white/[0.05];
   }
   .sb-logo img {
-    @apply h-[34px] w-auto object-contain;
+    @apply h-9 w-9 rounded-lg object-contain border border-[#eab308]/45 bg-[#140507] p-0.5;
+  }
+  .sb-brand-text {
+    @apply hidden leading-none;
+  }
+  #sidebar.rail-expanded .sb-brand-text {
+    @apply block;
+  }
+  .sb-brand-title {
+    @apply font-display text-[1.05rem] font-bold tracking-[0.12em] text-map-cream;
+  }
+  .sb-brand-sub {
+    @apply text-[0.55rem] font-semibold uppercase tracking-[0.16em] text-[#f59e0b];
+  }
+  .sb-mobile-close {
+    @apply hidden rounded-lg border border-[#451018] bg-[#2a0c10] p-1.5 text-[#a68d91] cursor-pointer;
+  }
+  .sb-mobile-close svg {
+    @apply w-4 h-4 stroke-current fill-none;
+    stroke-width: 2;
+  }
+  .sb-nav {
+    @apply flex-1 flex flex-col gap-1.5 p-2.5 overflow-y-auto overflow-x-visible;
+    scrollbar-width: none;
+  }
+  .sb-nav::-webkit-scrollbar {
+    display: none;
   }
   .nb {
-    @apply h-[38px] px-3 rounded-lg flex flex-row items-center gap-[7px] cursor-pointer transition-all duration-[180ms] bg-transparent border-none relative whitespace-nowrap shrink-0;
+    @apply h-10 w-full px-0 rounded-xl flex flex-row items-center justify-center cursor-pointer transition-all duration-150 bg-transparent border border-transparent relative whitespace-nowrap shrink-0;
+  }
+  #sidebar.rail-expanded .nb {
+    @apply justify-start gap-3 px-3;
   }
   .nb:hover {
-    @apply bg-map-gold/10;
+    @apply bg-white/[0.05];
   }
   .nb.active {
-    @apply bg-map-gold/15;
+    @apply bg-[#2a0c10] border-[#eab308]/40 shadow-inner;
   }
   .nb.active::before {
     content: "";
-    @apply absolute bottom-0 left-1/2 -translate-x-1/2 w-[65%] h-0.5 bg-map-gold rounded-xs;
+    @apply absolute left-0 top-2 bottom-2 w-[3px] bg-[#eab308] rounded-r-full;
   }
   .nb svg {
-    @apply w-[17px] h-[17px] stroke-[#B8868E] fill-none transition-[stroke] duration-[180ms] shrink-0;
+    @apply w-[18px] h-[18px] stroke-[#a68d91] fill-none transition-[stroke] duration-150 shrink-0;
     stroke-width: 1.8;
   }
   .nb-label {
-    @apply font-sans text-[0.72rem] font-semibold text-[#D8B8BD] transition-colors duration-[180ms] tracking-[0.01em];
+    @apply hidden font-sans text-[0.74rem] font-semibold text-[#d8b8bd] transition-colors duration-150 tracking-[0.01em] truncate;
+  }
+  #sidebar.rail-expanded .nb-label {
+    @apply block;
   }
   .nb.active .nb-label {
-    @apply text-map-gold;
+    @apply text-[#eab308];
   }
   .nb:hover .nb-label {
     @apply text-map-cream;
   }
   .nb.active svg {
-    @apply stroke-map-gold;
+    @apply stroke-[#eab308];
   }
-  .nb-div {
-    @apply w-px h-6 bg-white/12 mx-2 shrink-0;
+  .nb:hover svg {
+    @apply stroke-map-cream;
   }
   .nb-tooltip {
-    @apply absolute left-[54px] bg-map-card border border-map-gold/25 text-[#E8B800] text-[0.67rem] font-semibold py-1 px-[9px] rounded-md whitespace-nowrap pointer-events-none opacity-0 transition-opacity duration-150 z-[100] font-sans;
+    @apply absolute left-[calc(100%+10px)] bg-[#2a0c10] border border-[#451018] text-map-cream text-[0.69rem] font-semibold py-1.5 px-2.5 rounded-lg whitespace-nowrap pointer-events-none opacity-0 transition-all duration-150 z-[120] font-sans shadow-xl;
+    transform: translateX(-6px);
   }
-  .nb:hover .nb-tooltip {
-    @apply opacity-0;
+  #sidebar:not(.rail-expanded) .nb:hover .nb-tooltip {
+    @apply opacity-100;
+    transform: translateX(0);
+  }
+  #sidebar.rail-expanded .nb-tooltip {
+    @apply hidden;
   }
 
   /* ── Topbar ── */
+  .tb-left {
+    @apply flex items-center gap-3 min-w-0;
+  }
+  .tb-mobile-menu-btn {
+    @apply hidden rounded-lg border border-[#451018] bg-[#2a0c10] p-2 text-map-cream cursor-pointer shrink-0;
+  }
+  .tb-mobile-menu-btn svg {
+    @apply w-4 h-4 stroke-current fill-none;
+    stroke-width: 2;
+  }
+  .tb-page-icon {
+    @apply hidden sm:flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#eab308]/30 bg-[#2a0c10] text-[#f59e0b];
+  }
+  .tb-page-icon svg {
+    @apply w-[18px] h-[18px] stroke-current fill-none;
+    stroke-width: 1.8;
+  }
+  .tb-heading {
+    @apply flex flex-col min-w-0;
+  }
   .tb-title {
-    @apply font-display font-extrabold text-[1.2rem] tracking-[0.08em] uppercase text-map-cream whitespace-nowrap;
+    @apply font-display font-bold text-[1.15rem] tracking-[0.07em] uppercase text-map-cream whitespace-nowrap leading-tight truncate;
+  }
+  .tb-subtitle {
+    @apply text-[0.63rem] font-medium tracking-[0.03em] text-[#a68d91] truncate;
   }
   .tb-right {
-    @apply flex items-center justify-end gap-2 flex-wrap min-w-0;
+    @apply flex items-center justify-end gap-2.5 flex-wrap min-w-0;
+  }
+
+  /* Keep season selector compact in topbar; Kelola Tahun lives inside profile dropdown */
+  #season-select-wrapper button[onclick*="openManageYearsModal"] {
+    display: none !important;
+  }
+  #season-selector {
+    border-radius: 0.5rem !important;
+    border-color: rgba(234, 179, 8, 0.3) !important;
+    background: rgba(42, 12, 16, 0.85) !important;
+    color: #eab308 !important;
+    font-size: 0.72rem !important;
+    padding: 5px 9px !important;
   }
 
   .season-chip {
-    @apply bg-map-gold/12 border border-map-gold/28 text-[#E8B800] text-[0.68rem] font-bold tracking-[0.08em] py-1 px-2.5 rounded-full uppercase whitespace-nowrap;
+    @apply bg-[#2a0c10]/80 border border-[#eab308]/30 text-[#eab308] text-[0.68rem] font-bold tracking-[0.08em] py-1 px-2.5 rounded-lg uppercase whitespace-nowrap;
   }
   .roster-chip {
-    @apply text-[0.68rem] font-semibold py-1 px-2.5 rounded-full border border-white/12 bg-white/3 text-[#E2C8CC] whitespace-nowrap;
+    @apply hidden text-[0.68rem] font-semibold py-1 px-2.5 rounded-full border border-white/12 bg-white/3 text-[#E2C8CC] whitespace-nowrap;
   }
   .cat-filter-bar {
     @apply flex items-center gap-2 flex-wrap py-2.5 px-3.5 bg-white/[0.035] border border-map-gold/12 rounded-[11px] mb-4;
@@ -190,7 +288,13 @@
     @apply hidden absolute top-[calc(100%+6px)] left-0 min-w-[168px] bg-[#240A10] border border-map-gold/28 rounded-[10px] p-[5px] shadow-[0_12px_32px_rgba(0,0,0,0.55)] z-[120];
   }
   .tb-dropdown-menu-right {
-    @apply left-auto right-0 min-w-[196px];
+    @apply left-auto right-0 min-w-[235px];
+  }
+  .tb-dropdown-section {
+    @apply flex flex-col gap-0.5;
+  }
+  .tb-dropdown-section-label {
+    @apply px-2.5 pt-1 pb-0.5 text-[0.58rem] font-bold uppercase tracking-[0.12em] text-[#a68d91]/85;
   }
   .tb-dropdown-wrap.open .tb-dropdown-menu {
     @apply flex flex-col gap-0.5;
@@ -205,7 +309,16 @@
     @apply text-[0.62rem] font-semibold text-[#E8B800] uppercase tracking-[0.06em] mt-px;
   }
   .tb-dropdown-item {
-    @apply flex items-center justify-between w-full py-[7px] px-2.5 border-none rounded-[7px] bg-transparent text-[#EAD7CE] font-sans text-[0.74rem] font-semibold text-left cursor-pointer transition-[background,color] duration-[140ms];
+    @apply flex items-center justify-start gap-2.5 w-full py-[7px] px-2.5 border-none rounded-[7px] bg-transparent text-[#EAD7CE] font-sans text-[0.74rem] font-semibold text-left cursor-pointer transition-[background,color] duration-[140ms];
+  }
+  .tb-dd-icon {
+    @apply inline-flex items-center justify-center shrink-0;
+  }
+  .tb-dd-icon svg {
+    @apply w-3.5 h-3.5 stroke-current fill-none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .tb-dropdown-item:hover,
   .tb-dropdown-item:focus-visible {
@@ -1697,78 +1810,52 @@
       padding: 6px 8px;
     }
 
-    /* Mobile: nav pindah ke bottom bar */
+    /* Mobile: slide-over drawer */
     #sidebar {
-      height: 56px;
-      top: auto;
+      position: fixed;
+      top: 0;
       bottom: 0;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      padding: 0 2px;
-      gap: 0;
-      border-bottom: none;
-      border-top: 1px solid rgba(245, 197, 24, 0.12);
+      left: 0;
+      width: 248px;
+      height: 100vh;
+      transform: translateX(-100%);
+      z-index: 90;
     }
-    #sidebar::-webkit-scrollbar {
-      display: none;
+    #sidebar.mob-open {
+      transform: translateX(0);
     }
-    @supports (padding-bottom: env(safe-area-inset-bottom)) {
-      #sidebar {
-        padding-bottom: env(safe-area-inset-bottom);
-        height: calc(56px + env(safe-area-inset-bottom));
-      }
-      #content {
-        margin-bottom: calc(56px + env(safe-area-inset-bottom));
-      }
+    #sidebar .sb-header {
+      justify-content: space-between;
+      padding: 0 14px;
     }
-    #content {
-      margin-top: 0;
-      margin-bottom: 56px;
+    #sidebar .sb-brand-text {
+      display: block;
     }
-    #topbar {
-      top: 0 !important;
-      position: sticky;
-    }
-    .sb-logo {
-      display: none !important;
-    }
-    .nb {
-      flex-direction: column;
-      gap: 1px;
-      padding: 4px 4px 3px;
-      height: 52px;
-      border-radius: 0;
-      flex: 1;
-      min-width: 46px;
-      overflow: hidden;
+    #sidebar .sb-mobile-close {
+      display: inline-flex;
+      align-items: center;
       justify-content: center;
     }
-    .nb-label {
-      font-size: 0.5rem;
+    #sidebar .nb {
+      justify-content: flex-start;
+      gap: 12px;
+      padding: 0 12px;
+    }
+    #sidebar .nb-label {
       display: block;
-      text-align: center;
-      line-height: 1.1;
-      letter-spacing: 0;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
-    .nb.active::before {
-      bottom: auto;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 60%;
-      height: 2px;
-    }
-    .nb svg {
-      width: 18px;
-      height: 18px;
-    }
-    .nb-div {
+    #sidebar .nb-tooltip {
       display: none !important;
+    }
+    #content {
+      margin-left: 0;
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+    .tb-mobile-menu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     #input-grid {
       grid-template-columns: 1fr !important;
@@ -1780,68 +1867,47 @@
       grid-template-columns: 1fr !important;
     }
 
-    /* Mobile topbar fix: tetap satu baris, elemen non-esensial disembunyikan */
+    /* Mobile topbar: tetap satu baris */
     #topbar {
       flex-wrap: nowrap;
-      height: 48px;
-      min-height: 48px;
-      padding: 0 8px;
-      gap: 5px;
+      height: 54px;
+      min-height: 54px;
+      padding: 0 10px;
+      gap: 8px;
       overflow: visible;
       width: 100%;
       max-width: 100vw;
     }
     .tb-title {
-      font-size: 0.8rem;
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      font-size: 0.92rem;
+    }
+    .tb-subtitle {
+      display: none;
     }
     .tb-right {
       flex-wrap: nowrap;
-      gap: 4px;
+      gap: 6px;
       flex-shrink: 0;
-      width: auto;
-      max-width: 72vw;
     }
     #season-select-wrapper {
-      gap: 3px !important;
+      gap: 4px !important;
       min-width: 0;
     }
     #season-selector {
-      max-width: 112px;
+      max-width: 108px;
       font-size: 0.65rem !important;
-      padding: 5px 6px !important;
-      line-height: 1.2 !important;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      padding: 4px 6px !important;
     }
-    #season-select-wrapper button {
-      display: none !important;
-    }
-    .season-chip {
-      display: none !important;
-    }
-    .roster-chip {
-      display: none !important;
-    }
-    .export-btn {
-      display: none !important;
-    }
+    .season-chip,
+    .roster-chip,
     #autosave-indicator {
       display: none !important;
     }
     .user-chip {
-      padding: 3px 5px 3px 3px;
+      padding: 3px 6px 3px 3px;
     }
     .user-name {
       display: none;
-    }
-    .btn-logout {
-      padding: 5px 7px;
-      letter-spacing: 0;
     }
     .btn-logout-text {
       display: none;

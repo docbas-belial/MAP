@@ -140,67 +140,74 @@
 
 <div id="app">
 
-<!-- ═══════ SIDEBAR -->
-<nav id="sidebar">
-  <div class="sb-logo"><img id="logo-img-sidebar" src="assets/logo.png" alt="My Assessment Performance Logo" width="44" height="44" /></div>
-  <button class="nb active" data-view="dashboard" onclick="switchView('dashboard')">
-    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-    <span class="nb-label">Dashboard</span>
-  </button>
-  <button class="nb" data-view="rankings" onclick="switchView('rankings')">
-    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-    <span class="nb-label">Rankings</span>
-  </button>
-  <button class="nb" data-view="roster" onclick="switchView('roster')">
-    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-    <span class="nb-label">Roster</span>
-  </button>
-  <button class="nb" data-view="cards" onclick="switchView('cards')">
-    <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-    <span class="nb-label">Player Cards</span>
-  </button>
-  <button class="nb" data-view="absensi" onclick="switchView('absensi')">
-    <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-    <span class="nb-label">Tracking</span>
-  </button>
-  <button class="nb" data-view="competitions" onclick="switchView('competitions')">
-    <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-    <span class="nb-label">Statistics Competitions</span>
-  </button>
-  <div class="nb-div"></div>
-  <button class="nb" data-view="accounts" onclick="switchView('accounts')">
-    <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-    <span class="nb-label">Account Center</span>
-  </button>
-  <button class="nb" data-view="kpi" onclick="switchView('kpi')">
-    <svg viewBox="0 0 24 24"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
-    <span class="nb-label">KPI Standard</span>
-  </button>
-</nav>
+<!-- ═══════ SIDEBAR (ICON RAIL HYBRID) -->
+<div id="sidebar-backdrop" onclick="closeMobileSidebar()" aria-hidden="true"></div>
+<aside id="sidebar" aria-label="Main navigation">
+  <div class="sb-header">
+    <button type="button" class="sb-logo" id="rail-toggle-btn" onclick="toggleSidebarRail()" title="Buka / Tutup sidebar" aria-expanded="false">
+      <img id="logo-img-sidebar" src="assets/logo.png" alt="My Assessment Performance Logo" width="36" height="36" />
+      <div class="sb-brand-text">
+        <div class="sb-brand-title">MAP</div>
+        <div class="sb-brand-sub">Performance</div>
+      </div>
+    </button>
+    <button type="button" class="sb-mobile-close" onclick="closeMobileSidebar()" aria-label="Tutup navigasi">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="sb-nav">
+    <button class="nb active" data-view="dashboard" onclick="switchView('dashboard')" title="Dashboard">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span class="nb-label">Dashboard</span>
+      <span class="nb-tooltip">Dashboard</span>
+    </button>
+    <button class="nb" data-view="rankings" onclick="switchView('rankings')" title="Rankings">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span class="nb-label">Rankings</span>
+      <span class="nb-tooltip">Rankings</span>
+    </button>
+    <button class="nb" data-view="roster" onclick="switchView('roster')" title="Roster">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span class="nb-label">Roster</span>
+      <span class="nb-tooltip">Roster</span>
+    </button>
+    <button class="nb" data-view="cards" onclick="switchView('cards')" title="Player Cards">
+      <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      <span class="nb-label">Player Cards</span>
+      <span class="nb-tooltip">Player Cards</span>
+    </button>
+    <button class="nb" data-view="absensi" onclick="switchView('absensi')" title="Tracking">
+      <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span class="nb-label">Tracking</span>
+      <span class="nb-tooltip">Tracking</span>
+    </button>
+    <button class="nb" data-view="competitions" onclick="switchView('competitions')" title="Statistics Competitions">
+      <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      <span class="nb-label">Statistics Competitions</span>
+      <span class="nb-tooltip">Statistics Competitions</span>
+    </button>
+  </div>
+</aside>
 
 <!-- ═══════ CONTENT -->
 <main id="content">
 <div id="topbar">
-  <div style="display:flex;align-items:center;gap:12px">
-    <span class="tb-title" id="tb-title">📊 Dashboard</span>
+  <div class="tb-left">
+    <button type="button" class="tb-mobile-menu-btn" id="mobile-nav-btn" onclick="toggleMobileSidebar()" aria-label="Buka navigasi">
+      <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="tb-page-icon" id="tb-page-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    </div>
+    <div class="tb-heading">
+      <span class="tb-title" id="tb-title">📊 Dashboard</span>
+      <span class="tb-subtitle">My Assessment Performance</span>
+    </div>
   </div>
   <div class="tb-right">
     <span class="season-chip">2025 / 2026</span>
     <span class="roster-chip" id="rb-chip">0/12 Roster</span>
-    <div class="tb-dropdown-wrap" id="export-dropdown-wrap">
-      <button type="button" class="export-btn" id="export-dropdown-btn" aria-haspopup="menu" aria-expanded="false" onclick="toggleTopbarDropdown('export-dropdown-wrap', event)">
-        <span>Export</span>
-        <span aria-hidden="true" style="font-size:.62rem;opacity:.8">▾</span>
-      </button>
-      <div class="tb-dropdown-menu" id="export-dropdown-menu" role="menu" aria-labelledby="export-dropdown-btn">
-        <button type="button" class="tb-dropdown-item" role="menuitem" onclick="closeAllTopbarDropdowns();exportCSV()">
-          <span>CSV (.csv)</span>
-        </button>
-        <button type="button" class="tb-dropdown-item" role="menuitem" onclick="closeAllTopbarDropdowns();window.location.href='/export'">
-          <span>Export Studio (Report / JPG)</span>
-        </button>
-      </div>
-    </div>
     <div class="tb-dropdown-wrap" id="user-menu-wrap">
       <button type="button" class="user-chip" id="user-menu-btn" aria-haspopup="menu" aria-expanded="false" onclick="toggleTopbarDropdown('user-menu-wrap', event)" title="Menu Profil &amp; Akun">
         <div class="user-avatar" id="user-avatar">A</div>
@@ -212,11 +219,42 @@
           <div class="tb-dropdown-user-name" id="user-dropdown-name">Admin</div>
           <div class="tb-dropdown-user-role" id="user-dropdown-role">Account</div>
         </div>
+        <div class="tb-dropdown-section" id="dropdown-year-section">
+          <div class="tb-dropdown-section-label">Manajemen Tahun</div>
+          <button type="button" class="tb-dropdown-item" role="menuitem" onclick="closeAllTopbarDropdowns();if(typeof openManageYearsModal==='function')openManageYearsModal()">
+            <span class="tb-dd-icon text-[#eab308]"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+            <span>Kelola Tahun</span>
+          </button>
+        </div>
+        <div class="tb-dropdown-section export-btn" id="dropdown-export-section">
+          <div class="tb-dropdown-divider" role="separator"></div>
+          <div class="tb-dropdown-section-label">Export Data</div>
+          <button type="button" class="tb-dropdown-item" role="menuitem" onclick="closeAllTopbarDropdowns();exportCSV()">
+            <span class="tb-dd-icon text-[#f59e0b]"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+            <span>Export CSV (.csv)</span>
+          </button>
+          <button type="button" class="tb-dropdown-item" role="menuitem" onclick="closeAllTopbarDropdowns();window.location.href='/export'">
+            <span class="tb-dd-icon text-[#34d399]"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+            <span>Export Studio (Report / JPG)</span>
+          </button>
+        </div>
+        <div class="tb-dropdown-divider" role="separator"></div>
+        <div class="tb-dropdown-section-label">Akun</div>
         <button type="button" class="tb-dropdown-item" role="menuitem" onclick="closeAllTopbarDropdowns();openProfileModal()">
+          <span class="tb-dd-icon text-[#a68d91]"><svg viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
           <span>Edit Profile</span>
+        </button>
+        <button type="button" class="tb-dropdown-item" id="dropdown-accounts-btn" data-admin-view="accounts" role="menuitem" onclick="closeAllTopbarDropdowns();switchView('accounts')">
+          <span class="tb-dd-icon text-[#a68d91]"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <span>Account Center</span>
+        </button>
+        <button type="button" class="tb-dropdown-item" id="dropdown-kpi-btn" data-admin-view="kpi" role="menuitem" onclick="closeAllTopbarDropdowns();switchView('kpi')">
+          <span class="tb-dd-icon text-[#a68d91]"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>
+          <span>KPI Standard</span>
         </button>
         <div class="tb-dropdown-divider" role="separator"></div>
         <button type="button" class="tb-dropdown-item tb-dropdown-item-danger" role="menuitem" onclick="closeAllTopbarDropdowns();handleLogoutGate()">
+          <span class="tb-dd-icon text-[#f87171]"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
           <span>Sign Out</span>
         </button>
       </div>
