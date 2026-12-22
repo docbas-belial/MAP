@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabaseAdmin, verifyToken } from '@/lib/supabase';
+import { supabaseAdmin, verifyToken, hashPassword } from '@/lib/supabase';
 import { isPreviewSession, PREVIEW_WRITE_MESSAGE } from '@/lib/preview';
 
 export async function GET(request) {
@@ -75,7 +75,7 @@ export async function POST(request) {
 
     const { data: user } = await supabaseAdmin
       .from('users')
-      .select('id, role, player_id')
+      .select('id, role, player_id, password')
       .eq('id', session.userId)
       .single();
 
@@ -88,6 +88,21 @@ export async function POST(request) {
     if (body.email !== undefined) userUpdate.email = String(body.email).trim();
     if (body.jobdesk !== undefined) userUpdate.jobdesk = String(body.jobdesk).trim();
     if (body.photo_url !== undefined) userUpdate.photo_url = String(body.photo_url);
+
+    if (body.new_password !== undefined && String(body.new_password) !== '') {
+      if (user.role !== 'admin') {
+        return NextResponse.json({ success: false, message: 'Hanya Admin yang dapat mengganti password dari sini.' }, { status: 403 });
+      }
+      const currentPassword = String(body.current_password || '');
+      const newPassword = String(body.new_password);
+      if (!currentPassword || hashPassword(currentPassword) !== user.password) {
+        return NextResponse.json({ success: false, message: 'Password lama tidak sesuai.' }, { status: 400 });
+      }
+      if (newPassword.length < 6) {
+        return NextResponse.json({ success: false, message: 'Password baru minimal 6 karakter.' }, { status: 400 });
+      }
+      userUpdate.password = hashPassword(newPassword);
+    }
 
     if (Object.keys(userUpdate).length > 0) {
       const { error: uErr } = await supabaseAdmin.from('users').update(userUpdate).eq('id', user.id);

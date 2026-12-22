@@ -79,6 +79,19 @@ window.openProfileModal = function() {
             <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Jobdesk</label>
             <input id="prof-jobdesk" placeholder="Misal: Head Coach / Basketball Admin / PE Teacher" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#FAF0E6;font-size:.85rem"/>
           </div>
+          <div id="prof-admin-password-section" style="display:none;border-top:1px solid rgba(255,255,255,0.12);padding-top:12px;margin-bottom:14px">
+            <div style="font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#E8B800;margin-bottom:8px">Ganti Password Admin (Opsional)</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div>
+                <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Password Lama</label>
+                <input id="prof-cur-password" type="password" autocomplete="current-password" placeholder="Password saat ini" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#FAF0E6;font-size:.82rem"/>
+              </div>
+              <div>
+                <label style="font-size:.63rem;text-transform:uppercase;color:#E2C8CC;display:block;margin-bottom:4px">Password Baru</label>
+                <input id="prof-new-password" type="password" autocomplete="new-password" placeholder="Min. 6 karakter" style="width:100%;padding:8px 10px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:7px;color:#FAF0E6;font-size:.82rem"/>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div id="prof-fields-player" style="display:none">
@@ -167,6 +180,14 @@ window.openProfileModal = function() {
         document.getElementById('prof-name').value = p.name || '';
         document.getElementById('prof-email').value = p.email || '';
         document.getElementById('prof-jobdesk').value = p.jobdesk || '';
+        const adminPassBox = document.getElementById('prof-admin-password-section');
+        if (adminPassBox) {
+          adminPassBox.style.display = p.role === 'admin' ? 'block' : 'none';
+          const curEl = document.getElementById('prof-cur-password');
+          const newEl = document.getElementById('prof-new-password');
+          if (curEl) curEl.value = '';
+          if (newEl) newEl.value = '';
+        }
       }
     })
     .catch(err => showToast('Error: ' + err.message, 'err'));
@@ -221,6 +242,26 @@ window.saveProfileModal = function() {
     payload.name = document.getElementById('prof-name').value.trim();
     payload.email = document.getElementById('prof-email').value.trim();
     payload.jobdesk = document.getElementById('prof-jobdesk').value.trim();
+    if (_currentProfile.role === 'admin') {
+      const curPass = (document.getElementById('prof-cur-password') || {}).value || '';
+      const newPass = (document.getElementById('prof-new-password') || {}).value || '';
+      if (curPass || newPass) {
+        if (!curPass) {
+          btn.disabled = false;
+          btn.textContent = 'Simpan Profile';
+          showToast('Masukkan password lama terlebih dahulu.', 'err');
+          return;
+        }
+        if (newPass.length < 6) {
+          btn.disabled = false;
+          btn.textContent = 'Simpan Profile';
+          showToast('Password baru minimal 6 karakter.', 'err');
+          return;
+        }
+        payload.current_password = curPass;
+        payload.new_password = newPass;
+      }
+    }
   }
 
   fetch('/api/profile', {
