@@ -65,6 +65,8 @@
   }
   function unlockApp(nama){
     document.getElementById("login-gate").classList.add("hidden");
+    var hideStyle = document.getElementById("sess-hide-style");
+    if (hideStyle) hideStyle.remove();
     document.getElementById("app").classList.add("unlocked");
     var label = nama || "Admin";
     document.getElementById("user-name-label").textContent = label;
@@ -168,6 +170,8 @@
     sessionStorage.removeItem("mo_club");
     sessionStorage.removeItem("mo_ku_age");
     document.getElementById("app").classList.remove("unlocked");
+    var hideStyle = document.getElementById("sess-hide-style");
+    if (hideStyle) hideStyle.remove();
     document.getElementById("login-gate").classList.remove("hidden");
     document.getElementById("lg-username").value = "";
     document.getElementById("lg-password").value = "";
