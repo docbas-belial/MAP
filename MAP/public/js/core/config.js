@@ -59,10 +59,21 @@ function getGradeOptionsForCat(cat){
   if(cat==='SEKOLAH') return KELAS_ALL;
   if(cat==='UNIV') return SEMESTERS;
   if(cat==='KU') return KU_AGES;
+  if(cat==='ACADEMY'){
+    if(typeof players==='undefined'||!Array.isArray(players)) return [];
+    const set=new Set();
+    players.forEach(p=>{
+      if(p.__absSessions||p.team!=='ACADEMY') return;
+      const g=(p.group_label||p.kelas||'').trim();
+      if(g) set.add(g);
+    });
+    return [...set].sort((a,b)=>a.localeCompare(b));
+  }
   return [...KELAS_SMA,...KELAS_SMP,...SEMESTERS,...KU_AGES];
 }
 function getGradeAllLabel(cat){
   if(cat==='KU') return 'All Ages (U8–U18)';
+  if(cat==='ACADEMY') return 'All Groups';
   if(cat==='UNIV') return 'All Semesters';
   if(cat==='SMA'||cat==='SMP'||cat==='SEKOLAH') return 'All Grades';
   return 'All Grade / Sem';
@@ -128,9 +139,10 @@ function getRoleFilterScope(catFilter, schoolFilter){
         }
         return KU_AGES;
       }
-      if(cat === 'SMA' || cat === 'SMP' || cat === 'UNIV') return getGradeOptionsForCat(cat);
+      if(cat === 'SMA' || cat === 'SMP' || cat === 'UNIV' || cat === 'ACADEMY') return getGradeOptionsForCat(cat);
       const all = [];
       (allowedLevels.length ? allowedLevels : ['SMA']).forEach(lv => {
+        if(!lv || lv === cat) return;
         getGrades(lv).forEach(g => { if(!all.includes(g)) all.push(g); });
       });
       return all;
