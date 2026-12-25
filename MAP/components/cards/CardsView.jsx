@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import PlayerNotesTargetsModal from '@/components/modals/PlayerNotesTargetsModal';
 
 // View Cards dipindahkan dari public/js/features/cards.js + app/body_markup.html.
 // Data, filter state, dan rendering kartu tetap di cards.js lewat window.__mapCardsBridge;
@@ -97,6 +98,7 @@ export default function CardsView() {
   const [version, setVersion] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
   const [activePemainId, setActivePemainId] = useState('');
+  const [notesTargetPlayer, setNotesTargetPlayer] = useState(null);
 
   const gridRefs = useRef({});
   const chartRefs = useRef({});
@@ -746,25 +748,46 @@ export default function CardsView() {
                     </div>
                   ) : <div></div>}
 
-                  <button
-                    className="btn-download-card"
-                    style={{ flexShrink: 0 }}
-                    data-pid={p.id}
-                    data-pname={p.nama}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      window.downloadCard && window.downloadCard(p.id, p.nama);
-                    }}
-                  >
-                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    Download Card
-                  </button>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', flexShrink: 0 }}>
+                    <button
+                      type="button"
+                      className="btn-download-card"
+                      style={{ flexShrink: 0, borderColor: 'rgba(245,197,24,0.45)', color: '#F5C518' }}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setNotesTargetPlayer(p);
+                      }}
+                    >
+                      📝 Notes & Targets
+                    </button>
+
+                    <button
+                      className="btn-download-card"
+                      style={{ flexShrink: 0 }}
+                      data-pid={p.id}
+                      data-pname={p.nama}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        window.downloadCard && window.downloadCard(p.id, p.nama);
+                      }}
+                    >
+                      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                      Download Card
+                    </button>
+                  </div>
                 </div>
               </div>
             );
           })
         )}
       </div>
+
+      {notesTargetPlayer && (
+        <PlayerNotesTargetsModal
+          player={notesTargetPlayer}
+          onClose={() => setNotesTargetPlayer(null)}
+        />
+      )}
     </>,
     target
   );

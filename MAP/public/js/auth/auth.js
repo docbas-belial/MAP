@@ -84,7 +84,7 @@
       btn.style.display = allowed.indexOf(v) === -1 ? "none" : "";
     });
     var addPlayerBtn = document.querySelector(".nb[onclick='openModal()']");
-    if(addPlayerBtn) addPlayerBtn.style.display = (role === "admin") ? "" : "none";
+    if(addPlayerBtn) addPlayerBtn.style.display = (role === "admin" || role === "pelatih") ? "" : "none";
     document.querySelectorAll(".export-btn:not(#asmt-save-btn)").forEach(function(btn){
       btn.style.display = (role === "admin") ? "" : "none";
     });

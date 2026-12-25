@@ -414,6 +414,9 @@ function AccountModal({ modalAccount, bridge }) {
                     >
                       <option value="KU-Putra">Club Boys (KU)</option>
                       <option value="KU-Putri">Club Girls (KU)</option>
+                      <option value="ACADEMY-Putra">Academy Putra (LTAD)</option>
+                      <option value="ACADEMY-Putri">Academy Putri (LTAD)</option>
+                      <option value="ACADEMY-Mix">Academy Mix (LTAD)</option>
                       <option value="SMA-Putra">Senior Boys</option>
                       <option value="SMA-Putri">Senior Girls</option>
                       <option value="SMP">Junior Boys</option>
@@ -623,6 +626,9 @@ function AccountModal({ modalAccount, bridge }) {
                     <option value="UNIV-Putri">Univ Girls</option>
                     <option value="KU-Putra">Club Boys (KU)</option>
                     <option value="KU-Putri">Club Girls (KU)</option>
+                    <option value="ACADEMY-Putra">Academy Putra (LTAD)</option>
+                    <option value="ACADEMY-Putri">Academy Putri (LTAD)</option>
+                    <option value="ACADEMY-Mix">Academy Mix (LTAD)</option>
                   </select>
                   {sc.tim.indexOf('KU-') === 0 ? (
                     <select

@@ -13,7 +13,12 @@ function _kpiMapAgeGroup(grade) {
 }
 
 function _kpiIsMixEligible(ageGroup) {
-  return ageGroup === 'U8-10' || ageGroup === 'U11-12';
+  return (
+    ageGroup === 'U8-10' ||
+    ageGroup === 'U11-12' ||
+    ageGroup === 'fundamentals' ||
+    ageGroup === 'learn_to_train'
+  );
 }
 
 function resolveKpiProfile(playerOrScope) {
@@ -24,8 +29,16 @@ function resolveKpiProfile(playerOrScope) {
   const level = rawLevel === 'KU' ? 'CLUB' : rawLevel;
   const gender = String(playerOrScope.gender || '').trim();
   const org = String(playerOrScope.organization || playerOrScope.schoolName || playerOrScope.school_name || '').trim().toLowerCase();
-  const ageGroup = level === 'CLUB'
-    ? String(playerOrScope.ageGroup || _kpiMapAgeGroup(playerOrScope.grade || playerOrScope.kelas)).trim()
+  const ageGroup = level === 'ACADEMY'
+    ? String(
+        playerOrScope.ltadStage ||
+        playerOrScope.ltad_stage ||
+        playerOrScope.ageGroup ||
+        playerOrScope.age_group ||
+        _kpiMapAgeGroup(playerOrScope.grade || playerOrScope.kelas)
+      ).trim()
+    : level === 'CLUB'
+    ? String(playerOrScope.ageGroup || playerOrScope.age_group || _kpiMapAgeGroup(playerOrScope.grade || playerOrScope.kelas)).trim()
     : 'ALL';
 
   const findMatch = (lvl, age, gdr, o) => list.find(p => {
@@ -56,7 +69,7 @@ function resolveKpiProfile(playerOrScope) {
   };
 
   let hit = tryScope(gender);
-  if (!hit && level === 'CLUB' && _kpiIsMixEligible(ageGroup)) {
+  if (!hit && (level === 'CLUB' || level === 'ACADEMY') && _kpiIsMixEligible(ageGroup)) {
     hit = tryScope('Mix');
   }
   return hit;

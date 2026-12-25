@@ -12,6 +12,10 @@ export function timCocok(player, timKode) {
   if (kode === 'univ-putri') return player.team === 'UNIV' && player.gender === 'Putri';
   if (kode === 'ku-putra') return player.team === 'KU' && player.gender === 'Putra';
   if (kode === 'ku-putri') return player.team === 'KU' && player.gender === 'Putri';
+  if (kode === 'academy') return player.team === 'ACADEMY';
+  if (kode === 'academy-putra') return player.team === 'ACADEMY' && player.gender === 'Putra';
+  if (kode === 'academy-putri') return player.team === 'ACADEMY' && player.gender === 'Putri';
+  if (kode === 'academy-mix') return player.team === 'ACADEMY' && player.gender === 'Mix';
   return false;
 }
 

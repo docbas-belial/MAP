@@ -211,6 +211,8 @@ export async function GET(request) {
         gender: p.gender,
         team: p.team,
         kelas: resolvedGrade,
+        group_label: p.group_label || '',
+        ltad_stage: p.ltad_stage || '',
         school_name: p.school_name || '',
         birth_date: p.birth_date || '',
         height_cm: p.height_cm || 0,
@@ -335,6 +337,8 @@ export async function POST(request) {
     const hasGradeCol = !gradeColErr;
     const { error: customTestsColErr } = await supabaseAdmin.from('player_months').select('custom_tests').limit(1);
     const hasCustomTestsCol = !customTestsColErr;
+    const { error: academyColsErr } = await supabaseAdmin.from('players').select('group_label, ltad_stage').limit(1);
+    const hasAcademyCols = !academyColsErr;
 
     // Extract sessions sentinel
     const sentinel = rawPlayers.find(x => x.__absSessions);
@@ -431,20 +435,25 @@ export async function POST(request) {
     for (const p of cleanPlayers) {
       let playerId = p.id;
       if (!UUID_RE.test(playerId)) {
+        const insertPayload = {
+          name: p.nama,
+          gender: p.gender || 'Putra',
+          team: p.team || 'SMA',
+          grade: p.kelas || '',
+          school_name: p.school_name || '',
+          birth_date: p.birth_date || '',
+          height_cm: Number(p.height_cm) || 0,
+          weight_kg: Number(p.weight_kg) || 0,
+          coach_note: p.coach_note || '',
+          status: 'active'
+        };
+        if (hasAcademyCols) {
+          insertPayload.group_label = p.group_label || null;
+          insertPayload.ltad_stage = p.ltad_stage || null;
+        }
         const { data: newP } = await supabaseAdmin
           .from('players')
-          .insert({
-            name: p.nama,
-            gender: p.gender || 'Putra',
-            team: p.team || 'SMA',
-            grade: p.kelas || '',
-            school_name: p.school_name || '',
-            birth_date: p.birth_date || '',
-            height_cm: Number(p.height_cm) || 0,
-            weight_kg: Number(p.weight_kg) || 0,
-            coach_note: p.coach_note || '',
-            status: 'active'
-          })
+          .insert(insertPayload)
           .select('id')
           .single();
         if (newP) playerId = newP.id;
@@ -456,6 +465,10 @@ export async function POST(request) {
           team: p.team || 'SMA',
         };
         if (seasonStatus === 'active') upd.grade = p.kelas || '';
+        if (hasAcademyCols) {
+          if (p.group_label !== undefined) upd.group_label = p.group_label || null;
+          if (p.ltad_stage !== undefined) upd.ltad_stage = p.ltad_stage || null;
+        }
         if (p.school_name !== undefined) upd.school_name = p.school_name || '';
         if (p.birth_date !== undefined) upd.birth_date = p.birth_date || '';
         if (p.height_cm !== undefined) upd.height_cm = Number(p.height_cm) || 0;

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  ACADEMY_LTAD_STAGES,
   CLUB_AGE_GROUPS,
   KPI_CATEGORIES,
   KPI_LEVELS,
@@ -81,12 +82,23 @@ export default function KpiSetupView() {
     return () => window.removeEventListener('map:kpi-open', onOpen);
   }, [fetchProfiles]);
 
-  // Keep gender valid when switching level / ageGroup (Mix only allowed for Club 8-12)
+  // Keep ageGroup valid when switching between CLUB and ACADEMY
+  useEffect(() => {
+    if (level === 'CLUB' && !CLUB_AGE_GROUPS.some((ag) => ag.id === ageGroup)) {
+      setAgeGroup('U8-10');
+    } else if (level === 'ACADEMY' && !ACADEMY_LTAD_STAGES.some((st) => st.id === ageGroup)) {
+      setAgeGroup('fundamentals');
+    }
+  }, [level, ageGroup]);
+
+  // Keep gender valid when switching level / ageGroup (Mix only allowed for Club 8-12 & young LTAD stages)
   useEffect(() => {
     if (gender === 'Mix' && !isMixGenderAllowed(level, ageGroup)) {
       setGender('Putra');
     }
   }, [level, ageGroup, gender]);
+
+  const hasSubStage = level === 'CLUB' || level === 'ACADEMY';
 
   const genderOptions = useMemo(
     () => getGenderOptionsForScope(level, ageGroup),
@@ -96,12 +108,12 @@ export default function KpiSetupView() {
   const currentProfile = useMemo(
     () => ({
       level,
-      ageGroup: level === 'CLUB' ? ageGroup : 'ALL',
+      ageGroup: hasSubStage ? ageGroup : 'ALL',
       gender,
       organization: organization.trim(),
       tests,
     }),
-    [level, ageGroup, gender, organization, tests]
+    [level, hasSubStage, ageGroup, gender, organization, tests]
   );
 
   const simResult = useMemo(
@@ -112,7 +124,7 @@ export default function KpiSetupView() {
   const activeCount = useMemo(() => tests.filter((t) => t.enabled).length, [tests]);
 
   const handleLoadPreset = () => {
-    const preset = getDefaultKpiPreset(level, level === 'CLUB' ? ageGroup : 'ALL', gender);
+    const preset = getDefaultKpiPreset(level, hasSubStage ? ageGroup : 'ALL', gender);
     setTests(preset.tests);
     setFeedback({ type: 'info', text: 'Preset standar internasional dimuat sesuai scope terpilih.' });
   };
@@ -154,7 +166,7 @@ export default function KpiSetupView() {
         body: JSON.stringify({
           token,
           level,
-          ageGroup: level === 'CLUB' ? ageGroup : 'ALL',
+          ageGroup: hasSubStage ? ageGroup : 'ALL',
           gender,
           organization: organization.trim(),
           tests,
@@ -180,7 +192,7 @@ export default function KpiSetupView() {
 
   const handleSelectSaved = (p) => {
     setLevel(p.level);
-    if (p.level === 'CLUB' && p.age_group && p.age_group !== 'ALL') {
+    if ((p.level === 'CLUB' || p.level === 'ACADEMY') && p.age_group && p.age_group !== 'ALL') {
       setAgeGroup(p.age_group);
     }
     setGender(p.gender || 'Putra');
@@ -286,23 +298,29 @@ export default function KpiSetupView() {
 
         <div>
           <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#D4B4B9]">
-            2. Usia {level !== 'CLUB' ? '(Khusus Club)' : '(8–18 Thn)'}
+            2. {level === 'ACADEMY' ? 'Tahap LTAD (FIBA)' : level === 'CLUB' ? 'Usia (8–18 Thn)' : 'Usia / Tahap'}
           </label>
           <select
-            aria-label="Pilih Usia Club"
-            disabled={level !== 'CLUB'}
-            value={level === 'CLUB' ? ageGroup : 'ALL'}
+            aria-label="Pilih Usia atau Tahap LTAD"
+            disabled={!hasSubStage}
+            value={hasSubStage ? ageGroup : 'ALL'}
             onChange={(e) => setAgeGroup(e.target.value)}
             className="w-full rounded-lg border border-[#5a242e] bg-[#160609] px-3 py-2 text-xs text-[#F5E6E8] disabled:opacity-45"
           >
-            {level !== 'CLUB' ? (
-              <option value="ALL">Otomatis sesuai jenjang {level}</option>
-            ) : (
+            {level === 'CLUB' ? (
               CLUB_AGE_GROUPS.map((ag) => (
                 <option key={ag.id} value={ag.id}>
                   {ag.label}
                 </option>
               ))
+            ) : level === 'ACADEMY' ? (
+              ACADEMY_LTAD_STAGES.map((st) => (
+                <option key={st.id} value={st.id}>
+                  {st.label}
+                </option>
+              ))
+            ) : (
+              <option value="ALL">Otomatis sesuai jenjang {level}</option>
             )}
           </select>
         </div>

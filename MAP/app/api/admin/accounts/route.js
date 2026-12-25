@@ -16,8 +16,11 @@ const TEAM_MAP = {
   'SMP-Putri':  { team: 'SMP',  gender: 'Putri' },
   'UNIV-Putra': { team: 'UNIV', gender: 'Putra' },
   'UNIV-Putri': { team: 'UNIV', gender: 'Putri' },
-  'KU-Putra':   { team: 'KU',   gender: 'Putra' },
-  'KU-Putri':   { team: 'KU',   gender: 'Putri' },
+  'KU-Putra':      { team: 'KU',      gender: 'Putra' },
+  'KU-Putri':      { team: 'KU',      gender: 'Putri' },
+  'ACADEMY-Putra': { team: 'ACADEMY', gender: 'Putra' },
+  'ACADEMY-Putri': { team: 'ACADEMY', gender: 'Putri' },
+  'ACADEMY-Mix':   { team: 'ACADEMY', gender: 'Mix' },
 };
 
 export async function GET(request) {

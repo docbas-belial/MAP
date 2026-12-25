@@ -138,10 +138,11 @@ export const KPI_TEST_CATALOG = [
 ];
 
 export const KPI_LEVELS = [
-  { id: 'SMP',  label: 'Sekolah — SMP (12–14 thn)' },
-  { id: 'SMA',  label: 'Sekolah — SMA (15–18 thn)' },
-  { id: 'UNIV', label: 'Universitas (18+ thn)' },
-  { id: 'CLUB', label: 'Club / Akademi (8–18 thn)' },
+  { id: 'SMP',     label: 'Sekolah — SMP (12–14 thn)' },
+  { id: 'SMA',     label: 'Sekolah — SMA (15–18 thn)' },
+  { id: 'UNIV',    label: 'Universitas (18+ thn)' },
+  { id: 'CLUB',    label: 'Club (8–18 thn)' },
+  { id: 'ACADEMY', label: 'Academy (LTAD)' },
 ];
 
 export const CLUB_AGE_GROUPS = [
@@ -152,10 +153,47 @@ export const CLUB_AGE_GROUPS = [
   { id: 'U17-18', label: 'Usia 17–18 Tahun (Elite Youth)',        allowMix: false },
 ];
 
+export const ACADEMY_LTAD_STAGES = [
+  {
+    id: 'fundamentals',
+    label: 'FUNdamentals (Putra 6–9 / Putri 6–8 thn)',
+    shortLabel: 'FUNdamentals',
+    mappedAge: 'U8-10',
+    allowMix: true,
+  },
+  {
+    id: 'learn_to_train',
+    label: 'Learn to Train (Putra 9–12 / Putri 8–11 thn)',
+    shortLabel: 'Learn to Train',
+    mappedAge: 'U11-12',
+    allowMix: true,
+  },
+  {
+    id: 'train_to_train',
+    label: 'Train to Train (Putra 12–16 / Putri 11–15 thn)',
+    shortLabel: 'Train to Train',
+    mappedAge: 'U13-14',
+    allowMix: false,
+  },
+  {
+    id: 'train_to_compete',
+    label: 'Train to Compete (Putra 16–23 / Putri 15–21 thn)',
+    shortLabel: 'Train to Compete',
+    mappedAge: 'U17-18',
+    allowMix: false,
+  },
+];
+
 export function isMixGenderAllowed(level, ageGroup) {
-  if (level !== 'CLUB') return false;
-  const found = CLUB_AGE_GROUPS.find((a) => a.id === ageGroup);
-  return Boolean(found?.allowMix);
+  if (level === 'CLUB') {
+    const found = CLUB_AGE_GROUPS.find((a) => a.id === ageGroup);
+    return Boolean(found?.allowMix);
+  }
+  if (level === 'ACADEMY') {
+    const stage = ACADEMY_LTAD_STAGES.find((s) => s.id === ageGroup);
+    return Boolean(stage?.allowMix);
+  }
+  return false;
 }
 
 export function getGenderOptionsForScope(level, ageGroup) {
@@ -182,8 +220,14 @@ function makeTiers(thresholds, points) {
  */
 export function getDefaultKpiPreset(level = 'SMA', ageGroup = 'ALL', gender = 'Putra') {
   const isGirls = gender === 'Putri';
+  const ltadStage =
+    level === 'ACADEMY'
+      ? ACADEMY_LTAD_STAGES.find((s) => s.id === ageGroup) || null
+      : null;
   const effectiveAge =
-    level === 'CLUB'
+    level === 'ACADEMY'
+      ? ltadStage?.mappedAge || 'U13-14'
+      : level === 'CLUB'
       ? ageGroup
       : level === 'SMP'
       ? 'U13-14'
@@ -303,7 +347,7 @@ export function getDefaultKpiPreset(level = 'SMA', ageGroup = 'ALL', gender = 'P
 
   return {
     level,
-    ageGroup: level === 'CLUB' ? ageGroup : 'ALL',
+    ageGroup: level === 'CLUB' || level === 'ACADEMY' ? ageGroup : 'ALL',
     gender,
     organization: '',
     tests,
