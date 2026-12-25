@@ -52,14 +52,20 @@ function confirmAdd(formData){
     height_cm:(document.getElementById('m-height')||{}).value||'',
     weight_kg:(document.getElementById('m-weight')||{}).value||''
   };
-  const nama=(data.nama||'').trim(),kelas=(data.kelas||'').trim();
+  const nama=(data.nama||'').trim();
   const [team,gender]=(data.teamgender||'SMA|Putra').split('|');
-  const school_name=(data.school_name||'').trim();
+  const group_label=(data.group_label||'').trim();
+  const ltad_stage=team==='ACADEMY'?(data.ltad_stage||'').trim():'';
+  const kelas=(data.kelas||(team==='ACADEMY'?group_label:'')).trim();
+  const role=sessionStorage.getItem('mo_role')||'admin';
+  const fallbackOrg=((sessionStorage.getItem('mo_sekolah')||sessionStorage.getItem('mo_club')||'').split(',').map(s=>s.trim()).filter(Boolean)[0])||'';
+  const school_name=((data.school_name||'').trim())||(role==='pelatih'?fallbackOrg:'');
   const birth_date=data.birth_date||'';
   const height_cm=Number(data.height_cm)||0;
   const weight_kg=Number(data.weight_kg)||0;
-  if(!nama||!kelas){showToast('Name & grade are required','err');return}
-  const p={id:pid(),nama,kelas,gender,team,school_name,birth_date,height_cm,weight_kg,coach_note:'',inRoster:false,months:[],attendance:{}};
+  if(!nama||!kelas){showToast(team==='ACADEMY'?'Name & group label are required':'Name & grade are required','err');return}
+  if(role==='pelatih'&&!school_name){showToast('Akun coach belum memiliki organisasi/tim terdaftar','err');return}
+  const p={id:pid(),nama,kelas,group_label,ltad_stage,gender,team,school_name,birth_date,height_cm,weight_kg,coach_note:'',inRoster:false,months:[],attendance:{}};
   players.push(p);savePlayers();closeModal();renderInputView();loadPlayer(p.id);showToast(nama+' added ✓');
 }
 window.__mapQuickAddBridge={
