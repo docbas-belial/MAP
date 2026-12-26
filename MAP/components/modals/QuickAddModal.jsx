@@ -189,7 +189,7 @@ export default function QuickAddModal() {
         className="fi"
         id="m-name"
         type="text"
-        placeholder="e.g. Jordan Smith"
+        placeholder=""
         value={form.nama}
         onChange={e => updateField('nama', e.target.value)}
       />
@@ -205,11 +205,11 @@ export default function QuickAddModal() {
             className="fi"
             id="m-group-label"
             type="text"
-            placeholder="e.g. Batch A / Junior Elite"
+            placeholder=""
             value={form.group_label}
             onChange={e => updateField('group_label', e.target.value)}
           />
-          <label className="fl">Tahap LTAD (FIBA)</label>
+          <label className="fl">LTAD Stage (FIBA)</label>
           <select
             className="fi"
             id="m-ltad-stage"
@@ -226,12 +226,12 @@ export default function QuickAddModal() {
           className="fi"
           id="m-class"
           type="text"
-          placeholder="e.g. XI / Sem 3 / U14"
+          placeholder=""
           value={form.kelas}
           onChange={e => updateField('kelas', e.target.value)}
         />
       )}
-      <label className="fl">Tim (School / University / Club / Academy)</label>
+      <label className="fl">Team (School / University / Club / Academy)</label>
       {isCoach && coachScope.orgs.length > 0 ? (
         coachScope.orgs.length === 1 ? (
           <input
@@ -259,7 +259,7 @@ export default function QuickAddModal() {
           className="fi"
           id="m-school"
           type="text"
-          placeholder="e.g. SMA Olifant"
+          placeholder=""
           value={form.school_name}
           onChange={e => updateField('school_name', e.target.value)}
         />

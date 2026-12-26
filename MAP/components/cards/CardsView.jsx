@@ -160,22 +160,41 @@ export default function CardsView() {
         </div>
       )}
 
-      {!isPemain && (
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 16 }}>
-          <input
-            type="text"
-            className="search-box"
-            placeholder="Search player name..."
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-          />
-          {searchTerm && (
-            <button className="btn-ghost" style={{ fontSize: '.75rem', padding: '6px 12px' }} onClick={() => setSearchTerm('')}>
-              Clear
-            </button>
-          )}
-        </div>
-      )}
+      {!isPemain && (() => {
+        const role = typeof sessionStorage !== 'undefined' ? (sessionStorage.getItem('mo_role') || '') : '';
+        const isPreview = typeof sessionStorage !== 'undefined' && Boolean(sessionStorage.getItem('mo_preview'));
+        const isArchived = typeof document !== 'undefined' && (
+          Boolean(document.getElementById('season-readonly-badge')) ||
+          /archived/i.test(document.querySelector('#season-selector option:checked')?.textContent || '')
+        );
+        const canAddPlayer = (role === 'admin' || role === 'pelatih') && !isPreview && !isArchived;
+        return (
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginBottom: 16 }}>
+            <input
+              type="text"
+              className="search-box"
+              placeholder="Search player name..."
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+            />
+            {searchTerm && (
+              <button className="btn-ghost" style={{ fontSize: '.75rem', padding: '6px 12px' }} onClick={() => setSearchTerm('')}>
+                Clear
+              </button>
+            )}
+            {canAddPlayer && (
+              <button
+                type="button"
+                className="btn-add"
+                style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}
+                onClick={() => window.openModal && window.openModal()}
+              >
+                + Add Player
+              </button>
+            )}
+          </div>
+        );
+      })()}
 
       {!isPemain && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
