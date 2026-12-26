@@ -160,7 +160,7 @@ export default function RosterView() {
     p.inRoster = true;
     bridge.save();
     bump();
-    window.showToast(`${p.nama} added to roster ✓`);
+    window.showToast(`${p.nama} added to roster`);
   };
 
   const removeFromRoster = id => {
@@ -182,7 +182,7 @@ export default function RosterView() {
     });
     bridge.save();
     bump();
-    window.showToast('Auto-selected top 12 per team ✓');
+    window.showToast('Auto-selected top 12 per team');
   };
 
   const clearRoster = () => {
@@ -212,7 +212,7 @@ export default function RosterView() {
           <span style={{ fontFamily: HEADER_FONT, fontSize: '.9rem', color: g.color, fontWeight: 800 }}>{n}/12</span>
         </div>
 
-        <div style={{ fontSize: '.58rem', fontWeight: 600, color: '#E8B800', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 6, paddingBottom: 5, borderBottom: '1px solid rgba(245,197,24,0.12)' }}>✅ In Roster</div>
+        <div style={{ fontSize: '.58rem', fontWeight: 600, color: '#E8B800', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 6, paddingBottom: 5, borderBottom: '1px solid rgba(245,197,24,0.12)' }}>In Roster</div>
         {inP.length ? inP.map((p, i) => {
           const s = window.totals(p);
           return (
@@ -223,14 +223,19 @@ export default function RosterView() {
                 <div style={{ fontSize: '.58rem', color: '#EAD7CE', marginTop: 2 }}>{p.kelas}</div>
               </div>
               <div style={{ fontFamily: HEADER_FONT, fontWeight: 800, fontSize: '1rem', color: '#E8B800', flexShrink: 0 }}>{s.total}</div>
-              <span className="pill-sel pill" style={{ fontSize: '.58rem', padding: '2px 6px' }} onClick={() => removeFromRoster(p.id)}>✕</span>
+              <span className="pill-sel pill" style={{ fontSize: '.58rem', padding: '2px 6px' }} onClick={() => removeFromRoster(p.id)}>
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </span>
             </div>
           );
         }) : (
           <div style={{ fontSize: '.72rem', color: '#D8B8BD', padding: '8px 0', fontStyle: 'italic' }}>None yet</div>
         )}
 
-        <div style={{ fontSize: '.58rem', fontWeight: 600, color: '#EAD7CE', textTransform: 'uppercase', letterSpacing: '.08em', marginTop: 10, marginBottom: 6, paddingBottom: 5, borderBottom: '1px solid rgba(255,255,255,0.05)' }}>⏳ Not Selected</div>
+        <div style={{ fontSize: '.58rem', fontWeight: 600, color: '#EAD7CE', textTransform: 'uppercase', letterSpacing: '.08em', marginTop: 10, marginBottom: 6, paddingBottom: 5, borderBottom: '1px solid rgba(255,255,255,0.05)' }}>Not Selected</div>
         {outP.length ? outP.map(p => {
           const s = window.totals(p);
           return (

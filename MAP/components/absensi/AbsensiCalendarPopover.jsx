@@ -47,7 +47,7 @@ export default function AbsensiCalendarPopover({
       <div id="abs-cal-wrap" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <div style={{ fontSize: '.58rem', color: '#EAD7CE', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em' }}>
-            Date — <span id="abs-cal-month-label" style={{ color: '#E8B800' }}>{pickMonth} {pickYear}</span>
+            Date · <span id="abs-cal-month-label" style={{ color: '#E8B800' }}>{pickMonth} {pickYear}</span>
           </div>
           <div style={{ fontSize: '.56rem', color: '#D8B8BD', fontStyle: 'italic' }}>click to add/remove</div>
         </div>
@@ -67,7 +67,13 @@ export default function AbsensiCalendarPopover({
         }}
         aria-expanded={calOpen}
       >
-        📅 + Session ({pickMonth ? pickMonth.slice(0, 3) : 'Date'})
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-2px', marginRight: 5 }}>
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+        + Session ({pickMonth ? pickMonth.slice(0, 3) : 'Date'})
       </button>
 
       {calOpen && pickMonth ? (
@@ -80,8 +86,13 @@ export default function AbsensiCalendarPopover({
               type="button"
               onClick={() => setCalOpen(false)}
               aria-label="Close calendar"
-              style={{ background: 'transparent', border: 'none', color: '#C29BA2', cursor: 'pointer', fontSize: '.85rem', padding: '0 4px', lineHeight: 1 }}
-            >✕</button>
+              style={{ background: 'transparent', border: 'none', color: '#C29BA2', cursor: 'pointer', padding: '2px 4px', lineHeight: 1, display: 'inline-flex', alignItems: 'center' }}
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
           </div>
           <div style={{ marginBottom: 10 }}>
             <select

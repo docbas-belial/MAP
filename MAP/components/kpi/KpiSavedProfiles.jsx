@@ -11,20 +11,20 @@ export default function KpiSavedProfiles({
     <div className="rounded-xl border border-[#4a1c24] bg-[#210b0f]/80 p-4">
       <div className="mb-2 flex items-center justify-between">
         <h3 className="font-['Barlow_Condensed'] text-base font-bold tracking-wide text-[#F5E6E8]">
-          📚 PROFIL KPI TERSIMPAN ({savedProfiles.length})
+          SAVED KPI PROFILES ({savedProfiles.length})
         </h3>
         <button
           type="button"
           onClick={onRefresh}
           className="text-xs text-[#F5C518] hover:underline"
         >
-          {loading ? 'Memuat...' : '↻ Refresh'}
+          {loading ? 'Loading...' : 'Refresh'}
         </button>
       </div>
 
       {savedProfiles.length === 0 ? (
         <p className="text-xs text-[#B8949A]">
-          Belum ada profil KPI tersimpan di database. Pilih scope di atas lalu klik <strong>Simpan KPI</strong>.
+          No saved KPI profiles yet. Choose a scope above and click <strong>Save KPI</strong>.
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
@@ -42,7 +42,7 @@ export default function KpiSavedProfiles({
                     {p.level} {p.age_group && p.age_group !== 'ALL' ? `• ${p.age_group}` : ''} • {p.gender}
                   </div>
                   <div className="text-[11px] text-[#B8949A]">
-                    {p.organization || 'Default Level'} • {enabledTests} tes aktif
+                    {p.organization || 'Default Level'} • {enabledTests} active tests
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -58,7 +58,7 @@ export default function KpiSavedProfiles({
                     onClick={() => onDelete(p.id)}
                     className="rounded border border-red-900/60 px-2 py-1 text-[11px] text-red-300 hover:border-red-500"
                   >
-                    Hapus
+                    Delete
                   </button>
                 </div>
               </div>

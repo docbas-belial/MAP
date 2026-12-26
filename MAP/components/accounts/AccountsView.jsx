@@ -99,7 +99,7 @@ export default function AccountsView() {
             {
               key: 'reset',
               id: 'ac-reset-tab',
-              label: resetCount > 0 ? `🔔 Reset Requests (${resetCount})` : '🔔 Reset Requests',
+              label: resetCount > 0 ? `Reset Requests (${resetCount})` : 'Reset Requests',
             },
           ].map(tab => (
             <button
@@ -181,7 +181,7 @@ export default function AccountsView() {
                                 border: '1px solid rgba(239,68,68,0.45)',
                               }}
                             >
-                              🔔 Reset Requested
+                              Reset Requested
                             </span>
                             {a.reset_note ? (
                               <span style={{ fontSize: '.68rem', color: '#F5C518', marginLeft: 4 }}>
@@ -216,9 +216,13 @@ export default function AccountsView() {
                             className="btn-ghost"
                             style={{ padding: '5px 10px', fontSize: '.7rem', marginRight: 4 }}
                             onClick={() => bridge.startRolePreview(a.id)}
-                            title="Lihat aplikasi sebagai akun ini (hanya baca)"
+                            title="View app as this account (read-only)"
                           >
-                            👁 Preview
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-2px', marginRight: 4 }}>
+                              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                              <circle cx="12" cy="12" r="3" />
+                            </svg>
+                            Preview
                           </button>
                         ) : null}
                         <button
@@ -227,7 +231,11 @@ export default function AccountsView() {
                           style={{ padding: '5px 10px', fontSize: '.7rem', marginRight: 4 }}
                           onClick={() => bridge.openAccountModal(a.id)}
                         >
-                          ✎ Edit / Password
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-1px', marginRight: 4 }}>
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                          </svg>
+                          Edit / Password
                         </button>
                         <button
                           type="button"
@@ -235,7 +243,14 @@ export default function AccountsView() {
                           style={{ padding: '5px 10px', fontSize: '.7rem' }}
                           onClick={() => bridge.deleteAccountItem(a.id)}
                         >
-                          🗑 Delete
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-1px', marginRight: 4 }}>
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                            <path d="M10 11v6" />
+                            <path d="M14 11v6" />
+                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                          </svg>
+                          Delete
                         </button>
                       </td>
                     </tr>

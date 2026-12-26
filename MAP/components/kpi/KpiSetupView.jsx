@@ -175,11 +175,11 @@ export default function KpiSetupView() {
       });
       const json = await res.json();
       if (!json.success) {
-        setFeedback({ type: 'error', text: json.message || 'Gagal menyimpan KPI.' });
+        setFeedback({ type: 'error', text: json.message || 'Failed to save KPI.' });
         if (json.tableMissing) setTableMissing(true);
         return;
       }
-      setFeedback({ type: 'success', text: 'Konfigurasi KPI berhasil disimpan ke Supabase!' });
+      setFeedback({ type: 'success', text: 'KPI configuration saved to Supabase.' });
       fetchProfiles();
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('map:kpi-updated'));
@@ -201,7 +201,7 @@ export default function KpiSetupView() {
     if (Array.isArray(p.config?.tests) && p.config.tests.length) {
       setTests(p.config.tests);
     }
-    setFeedback({ type: 'info', text: `Memuat profil ${p.level} (${p.gender})${p.organization ? ' — ' + p.organization : ''}.` });
+    setFeedback({ type: 'info', text: `Loaded profile ${p.level} (${p.gender})${p.organization ? ' · ' + p.organization : ''}.` });
   };
 
   const handleDeleteSaved = async (id) => {
@@ -216,7 +216,7 @@ export default function KpiSetupView() {
       const json = await res.json();
       if (json.success) {
         setSavedProfiles((prev) => prev.filter((item) => item.id !== id));
-        setFeedback({ type: 'info', text: 'Profil KPI dihapus.' });
+        setFeedback({ type: 'info', text: 'KPI profile deleted.' });
       }
     } catch (err) {
       console.error('Delete KPI error:', err);
@@ -231,10 +231,10 @@ export default function KpiSetupView() {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#4a1c24] bg-[#210b0f]/90 p-4">
         <div>
           <h2 className="font-['Barlow_Condensed'] text-xl font-bold tracking-wide text-[#F5C518]">
-            🎯 KPI STANDARD BUILDER {isCoach ? '· TEAM SCOPE' : '(ADMIN)'}
+            KPI STANDARD BUILDER {isCoach ? '· TEAM SCOPE' : '(ADMIN)'}
           </h2>
           <p className="text-xs text-[#D4B4B9]">
-            Atur jenis tes fisik & shooting, jumlah attempt, dan standar nilai per Level, Usia (8–18 thn), dan Gender.
+            Configure physical &amp; shooting tests, attempt counts, and scoring standards by Level, Age (8-18), and Gender.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -243,7 +243,7 @@ export default function KpiSetupView() {
             onClick={handleLoadPreset}
             className="rounded-lg border border-[#6e2b36] bg-[#2f1016] px-3 py-2 text-xs font-semibold text-[#F5E6E8] hover:border-[#F5C518]"
           >
-            ↺ Muat Preset Standar
+            Load Default Preset
           </button>
           <button
             type="button"
@@ -251,14 +251,14 @@ export default function KpiSetupView() {
             onClick={handleSave}
             className="rounded-lg bg-[#F5C518] px-4 py-2 text-xs font-bold text-[#1A080C] hover:bg-[#ffd644] disabled:opacity-50"
           >
-            {saving ? 'Menyimpan...' : '💾 Simpan KPI'}
+            {saving ? 'Saving...' : 'Save KPI'}
           </button>
         </div>
       </div>
 
       {tableMissing && (
         <div className="rounded-xl border border-amber-500/40 bg-amber-950/40 p-3 text-xs text-amber-200">
-          ⚠️ Tabel <code className="font-mono text-amber-300">kpi_profiles</code> belum ada di Supabase. Kamu tetap bisa mencoba preset & simulator di sini, lalu jalankan SQL dari panduan untuk mengaktifkan tombol Simpan.
+          Table <code className="font-mono text-amber-300">kpi_profiles</code> not found in Supabase yet. You can still test presets &amp; the simulator here, then run the SQL migration to enable Save.
         </div>
       )}
 

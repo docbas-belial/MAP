@@ -28,10 +28,10 @@ export default function KpiScopeSelector({
     <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#4a1c24] bg-[#210b0f]/80 p-4 md:grid-cols-4">
       <div>
         <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#D4B4B9]">
-          1. Pilih Level
+          1. Select Level
         </label>
         <select
-          aria-label="Pilih Level KPI"
+          aria-label="Select KPI Level"
           disabled={isCoach && Boolean(coachScope?.level)}
           value={level}
           onChange={(e) => setLevel(e.target.value)}
@@ -47,10 +47,10 @@ export default function KpiScopeSelector({
 
       <div>
         <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#D4B4B9]">
-          2. {level === 'ACADEMY' ? 'Tahap LTAD (FIBA)' : level === 'CLUB' ? 'Usia (8–18 Thn)' : 'Usia / Tahap'}
+          2. {level === 'ACADEMY' ? 'LTAD Stage (FIBA)' : level === 'CLUB' ? 'Age (8-18)' : 'Age / Stage'}
         </label>
         <select
-          aria-label="Pilih Usia atau Tahap LTAD"
+          aria-label="Select Age or LTAD Stage"
           disabled={!hasSubStage}
           value={hasSubStage ? ageGroup : 'ALL'}
           onChange={(e) => setAgeGroup(e.target.value)}
@@ -69,17 +69,17 @@ export default function KpiScopeSelector({
               </option>
             ))
           ) : (
-            <option value="ALL">Otomatis sesuai jenjang {level}</option>
+            <option value="ALL">Automatic for {level}</option>
           )}
         </select>
       </div>
 
       <div>
         <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#D4B4B9]">
-          3. Gender {isMixGenderAllowed(level, ageGroup) ? '(Mix tersedia)' : ''}
+          3. Gender {isMixGenderAllowed(level, ageGroup) ? '(Mix available)' : ''}
         </label>
         <select
-          aria-label="Pilih Gender KPI"
+          aria-label="Select KPI Gender"
           value={gender}
           onChange={(e) => setGender(e.target.value)}
           className="w-full rounded-lg border border-[#5a242e] bg-[#160609] px-3 py-2 text-xs text-[#F5E6E8]"
@@ -94,7 +94,7 @@ export default function KpiScopeSelector({
 
       <div>
         <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#D4B4B9]">
-          4. Sekolah / Club / Univ {isCoach ? '(Terdaftar)' : '(Opsional)'}
+          4. School / Club / Univ {isCoach ? '(Assigned)' : '(Optional)'}
         </label>
         {isCoach ? (
           coachScope?.organizations?.length ? (
@@ -110,7 +110,7 @@ export default function KpiScopeSelector({
             </select>
           ) : (
             <div className="rounded-lg border border-amber-500/40 bg-amber-950/30 px-3 py-2 text-[11px] text-amber-200">
-              Belum ada Sekolah/Club/Univ terdaftar di akun ini.
+              No School/Club/Univ assigned to this account yet.
             </div>
           )
         ) : (() => {
@@ -142,20 +142,20 @@ export default function KpiScopeSelector({
                 }}
                 className="w-full rounded-lg border border-[#5a242e] bg-[#160609] px-3 py-2 text-xs text-[#F5E6E8]"
               >
-                <option value="">Default Level (Semua Tim)</option>
+                <option value="">Default Level (All Teams)</option>
                 {teamOptions.map((tm) => (
                   <option key={tm} value={tm}>
                     {tm}
                   </option>
                 ))}
-                <option value="__custom__">+ Ketik Nama Tim Baru...</option>
+                <option value="__custom__">+ Type New Team Name...</option>
               </select>
               {isCustom && (
                 <input
                   type="text"
                   value={organization}
                   onChange={(e) => setOrganization(e.target.value)}
-                  placeholder="Ketik nama sekolah / club..."
+                  placeholder="Enter school / club name..."
                   className="w-full rounded-lg border border-[#5a242e] bg-[#160609] px-3 py-2 text-xs text-[#F5E6E8] placeholder:text-[#8f676e]"
                 />
               )}

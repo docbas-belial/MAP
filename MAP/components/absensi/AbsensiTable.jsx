@@ -44,7 +44,12 @@ export default function AbsensiTable({
       <div style={{ fontSize: single ? '.55rem' : '.53rem', color: '#EAD7CE' }}>{String(s.month).slice(0, 3)}</div>
       <div style={{ fontSize: single ? '.52rem' : '.5rem', color: '#EAD7CE' }}>{String(s.day).slice(0, 3)}</div>
       {isAdmin ? (
-        <button type="button" className="abs-del-btn" style={{ marginTop: single ? 3 : 2 }} onClick={() => bridge.deleteSession(s.id)}>✕</button>
+        <button type="button" className="abs-del-btn" aria-label="Delete session" style={{ marginTop: single ? 3 : 2, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }} onClick={() => bridge.deleteSession(s.id)}>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
       ) : null}
     </th>
   );
@@ -76,10 +81,10 @@ export default function AbsensiTable({
                   onChange={(e) => bridge.setCell(p.id, s.id, e.target.value)}
                 >
                   <option value="">—</option>
-                  <option value="H">{single ? '✓ Present' : '✓ H'}</option>
+                  <option value="H">{single ? 'H Present' : 'H'}</option>
                   <option value="S">{single ? 'S Sick' : 'S'}</option>
                   <option value="I">{single ? 'I Excused' : 'I'}</option>
-                  <option value="A">{single ? '✕ Absent' : '✕ A'}</option>
+                  <option value="A">{single ? 'A Absent' : 'A'}</option>
                 </select>
               )}
             </td>
@@ -101,7 +106,7 @@ export default function AbsensiTable({
     tableBody = (
       <tr>
         <td colSpan={100} style={{ padding: 36, textAlign: 'center', color: '#D8B8BD', fontSize: '.85rem' }}>
-          Please select a Level or Tim filter above to view attendance.
+          Select a Level or Team filter above to view attendance.
         </td>
       </tr>
     );
@@ -112,7 +117,7 @@ export default function AbsensiTable({
       const cols = sessionsForTeamFiltered(g.key);
       const allSessions = sessionsForTeam(g.key);
       const gPlayers = players.filter((p) => !p.__absSessions && teamKeyOf(p) === g.key);
-      const monthLabel = tableMonth === 'all' ? '' : ` — ${tableMonth}`;
+      const monthLabel = tableMonth === 'all' ? '' : ` (${tableMonth})`;
       rows.push(
         <tr key={`gh-${g.key}`}>
           <td colSpan={100} style={{ padding: '10px 12px 6px', background: '#1B070B' }}>
@@ -128,14 +133,16 @@ export default function AbsensiTable({
           <tr key={`sh-${g.key}`} style={{ background: '#120407' }}>
             <th className="abs-th-name" style={{ position: 'sticky', left: 0, background: '#120407', textAlign: 'left', padding: '5px 12px', fontSize: '.59rem', color: '#EAD7CE', textTransform: 'uppercase', letterSpacing: '.1em' }}>Player</th>
             {cols.map((s) => renderSessionTh(s, false))}
-            <th style={{ minWidth: 70, textAlign: 'center', fontSize: '.59rem', color: '#EAD7CE', textTransform: 'uppercase', letterSpacing: '.08em' }}>Summary{tableMonth !== 'all' ? ' (bulan ini)' : ' (total)'}</th>
+            <th style={{ minWidth: 70, textAlign: 'center', fontSize: '.59rem', color: '#EAD7CE', textTransform: 'uppercase', letterSpacing: '.08em' }}>Summary{tableMonth !== 'all' ? ' (this month)' : ' (total)'}</th>
           </tr>
         );
       } else {
         rows.push(
           <tr key={`none-${g.key}`}>
             <td colSpan={100} style={{ padding: '8px 16px', color: '#D8B8BD', fontSize: '.72rem', fontStyle: 'italic' }}>
-              {tableMonth === 'all' ? 'Belum ada sesi latihan.' : `Tidak ada sesi untuk bulan ${tableMonth}.`}
+              {tableMonth === 'all'
+                ? 'No training sessions yet. Click + Session to add one.'
+                : `No sessions recorded for ${tableMonth}. Switch the month filter or click + Session to add one.`}
             </td>
           </tr>
         );
@@ -143,7 +150,7 @@ export default function AbsensiTable({
       if (!gPlayers.length) {
         rows.push(
           <tr key={`np-${g.key}`}>
-            <td colSpan={100} style={{ padding: '12px 16px', color: '#D8B8BD', fontSize: '.75rem' }}>Belum ada pemain {g.label}.</td>
+            <td colSpan={100} style={{ padding: '12px 16px', color: '#D8B8BD', fontSize: '.75rem' }}>No players in {g.label} yet.</td>
           </tr>
         );
       } else if (cols.length) {
@@ -167,21 +174,23 @@ export default function AbsensiTable({
       <tr>
         <th className="abs-th-name">Player</th>
         {cols.map((s) => renderSessionTh(s, true))}
-        <th style={{ minWidth: 70 }}>Summary{tableMonth !== 'all' ? ' (bulan ini)' : ' (total)'}</th>
+        <th style={{ minWidth: 70 }}>Summary{tableMonth !== 'all' ? ' (this month)' : ' (total)'}</th>
       </tr>
     );
 
     if (!filteredPlayers.length) {
       tableBody = (
         <tr>
-          <td colSpan={cols.length + 2} style={{ textAlign: 'center', padding: 36, color: '#D8B8BD', fontSize: '.85rem' }}>Belum ada pemain untuk tim ini.</td>
+          <td colSpan={cols.length + 2} style={{ textAlign: 'center', padding: 36, color: '#D8B8BD', fontSize: '.85rem' }}>No players in this team yet. Add players from Roster.</td>
         </tr>
       );
     } else if (!cols.length) {
       tableBody = (
         <tr>
           <td colSpan={3} style={{ textAlign: 'center', padding: 36, color: '#D8B8BD', fontSize: '.85rem' }}>
-            {tableMonth === 'all' ? 'Belum ada sesi latihan.' : `Tidak ada sesi untuk bulan ${tableMonth}.`}
+            {tableMonth === 'all'
+              ? 'No training sessions yet. Click + Session to add one.'
+              : `No sessions recorded for ${tableMonth}. Switch the month filter or click + Session to add one.`}
           </td>
         </tr>
       );

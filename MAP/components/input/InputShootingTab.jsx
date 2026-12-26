@@ -55,12 +55,12 @@ export default function InputShootingTab({
     >
       <div className="mc-head">
         <span className="mc-title">
-          🎯 Shooting Test — {activeMonth.label} {mYear}
+          Shooting Test · {activeMonth.label} {mYear}
         </span>
         <span className="mc-pts">Max 15 pts</span>
       </div>
       <div style={{ fontSize: '.62rem', color: '#D8B8BD', marginBottom: 12 }}>
-        Masukkan Made dan Attempt. Persentase &amp; skor dihitung otomatis.
+        Enter Made and Attempt. Percentage &amp; score are calculated automatically.
       </div>
       <div className="shoot-grid-hdr">
         <span
@@ -104,7 +104,7 @@ export default function InputShootingTab({
               disabled={isCoach}
               value={form[row.madeKey]}
               onChange={(e) => updateField(row.madeKey, e.target.value)}
-              title={row.calc.invalid ? '⚠ Made tidak boleh melebihi Attempt!' : ''}
+              title={row.calc.invalid ? 'Made cannot exceed Attempt.' : ''}
               style={{
                 textAlign: 'center',
                 ...(row.calc.invalid ? { borderColor: 'rgba(239,68,68,0.7)' } : {}),

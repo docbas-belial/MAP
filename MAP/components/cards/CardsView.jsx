@@ -115,8 +115,8 @@ export default function CardsView() {
 
           {!isPemain && !scoped && (!(isCoach || isGuru) || coachLevels.length > 1) && (
             <select className="cat-sel" value={st.cat} onChange={e => bridge.setState({ cat: e.target.value, school: 'all', kelas: 'all' })}>
-              {!(isCoach || isGuru) && <option value="none">— Select Level —</option>}
-              <option value="all">🌐 All Levels</option>
+              {!(isCoach || isGuru) && <option value="none">Select Level</option>}
+              <option value="all">All Levels</option>
               {catOptions.map(c => (
                 <option key={c.val} value={c.val}>{c.label}</option>
               ))}
@@ -130,7 +130,7 @@ export default function CardsView() {
               value={st.school}
               onChange={e => bridge.setState({ school: e.target.value })}
             >
-              {(!(isCoach || isGuru) || schools.length > 1) && <option value="all">🏫 All Tim</option>}
+              {(!(isCoach || isGuru) || schools.length > 1) && <option value="all">All Teams</option>}
               {schools.map(s => (
                 <option key={s} value={s}>{s}</option>
               ))}
@@ -200,8 +200,7 @@ export default function CardsView() {
         <div className="cat-sub-group" style={{ marginBottom: 14, display: 'inline-flex', flexWrap: 'wrap', gap: 6 }}>
           {gradeFilteredPlayers.map(prof => {
             const isClub = String(prof.team || '').toUpperCase() === 'KU';
-            const icon = isClub ? '🏀' : '🏫';
-            const label = `${icon} ${prof.school_name || prof.team} (${prof.team}${prof.kelas ? ` · ${prof.kelas}` : ''})`;
+            const label = `${prof.school_name || prof.team} (${prof.team}${prof.kelas ? ` · ${prof.kelas}` : ''})`;
             return (
               <button
                 key={prof.id}

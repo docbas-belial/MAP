@@ -74,10 +74,10 @@ export default function BulkMonthModal() {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
           <div>
             <div style={{ fontFamily: "'Barlow Condensed',sans-serif", fontWeight: 900, fontSize: '1.2rem', letterSpacing: '.06em', color: '#E8B800' }}>
-              ⚙ KELOLA SEMUA BULAN
+              MANAGE ALL MONTHS
             </div>
             <div style={{ fontSize: '.68rem', color: '#D8B8BD', marginTop: 2 }}>
-              Hapus atau tambah bulan untuk seluruh pemain sekaligus
+              Delete or add months across all players at once
             </div>
           </div>
           <button
@@ -89,7 +89,7 @@ export default function BulkMonthModal() {
           </button>
         </div>
 
-        {/* Tab: Hapus / Tambah */}
+        {/* Tab: Delete / Add */}
         <div style={{ display: 'flex', gap: 6, marginBottom: 16 }}>
           <button
             type="button"
@@ -98,7 +98,7 @@ export default function BulkMonthModal() {
             onClick={() => bridge.setTab('del')}
             style={{ flex: 1, fontSize: '.75rem' }}
           >
-            🗑 Hapus Bulan
+            Delete Month
           </button>
           <button
             type="button"
@@ -107,15 +107,15 @@ export default function BulkMonthModal() {
             onClick={() => bridge.setTab('add')}
             style={{ flex: 1, fontSize: '.75rem' }}
           >
-            ＋ Tambah Bulan
+            + Add Month
           </button>
         </div>
 
-        {/* Panel Hapus */}
+        {/* Delete Panel */}
         {state.tab === 'del' ? (
           <div id="bm-panel-del">
             <div style={{ fontSize: '.68rem', color: '#EAD7CE', marginBottom: 10 }}>
-              Daftar bulan yang ada di <strong>minimal 1 pemain</strong>. Klik hapus untuk menghapus bulan tersebut dari <em>semua pemain</em>.
+              Months present in <strong>at least 1 player</strong>. Clicking delete removes that month from <em>all players</em>.
             </div>
             {entries.length ? (
               <div id="bm-month-list" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -138,16 +138,16 @@ export default function BulkMonthModal() {
                             {e.label} {e.year}
                           </div>
                           <div style={{ fontSize: '.62rem', color: '#D8B8BD', marginTop: 2 }}>
-                            {e.count} pemain
+                            {e.count} players
                             {hasAtt ? (
-                              <span style={{ color: '#FDBA74', marginLeft: 6 }}>· ⚠ {e.withAtt} punya absensi</span>
+                              <span style={{ color: '#FDBA74', marginLeft: 6 }}>· {e.withAtt} have attendance</span>
                             ) : (
-                              <span style={{ color: '#5A8A5A', marginLeft: 6 }}>· absensi kosong</span>
+                              <span style={{ color: '#5A8A5A', marginLeft: 6 }}>· no attendance</span>
                             )}
                             {hasAsm ? (
-                              <span style={{ color: '#FDBA74', marginLeft: 6 }}>· ⚠ {e.withAsm} punya assessment</span>
+                              <span style={{ color: '#FDBA74', marginLeft: 6 }}>· {e.withAsm} have assessment</span>
                             ) : (
-                              <span style={{ color: '#5A8A5A', marginLeft: 6 }}>· assessment kosong</span>
+                              <span style={{ color: '#5A8A5A', marginLeft: 6 }}>· no assessment</span>
                             )}
                           </div>
                         </div>
@@ -168,7 +168,7 @@ export default function BulkMonthModal() {
                             whiteSpace: 'nowrap'
                           }}
                         >
-                          📅 Hapus Absensi
+                          Clear Attendance
                         </button>
                         <button
                           type="button"
@@ -185,7 +185,7 @@ export default function BulkMonthModal() {
                             whiteSpace: 'nowrap'
                           }}
                         >
-                          📊 Hapus Assessment
+                          Clear Assessment
                         </button>
                         <button
                           type="button"
@@ -202,7 +202,7 @@ export default function BulkMonthModal() {
                             whiteSpace: 'nowrap'
                           }}
                         >
-                          🗑 Hapus Bulan
+                          Delete Month
                         </button>
                       </div>
                     </div>
@@ -211,17 +211,17 @@ export default function BulkMonthModal() {
               </div>
             ) : (
               <div id="bm-empty" style={{ padding: 24, textAlign: 'center', color: '#D8B8BD', fontSize: '.8rem' }}>
-                ✓ Tidak ada bulan di data pemain saat ini.
+                No months found in player data yet.
               </div>
             )}
           </div>
         ) : null}
 
-        {/* Panel Tambah */}
+        {/* Add Panel */}
         {state.tab === 'add' ? (
           <div id="bm-panel-add">
             <div style={{ fontSize: '.68rem', color: '#EAD7CE', marginBottom: 12 }}>
-              Tambah bulan kosong ke <strong>semua pemain</strong> sekaligus. Bulan yang sudah ada di pemain tersebut akan dilewati.
+              Add an empty month to <strong>all players</strong> at once. Players who already have that month will be skipped.
             </div>
             <div style={{ display: 'flex', gap: 8, marginBottom: 14, alignItems: 'center' }}>
               <select
@@ -238,7 +238,7 @@ export default function BulkMonthModal() {
                   fontSize: '.8rem'
                 }}
               >
-                <option value="">— pilih bulan —</option>
+                <option value="">-- select month --</option>
                 {months.map(m => (
                   <option key={m} value={m}>{m}</option>
                 ))}
@@ -266,21 +266,21 @@ export default function BulkMonthModal() {
               {addPreview && state.addMonth ? (
                 addPreview.willAdd > 0 ? (
                   <>
-                    <span style={{ color: '#2ECC71' }}>＋ {addPreview.willAdd} pemain</span> akan ditambahkan bulan{' '}
+                    <span style={{ color: '#2ECC71' }}>+ {addPreview.willAdd} players</span> will receive{' '}
                     <strong>{state.addMonth} {state.addYear}</strong>
                     {addPreview.alreadyHave > 0 ? (
-                      <span style={{ color: '#D8B8BD' }}> · {addPreview.alreadyHave} pemain sudah punya, dilewati</span>
+                      <span style={{ color: '#D8B8BD' }}> · {addPreview.alreadyHave} already have it (skipped)</span>
                     ) : null}
                   </>
                 ) : (
                   <span style={{ color: '#FDBA74' }}>
-                    ⚠ Semua {addPreview.totalPlayers} pemain sudah punya bulan {state.addMonth} {state.addYear}. Tidak ada yang ditambahkan.
+                    All {addPreview.totalPlayers} players already have {state.addMonth} {state.addYear}. Nothing was added.
                   </span>
                 )
               ) : null}
             </div>
             <button type="button" className="btn-save" style={{ width: '100%' }} onClick={() => bridge.bulkAddMonth()}>
-              ＋ Tambah ke Semua Pemain
+              + Add to All Players
             </button>
           </div>
         ) : null}

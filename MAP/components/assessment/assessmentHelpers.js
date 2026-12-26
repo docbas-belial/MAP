@@ -7,11 +7,11 @@ export const MONTH_NAMES = [
 
 export const CATEGORY_PILLS = [
   { id: 'all', label: 'All' },
-  { id: 'shooting', label: '🎯 Shooting' },
-  { id: 'endurance', label: '🫀 Endurance' },
-  { id: 'agility', label: '⚡ Agility' },
-  { id: 'speed', label: '💨 Speed' },
-  { id: 'explosive', label: '💥 Explosive' },
+  { id: 'shooting', label: 'Shooting' },
+  { id: 'endurance', label: 'Endurance' },
+  { id: 'agility', label: 'Agility' },
+  { id: 'speed', label: 'Speed' },
+  { id: 'explosive', label: 'Explosive' },
 ];
 
 export const EMPTY_DRAFT = {

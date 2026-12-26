@@ -60,19 +60,19 @@ export function InputSummaryStrip({
         </div>
       </div>
       <div className="ts-row">
-        <span className="ts-cat">🗓 Attendance</span>
+        <span className="ts-cat">Attendance</span>
         <span className="ts-val" id="ts-att">
           {stripTotals.att} pts
         </span>
       </div>
       <div className="ts-row">
-        <span className="ts-cat">🎯 Shooting</span>
+        <span className="ts-cat">Shooting</span>
         <span className="ts-val" id="ts-shoot">
           {stripTotals.shoot} pts
         </span>
       </div>
       <div className="ts-row">
-        <span className="ts-cat">🏃 Physical</span>
+        <span className="ts-cat">Physical</span>
         <span className="ts-val" id="ts-phys">
           {stripTotals.phys} pts
         </span>
@@ -80,13 +80,13 @@ export function InputSummaryStrip({
       {selectedPlayer.inRoster && (
         <>
           <div className="ts-row" id="ts-scrim-row" style={{ display: 'flex' }}>
-            <span className="ts-cat">🏆 Scrimmage</span>
+            <span className="ts-cat">Scrimmage</span>
             <span className="ts-val" id="ts-scrim">
               {stripTotals.scrim} pts
             </span>
           </div>
           <div className="ts-row" id="ts-rub-row" style={{ display: 'flex' }}>
-            <span className="ts-cat">📋 Rubric</span>
+            <span className="ts-cat">Rubric</span>
             <span className="ts-val" id="ts-rub">
               {stripTotals.rubric} pts
             </span>
@@ -274,7 +274,7 @@ export function InputMonthPicker({
               disabled={isUsed}
               title={
                 isUsed
-                  ? `${mn} ${pickerYear} — sudah ditambahkan`
+                  ? `${mn} ${pickerYear} (already added)`
                   : `${mn} ${pickerYear} — klik untuk tambah`
               }
               onClick={() => onSelectMonth(mn)}
@@ -303,7 +303,7 @@ export function InputMonthPicker({
                 {mn.slice(0, 3)}
               </div>
               {isUsed && (
-                <div style={{ fontSize: '.58rem', marginTop: 1, opacity: 0.7 }}>✓ ada</div>
+                <div style={{ fontSize: '.58rem', marginTop: 1, opacity: 0.7 }}>Added</div>
               )}
             </button>
           );
@@ -321,8 +321,8 @@ export function InputMonthPicker({
         }}
       >
         {availCount === 0
-          ? '✓ Semua bulan sudah ditambahkan untuk tahun ini'
-          : `${availCount} bulan tersedia · ${usedThisYear.size} sudah ada`}
+          ? 'All months have been added for this year'
+          : `${availCount} months available · ${usedThisYear.size} added`}
       </div>
     </div>
   );

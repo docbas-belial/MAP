@@ -186,13 +186,13 @@ export default function AssessmentView() {
   useEffect(() => { commitRef.current = commitSave; });
 
   const scheduleAutoSave = () => {
-    setSaveInfo({ text: '● Menyimpan...', tone: 'saving' });
+    setSaveInfo({ text: 'Saving...', tone: 'saving' });
     clearTimeout(autoTimer.current);
     autoTimer.current = setTimeout(() => {
       const res = commitRef.current && commitRef.current();
       if (!res) return;
       if (res.saved > 0) {
-        setSaveInfo({ text: `✓ Tersimpan (${res.saved} pemain)`, tone: 'saved' });
+        setSaveInfo({ text: `Saved (${res.saved} players)`, tone: 'saved' });
         clearTimeout(infoTimer.current);
         infoTimer.current = setTimeout(() => setSaveInfo({ text: '', tone: '' }), 4000);
       } else {
@@ -203,21 +203,21 @@ export default function AssessmentView() {
 
   const saveAll = () => {
     const s = latestRef.current;
-    if (!s.month) { window.showToast('Pilih bulan dulu', 'err'); return; }
-    if ((s.role || readRole()) === 'pelatih') { window.showToast('Pelatih tidak bisa menyimpan data', 'err'); return; }
+    if (!s.month) { window.showToast('Select a month first', 'err'); return; }
+    if ((s.role || readRole()) === 'pelatih') { window.showToast('Coaches cannot save assessment data', 'err'); return; }
     if (!s.bridge) return;
     const grp = s.bridge.teamPlayers(s.cat, s.gender, s.school, s.age) || [];
-    if (!grp.length) { window.showToast('Tidak ada pemain', 'err'); return; }
+    if (!grp.length) { window.showToast('No players found', 'err'); return; }
     const entries = grp.map((p) => ({
       id: p.id,
       draft: s.drafts[p.id] || monthToDraft(s.bridge.findMonth(p, s.month, s.year)),
     }));
     const res = s.bridge.saveDrafts(entries, s.month, s.year);
-    res.errors.forEach((e) => window.showToast('⚠ ' + e.name + ': ' + e.message, 'err'));
-    if (!res.saved) { window.showToast('Tidak ada data diisi — tidak ada yang disimpan', 'err'); return; }
+    res.errors.forEach((e) => window.showToast(e.name + ': ' + e.message, 'err'));
+    if (!res.saved) { window.showToast('No data entered, nothing saved', 'err'); return; }
     setVersion((v) => v + 1);
-    let msg = '✓ ' + res.saved + ' pemain disimpan';
-    if (res.created) msg += ' (' + res.created + ' bulan baru dibuat)';
+    let msg = res.saved + ' players saved';
+    if (res.created) msg += ' (' + res.created + ' new months created)';
     window.showToast(msg);
   };
 
@@ -337,13 +337,26 @@ export default function AssessmentView() {
             id="bulk-month-btn"
             onClick={() => window.openBulkMonthModal()}
             style={{ whiteSpace: 'nowrap', fontSize: '.72rem', display: isAdmin ? '' : 'none' }}
-          >⚙ Manage Months</button>
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-2px', marginRight: 5 }}>
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            Manage Months
+          </button>
           <button
             className="export-btn"
             onClick={saveAll}
             id="asmt-save-btn"
             style={{ display: readOnly ? 'none' : '' }}
-          >💾 Save All</button>
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-2px', marginRight: 5 }}>
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
+            </svg>
+            Save All
+          </button>
         </div>
       </div>
 
@@ -389,9 +402,16 @@ export default function AssessmentView() {
 
       {/* Save bar */}
       <div className="asmt-save-bar" id="asmt-save-bar" style={{ display: canEdit && month && group.length > 0 ? 'flex' : 'none' }}>
-        <button className="btn-save" onClick={saveAll} style={{ padding: '9px 20px', fontSize: '.8rem' }}>💾 Save Assessment Data</button>
+        <button className="btn-save" onClick={saveAll} style={{ padding: '9px 20px', fontSize: '.8rem' }}>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-2px', marginRight: 5 }}>
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+            <polyline points="17 21 17 13 7 13 7 21" />
+            <polyline points="7 3 7 8 15 8" />
+          </svg>
+          Save Assessment Data
+        </button>
         <span style={{ fontSize: '.65rem', color: '#D8B8BD' }} id="asmt-save-count">
-          {existCount > 0 ? existCount + ' pemain sudah punya data bulan ini' : ''}
+          {existCount > 0 ? existCount + ' players already have data this month' : ''}
         </span>
       </div>
     </>,

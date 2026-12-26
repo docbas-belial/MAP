@@ -264,7 +264,7 @@ export default function ExportControls({
           </div>
           <div className="rounded-lg border border-white/10 bg-[#140608] px-3 py-1.5">
             <ToggleRow label="Summary KPI Strip" checked={showKpi} onChange={setShowKpi} />
-            <ToggleRow label="Highlight Best (★)" checked={showBest} onChange={setShowBest} />
+            <ToggleRow label="Highlight Best (100%)" checked={showBest} onChange={setShowBest} />
             <ToggleRow label="Legend / Score Thresholds" checked={showLegend} onChange={setShowLegend} />
             <ToggleRow label="Export Metadata Footer" checked={showFooter} onChange={setShowFooter} />
           </div>

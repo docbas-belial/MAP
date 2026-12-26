@@ -13,21 +13,21 @@
     @apply text-[#EAD7CE];
   }
   .filter-btn {
-    @apply font-display text-[12px] font-bold tracking-[2px] uppercase py-2 px-4 rounded-[6px] cursor-pointer border border-white/[0.12] bg-[#2A0B12] text-[#EAD7CE] transition-all duration-150;
+    @apply font-display text-[12px] font-bold tracking-[1.2px] uppercase py-2 px-4 rounded-[6px] cursor-pointer border border-white/[0.12] bg-[#2A0B12] text-[#EAD7CE] transition-all duration-150;
   }
   .filter-btn:hover,
   .filter-btn.active {
     @apply bg-[#E8B800] text-[#1B070B] border-[#E8B800];
   }
   .filter-btn-team {
-    @apply font-display text-[12px] font-bold tracking-[2px] uppercase py-2 px-4 rounded-[6px] cursor-pointer border border-white/[0.12] bg-[#2A0B12] text-[#EAD7CE] transition-all duration-150;
+    @apply font-display text-[12px] font-bold tracking-[1.2px] uppercase py-2 px-4 rounded-[6px] cursor-pointer border border-white/[0.12] bg-[#2A0B12] text-[#EAD7CE] transition-all duration-150;
   }
   .filter-btn-team:hover,
   .filter-btn-team.active {
     @apply bg-[#B82538] text-white border-[#B82538];
   }
   .grade-label {
-    @apply font-display text-[11px] tracking-[2px] text-[#EAD7CE] uppercase self-center;
+    @apply font-display text-[11px] tracking-[1px] text-[#EAD7CE] uppercase self-center;
   }
   .cards-grid {
     @apply grid gap-5;
@@ -44,6 +44,8 @@
   .pcard {
     @apply bg-gradient-to-br from-[#240910] to-[#361019] border border-map-gold/[0.16] rounded-[14px] overflow-hidden transition-all duration-200;
     animation: pcFadeUp 0.35s ease both;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 560px;
   }
   .pcard:hover {
     @apply -translate-y-1 border-map-gold/[0.42] shadow-[0_12px_40px_rgba(0,0,0,0.45)];
@@ -56,49 +58,49 @@
     @apply absolute top-0 left-0 right-0 h-[3px] rounded-t-[14px];
   }
   .pcard.gXII .pcard-head::before {
-    background: linear-gradient(90deg, #F5C518, #ffcc55);
+    background: #F5C518;
   }
   .pcard.gXI .pcard-head::before {
-    background: linear-gradient(90deg, #F5C518, #62e8f0);
+    background: #D9A61A;
   }
   .pcard.gX .pcard-head::before {
-    background: linear-gradient(90deg, #2ECC71, #5eeea4);
+    background: #B8862B;
   }
   .pcard.gIX .pcard-head::before {
-    background: linear-gradient(90deg, #8B5CF6, #C4B5FD);
+    background: #B82538;
   }
   .pcard.gVIII .pcard-head::before {
-    background: linear-gradient(90deg, #EC4899, #F9A8D4);
+    background: #8C162A;
   }
   .pcard.gOther .pcard-head::before {
-    background: linear-gradient(90deg, #B8868E, #E2C8CC);
+    background: #7A545C;
   }
   .pcard.gVII .pcard-head::before {
-    background: linear-gradient(90deg, #FB923C, #FED7AA);
+    background: #6E2B36;
   }
   .pavatar {
     @apply w-[46px] h-[46px] rounded-full flex items-center justify-center font-['Bebas_Neue',sans-serif] text-[20px] shrink-0;
   }
   .pcard.gXII .pavatar {
-    @apply bg-map-gold/15 text-[#E8B800];
+    @apply bg-map-gold/15 text-[#F5C518];
   }
   .pcard.gXI .pavatar {
-    @apply bg-map-gold/15 text-map-gold;
+    @apply bg-map-gold/12 text-[#E8C547];
   }
   .pcard.gX .pavatar {
-    @apply bg-[#2ECC71]/15 text-[#2ECC71];
+    @apply bg-map-gold/10 text-[#D9B64E];
   }
   .pcard.gIX .pavatar {
-    @apply bg-[#8B5CF6]/15 text-[#8B5CF6];
+    @apply bg-map-crimson/20 text-[#F2B8C0];
   }
   .pcard.gVIII .pavatar {
-    @apply bg-[#EC4899]/15 text-[#EC4899];
+    @apply bg-map-maroon/25 text-[#EED2D6];
   }
   .pcard.gOther .pavatar {
-    @apply bg-[#4A5899]/15 text-[#E2C8CC];
+    @apply bg-white/[0.08] text-[#EAD7CE];
   }
   .pcard.gVII .pavatar {
-    @apply bg-[#FB923C]/15 text-[#FB923C];
+    @apply bg-map-maroon-dark/55 text-[#EAD7CE];
   }
   .pcard-info {
     @apply flex-1 min-w-0;
@@ -107,7 +109,7 @@
     @apply font-display font-bold text-[21px] tracking-[1px] leading-none whitespace-nowrap overflow-hidden text-ellipsis;
   }
   .player-meta {
-    @apply text-[11px] text-[#EAD7CE] font-display tracking-[1.5px] uppercase mt-[3px];
+    @apply text-[11px] text-[#EAD7CE] font-display tracking-[0.8px] uppercase mt-[3px];
   }
   .status-dot {
     @apply w-2 h-2 rounded-full shrink-0;
@@ -116,7 +118,7 @@
     @apply pt-4 px-5 pb-0;
   }
   .pstat-section {
-    @apply font-display text-[10px] font-bold tracking-[3px] uppercase text-map-gold mb-[10px] pb-1.5 border-b border-map-gold/[0.14];
+    @apply font-display text-[10px] font-bold tracking-[1.6px] uppercase text-map-gold mb-[10px] pb-1.5 border-b border-map-gold/[0.14];
   }
   .stat-row {
     @apply flex items-center justify-between mb-2 gap-[10px];
@@ -161,7 +163,7 @@
     @apply pt-3 px-5 pb-4;
   }
   .chart-label {
-    @apply font-display text-[10.5px] font-bold tracking-[2px] uppercase text-[#EAD7CE] mb-2;
+    @apply font-display text-[10.5px] font-bold tracking-[1.2px] uppercase text-[#EAD7CE] mb-2;
   }
   .radar-wrap {
     @apply relative h-[192px] p-1;
@@ -185,7 +187,7 @@
     @apply bg-[#E8445A]/[0.18] text-[#E8445A];
   }
   .tag-x {
-    @apply bg-[#646478]/15 text-[#556];
+    @apply bg-white/[0.08] text-[#C9B3B8];
   }
   .btn-download-card {
     @apply flex items-center gap-[5px] bg-map-gold/[0.08] text-map-gold border border-map-gold/20 rounded-[6px] py-[5px] px-[11px] text-[0.63rem] font-bold cursor-pointer transition-all duration-[180ms] font-display uppercase tracking-[0.08em] whitespace-nowrap;

@@ -129,8 +129,8 @@ export default function RankingsView() {
 
         {(!scoped || isMultiCoach) && (
           <select className="cat-sel" value={st.cat} onChange={e => bridge.setCat(e.target.value)}>
-            {!scoped && <option value="none">— Select Level —</option>}
-            <option value="all">🌐 All Levels</option>
+            {!scoped && <option value="none">Select Level</option>}
+            <option value="all">All Levels</option>
             {catOptions.map(c => (
               <option key={c.val} value={c.val}>{c.label}</option>
             ))}
@@ -144,7 +144,7 @@ export default function RankingsView() {
             value={st.school}
             onChange={e => bridge.setSchool(e.target.value)}
           >
-            {(!scoped || schools.length > 1) && <option value="all">🏫 All Tim</option>}
+            {(!scoped || schools.length > 1) && <option value="all">All Teams</option>}
             {schools.map(s => (
               <option key={s} value={s}>{s}</option>
             ))}
@@ -236,7 +236,7 @@ export default function RankingsView() {
                           </td>
                           <td>
                             <div style={{ fontWeight: '600', fontSize: '.83rem' }}>{p.nama}</div>
-                            {p.inRoster && <span className="pill pill-12" style={{ marginTop: '2px' }}>★12</span>}
+                            {p.inRoster && <span className="pill pill-12" style={{ marginTop: '2px' }}>R12</span>}
                           </td>
                           <td className="hide-sm" style={{ fontSize: '.72rem', color: '#EAD7CE' }}>{p.kelas}</td>
                           <td><span style={{ fontFamily: "'Barlow Condensed',sans-serif", fontWeight: '700' }}>{att}</span></td>

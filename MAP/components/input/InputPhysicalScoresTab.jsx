@@ -27,9 +27,9 @@ export default function InputPhysicalScoresTab({
       >
         <div className="mc-head">
           <span className="mc-title">
-            🏃 Physical Test — {activeMonth.label} {monthMeta.mYear}
+            Physical Test · {activeMonth.label} {monthMeta.mYear}
           </span>
-          <span className="mc-pts">Max 15 pts · setiap 2–3 bln</span>
+          <span className="mc-pts">Max 15 pts · every 2-3 mo</span>
         </div>
         <div className="inp-row">
           <span className="inp-label">Beep Test</span>
@@ -113,7 +113,7 @@ export default function InputPhysicalScoresTab({
             ml/kg/min
           </span>
           <span className="inp-hint" style={{ color: '#5ABFE0' }}>
-            ⚡ Auto-kalkulasi (Léger 1988)
+            Auto-calculated (Léger 1988)
           </span>
           <span className="inp-pts-live" id="lv-vo2" style={{ color: '#F5C518' }}>
             {vo2Label}
@@ -172,7 +172,7 @@ export default function InputPhysicalScoresTab({
           <>
             <div className="mc-head">
               <span className="mc-title">
-                🏆 Scrimmage EFF — {activeMonth.label} {monthMeta.mYear}
+                Scrimmage EFF · {activeMonth.label} {monthMeta.mYear}
               </span>
               <span className="mc-pts">Max 25 pts</span>
             </div>
@@ -201,7 +201,7 @@ export default function InputPhysicalScoresTab({
             </div>
             <div className="sec-div"></div>
             <div className="mc-head">
-              <span className="mc-title">📋 Coach Rubric</span>
+              <span className="mc-title">Coach Rubric</span>
               <span className="mc-pts">Max 20 pts</span>
             </div>
             <div className="inp-row" style={{ flexWrap: 'wrap', gap: 14 }}>
@@ -245,7 +245,7 @@ export default function InputPhysicalScoresTab({
           </>
         ) : (
           <div className="locked-msg">
-            🔒 Scrimmage &amp; Rubric hanya untuk Roster 12. Aktifkan toggle di atas.
+            Scrimmage &amp; Rubric are for Roster 12 only. Enable the toggle above.
           </div>
         )}
       </div>

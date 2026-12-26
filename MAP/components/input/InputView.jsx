@@ -225,7 +225,7 @@ export default function InputView() {
                   </span>
                   {selectedPlayer.inRoster && (
                     <span id="pi-roster" className="pill pill-12">
-                      ★ Roster 12
+                      Roster 12
                     </span>
                   )}
                 </div>
@@ -245,7 +245,7 @@ export default function InputView() {
                       id="tog-label"
                       style={{ color: selectedPlayer.inRoster ? '#E8B800' : '#D4B4B9' }}
                     >
-                      {selectedPlayer.inRoster ? 'In Roster 12 ✓' : 'Add to Roster 12'}
+                      {selectedPlayer.inRoster ? 'In Roster 12' : 'Add to Roster 12'}
                     </span>
                     <span style={{ fontSize: '.61rem', color: '#EAD7CE' }} id="tog-count">
                       {rosterMeta.label ? `${rosterMeta.label} ` : ''}
@@ -308,8 +308,11 @@ export default function InputView() {
                           gap: 7,
                         }}
                       >
-                        <span style={{ fontSize: '1rem' }}>🔒</span>
-                        Read-only mode — Coaches cannot edit player data.
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
+                          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                        Read-only mode: Coaches cannot edit player data.
                       </div>
                     )}
 
@@ -319,21 +322,21 @@ export default function InputView() {
                         className={`asmt-tab${activeTab === 'attendance' ? ' active' : ''}`}
                         onClick={() => setActiveTab('attendance')}
                       >
-                        📅 Attendance
+                        Attendance
                       </button>
                       <button
                         type="button"
                         className={`asmt-tab${activeTab === 'shooting' ? ' active' : ''}`}
                         onClick={() => setActiveTab('shooting')}
                       >
-                        🎯 Shooting
+                        Shooting
                       </button>
                       <button
                         type="button"
                         className={`asmt-tab${activeTab === 'physical' ? ' active' : ''}`}
                         onClick={() => setActiveTab('physical')}
                       >
-                        🏃 Physical
+                        Physical
                       </button>
                       {selectedPlayer.inRoster && (
                         <button
@@ -341,7 +344,7 @@ export default function InputView() {
                           className={`asmt-tab${activeTab === 'scores' ? ' active' : ''}`}
                           onClick={() => setActiveTab('scores')}
                         >
-                          🏆 Scores
+                          Scores
                         </button>
                       )}
                     </div>
@@ -353,7 +356,7 @@ export default function InputView() {
                     >
                       <div className="mc-head">
                         <span className="mc-title">
-                          🗓 Attendance — {activeMonth.label} {monthMeta.mYear}
+                          Attendance · {activeMonth.label} {monthMeta.mYear}
                         </span>
                         <span className="mc-pts">Max 25 pts</span>
                       </div>
@@ -372,7 +375,7 @@ export default function InputView() {
                             />
                             <span className="inp-unit">%</span>
                             <span className="inp-hint" style={{ color: '#2ECC71' }}>
-                              🔗 dari absensi · {monthMeta.teamSessionsCount} sesi
+                              Synced from attendance · {monthMeta.teamSessionsCount} sessions
                             </span>
                           </>
                         ) : (
@@ -450,7 +453,12 @@ export default function InputView() {
                           className="btn-save"
                           onClick={() => bridge.saveMonth({ ...form, hasAbsData: Boolean(monthMeta?.hasAbsData) })}
                         >
-                          💾 Save {activeMonth.label}
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-2px', marginRight: 5 }}>
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                            <polyline points="17 21 17 13 7 13 7 21" />
+                            <polyline points="7 3 7 8 15 8" />
+                          </svg>
+                          Save {activeMonth.label}
                         </button>
                         <button
                           type="button"
@@ -472,13 +480,11 @@ export default function InputView() {
                       lineHeight: 1.8,
                     }}
                   >
-                    <div style={{ fontSize: '2rem', marginBottom: 8 }}>📅</div>
                     <div style={{ fontWeight: 600, color: '#EAD7CE', marginBottom: 4 }}>
-                      Belum ada data bulan
+                      No monthly data yet
                     </div>
                     <div>
-                      Klik <strong style={{ color: '#E8B800' }}>+ Month</strong> di atas untuk mulai
-                      menambahkan bulan.
+                      Click <strong style={{ color: '#E8B800' }}>+ Month</strong> above to start adding a month.
                     </div>
                   </div>
                 )}

@@ -231,10 +231,10 @@ export default function AbsensiView() {
 
       <div className="abs-header">
         <div>
-          <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: '1.7rem', letterSpacing: 4, background: 'linear-gradient(135deg,#fff 30%,#2ECC71)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text', lineHeight: 1 }}>
+          <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: '1.7rem', letterSpacing: 2, color: '#FAF0E6', lineHeight: 1 }}>
             TRAINING ATTENDANCE
           </div>
-          <div style={{ fontFamily: F, fontSize: '.7rem', letterSpacing: 3, color: '#EAD7CE', textTransform: 'uppercase', marginTop: 2 }}>
+          <div style={{ fontFamily: F, fontSize: '.7rem', letterSpacing: 1.4, color: '#EAD7CE', textTransform: 'uppercase', marginTop: 2 }}>
             Click player cell to change status · <span id="abs-session-count" style={{ color: '#E8B800' }}>{sessionCount}</span> sessions
           </div>
         </div>
@@ -247,7 +247,7 @@ export default function AbsensiView() {
               border: saveStatus === 'saving' ? '1px solid rgba(245,197,24,0.35)' : '1px solid rgba(46,204,113,0.35)',
               color: saveStatus === 'saving' ? '#E8B800' : '#2ECC71',
             } : { display: 'none' }}
-          >{saveStatus === 'saving' ? '● Saving...' : '✓ Saved'}</span>
+          >{saveStatus === 'saving' ? 'Saving...' : 'Saved'}</span>
         </div>
       </div>
 
@@ -291,7 +291,7 @@ export default function AbsensiView() {
         <div className="abs-leg-item"><div className="abs-leg-dot abs-leg-S"></div>Sick / Injured</div>
         <div className="abs-leg-item"><div className="abs-leg-dot abs-leg-I"></div>Excused (Regional / School)</div>
         <div className="abs-leg-item"><div className="abs-leg-dot abs-leg-A"></div>Absent</div>
-        <div style={{ fontSize: '.6rem', color: '#EAD7CE', marginLeft: 'auto' }}>{role === 'guru' ? '👁 View only — guru tidak bisa edit' : 'Select status via dropdown'}</div>
+        <div style={{ fontSize: '.6rem', color: '#EAD7CE', marginLeft: 'auto' }}>{role === 'guru' ? 'View only (teacher access)' : 'Select status via dropdown'}</div>
       </div>
 
       <AbsensiTable

@@ -213,7 +213,7 @@ export default function ExportAttendanceBoard({
                               : "var(--ab-low)",
                         }}
                       >
-                        {p.rate}%{showBest && p.rate === 100 && p.h > 0 ? " ★" : ""}
+                        {p.rate}%{showBest && p.rate === 100 && p.h > 0 ? " (Best)" : ""}
                       </span>
                     </td>
                     <td className="text-center font-bold text-[var(--ab-good)]">{p.h}</td>
@@ -255,7 +255,7 @@ export default function ExportAttendanceBoard({
         <ArtboardFooter
           legend={
             showLegend ? (
-              <span>Legend: H Present · S Sick · I Excused · A Absent · ★ 100% Present</span>
+              <span>Legend: H Present · S Sick · I Excused · A Absent</span>
             ) : (
               <span />
             )

@@ -88,7 +88,7 @@ export default function AssessmentTable({
             {m ? <span style={{ fontSize: '.55rem', color: '#2ECC71', marginLeft: 4 }}>●</span> : null}
           </div>
           <div className="asmt-player-cat">
-            {(p.grade || '') + (p.grade && p.gender ? ' · ' : '') + (p.gender === 'Putra' ? '🔵' : '🟠') + ' ' + (p.team || '')}
+            {(p.grade || '') + (p.grade && p.gender ? ' · ' : '') + (p.gender === 'Putra' ? 'Boys' : 'Girls') + (p.team ? ' · ' + p.team : '')}
           </div>
         </td>
         {show2pt && renderShotCell(p, draft, m, '2pt', 'shoot2', 's2m', 's2a')}
@@ -173,8 +173,8 @@ export default function AssessmentTable({
             >
               Player<br /><span style={{ color: '#C29BA2', fontWeight: 400 }}>{monthLabel}</span>
             </th>
-            {shootColCount > 0 && <th colSpan={shootColCount} style={{ ...catHdrStyle, color: '#F5C518' }}>🎯 Shooting Test</th>}
-            {physColCount > 0 && <th colSpan={physColCount} style={{ ...catHdrStyle, color: '#2ECC71', borderLeft: '1px solid rgba(255,255,255,.06)' }}>🏃 Physical Test</th>}
+            {shootColCount > 0 && <th colSpan={shootColCount} style={{ ...catHdrStyle, color: '#F5C518' }}>Shooting Test</th>}
+            {physColCount > 0 && <th colSpan={physColCount} style={{ ...catHdrStyle, color: '#2ECC71', borderLeft: '1px solid rgba(255,255,255,.06)' }}>Physical Test</th>}
           </tr>
           <tr>
             {show2pt && <th style={hdrColStyle}>2-Point<br />Made / Att</th>}
@@ -201,7 +201,7 @@ export default function AssessmentTable({
           {group.length ? group.map(renderRow) : (
             <tr>
               <td colSpan={1 + shootColCount + physColCount} style={{ textAlign: 'center', padding: 24, color: '#C29BA2', fontSize: '.78rem' }}>
-                Tidak ada pemain di kategori ini
+                No players match this category filter. Try switching to All or another category.
               </td>
             </tr>
           )}

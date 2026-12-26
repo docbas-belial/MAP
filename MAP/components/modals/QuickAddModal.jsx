@@ -9,17 +9,17 @@ import { ACADEMY_LTAD_STAGES } from '@/lib/kpi-engine';
 // komponen ini merender #modal-box ke #modal-bg via createPortal.
 
 const TEAM_OPTIONS = [
-  { value: 'SMA|Putra', label: '🔵 Senior Boys (SMA Putra)' },
-  { value: 'SMA|Putri', label: '🟠 Senior Girls (SMA Putri)' },
-  { value: 'SMP|Putra', label: '🟣 Junior Boys (SMP Putra)' },
-  { value: 'SMP|Putri', label: '🩷 Junior Girls (SMP Putri)' },
-  { value: 'UNIV|Putra', label: '🔷 Univ Putra' },
-  { value: 'UNIV|Putri', label: '🟡 Univ Putri' },
-  { value: 'KU|Putra', label: '🟢 KU Putra (12–18 th)' },
-  { value: 'KU|Putri', label: '🔴 KU Putri (12–18 th)' },
-  { value: 'ACADEMY|Putra', label: '⭐ Academy Putra (LTAD)' },
-  { value: 'ACADEMY|Putri', label: '🌟 Academy Putri (LTAD)' },
-  { value: 'ACADEMY|Mix', label: '✨ Academy Mix (FUNdamentals / Learn to Train)' },
+  { value: 'SMA|Putra', label: 'Senior Boys (SMA)' },
+  { value: 'SMA|Putri', label: 'Senior Girls (SMA)' },
+  { value: 'SMP|Putra', label: 'Junior Boys (SMP)' },
+  { value: 'SMP|Putri', label: 'Junior Girls (SMP)' },
+  { value: 'UNIV|Putra', label: 'Univ Boys' },
+  { value: 'UNIV|Putri', label: 'Univ Girls' },
+  { value: 'KU|Putra', label: 'Club Boys (KU 12-18)' },
+  { value: 'KU|Putri', label: 'Club Girls (KU 12-18)' },
+  { value: 'ACADEMY|Putra', label: 'Academy Boys (LTAD)' },
+  { value: 'ACADEMY|Putri', label: 'Academy Girls (LTAD)' },
+  { value: 'ACADEMY|Mix', label: 'Academy Mix (FUNdamentals / Learn to Train)' },
 ];
 
 const TIM_CODE_TO_TEAMGENDERS = {
@@ -195,7 +195,7 @@ export default function QuickAddModal() {
       />
       {duplicateMatch && (
         <div style={{ fontSize: '.72rem', color: '#F5C518', marginTop: -6, marginBottom: 8 }}>
-          ⚠ Nama mirip sudah ada: <strong>{duplicateMatch.nama}</strong> ({duplicateMatch.school_name || duplicateMatch.team})
+          Similar name already exists: <strong>{duplicateMatch.nama}</strong> ({duplicateMatch.school_name || duplicateMatch.team})
         </div>
       )}
       <label className="fl">{isAcademy ? 'Custom Group Label (Academy)' : 'Grade / KU / Sem'}</label>
