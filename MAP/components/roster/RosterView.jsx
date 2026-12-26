@@ -259,16 +259,26 @@ export default function RosterView() {
     );
   };
 
+  const isPreview = typeof sessionStorage !== 'undefined' && Boolean(sessionStorage.getItem('mo_preview'));
+  const isArchived = typeof document !== 'undefined' && (
+    Boolean(document.getElementById('season-readonly-badge')) ||
+    /archived/i.test(document.querySelector('#season-selector option:checked')?.textContent || '')
+  );
+  const canAddPlayer = (role === 'admin' || role === 'pelatih') && !isPreview && !isArchived;
+
   return createPortal(
     <>
       <div className="accent-line"></div>
       <div style={{ marginBottom: 13, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
         <div>
-          <div style={{ fontFamily: HEADER_FONT, fontWeight: 800, fontSize: '1.05rem', letterSpacing: '.1em', textTransform: 'uppercase' }}>Final 12 Roster — Per Team</div>
-          <div style={{ fontSize: '.7rem', color: '#EAD7CE', marginTop: 2 }}>Scrimmage & Coach Rubric only active for rostered players · max 12 per team</div>
+          <div style={{ fontFamily: HEADER_FONT, fontWeight: 800, fontSize: '1.05rem', letterSpacing: '.1em', textTransform: 'uppercase' }}>Final 12 Roster (Per Team)</div>
+          <div style={{ fontSize: '.7rem', color: '#EAD7CE', marginTop: 2 }}>Scrimmage &amp; Coach Rubric only active for rostered players · max 12 per team</div>
         </div>
         <div style={{ display: 'flex', gap: 7, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span style={{ fontFamily: HEADER_FONT, fontSize: '.82rem', color: '#E8B800', fontWeight: 800, letterSpacing: '.04em' }}>{needsSelection ? '—' : chipParts.join(' · ')}</span>
+          <span style={{ fontFamily: HEADER_FONT, fontSize: '.82rem', color: '#E8B800', fontWeight: 800, letterSpacing: '.04em' }}>{needsSelection ? '-' : chipParts.join(' · ')}</span>
+          {canAddPlayer && (
+            <button type="button" className="btn-add" onClick={() => window.openModal && window.openModal()}>+ Add Player</button>
+          )}
           <button className="btn-add" onClick={autoSelectTop12}>Auto Top 12</button>
           <button className="btn-ghost" onClick={clearRoster}>Clear All</button>
         </div>
@@ -277,7 +287,7 @@ export default function RosterView() {
       <div className="cat-filter-bar" id="roster-cat-bar" ref={catBarRef}></div>
 
       {needsSelection ? (
-        <div className="kard" style={{ padding: 40, textAlign: 'center', color: '#D8B8BD', fontSize: '.85rem', gridColumn: '1/-1' }}>Please select a Level or Tim filter above to view the roster.</div>
+        <div className="kard" style={{ padding: 40, textAlign: 'center', color: '#D8B8BD', fontSize: '.85rem', gridColumn: '1/-1' }}>Select a Level or Team filter above to view the roster.</div>
       ) : (
         <div id="roster-tables-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 14 }}>
           {visibleGroups.map(renderGroup)}
