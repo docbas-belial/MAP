@@ -252,7 +252,7 @@ function renderRankTable(tab) {
 // ── Bridge untuk RankingsView.jsx (React) ──────────────────────────────────
 window.__mapRankingsBridge = {
   getState: () => ({ cat: _rankCat, gender: _rankGender, age: _rankAge, school: _rankSchool }),
-  setCat: (v) => { _rankCat = v; _rankAge = 'all'; _rankSchool = 'all'; if (typeof window.__mapRankingsRefresh === 'function') window.__mapRankingsRefresh(); },
+  setCat: (v) => { _rankCat = v; _rankGender = 'all'; _rankAge = 'all'; _rankSchool = 'all'; if (typeof window.__mapRankingsRefresh === 'function') window.__mapRankingsRefresh(); },
   setGender: (g) => { _rankGender = g; if (typeof window.__mapRankingsRefresh === 'function') window.__mapRankingsRefresh(); },
   setAge: (a) => { _rankAge = a; if (typeof window.__mapRankingsRefresh === 'function') window.__mapRankingsRefresh(); },
   setSchool: (s) => { _rankSchool = s || 'all'; if (typeof window.__mapRankingsRefresh === 'function') window.__mapRankingsRefresh(); },
@@ -287,6 +287,9 @@ window.__mapRankingsBridge = {
     let group;
     if (_rankCat === 'none' || _rankCat === 'all') {
       group = (typeof players !== 'undefined' ? players : []).filter(p => !p.__absSessions && matchSchool(p, _rankSchool));
+      if (_rankGender && _rankGender !== 'all') {
+        group = group.filter(p => p.gender === _rankGender);
+      }
     } else {
       const tObj = TEAMS.find(t => t.team === _rankCat && t.gender === _rankGender);
       const team = tObj ? tObj.team : _rankCat;

@@ -173,7 +173,8 @@ export default function AssessmentView() {
   const commitSave = () => {
     const s = latestRef.current;
     if (!s.bridge || !s.month) return null;
-    if ((s.role || readRole()) === 'pelatih') return null;
+    const currentRole = s.role || readRole();
+    if (currentRole !== 'admin' && currentRole !== 'pelatih') return null;
     const grp = s.bridge.teamPlayers(s.cat, s.gender, s.school, s.age) || [];
     if (!grp.length) return null;
     const entries = grp.map((p) => ({
@@ -204,7 +205,8 @@ export default function AssessmentView() {
   const saveAll = () => {
     const s = latestRef.current;
     if (!s.month) { window.showToast('Select a month first', 'err'); return; }
-    if ((s.role || readRole()) === 'pelatih') { window.showToast('Coaches cannot save assessment data', 'err'); return; }
+    const currentRole = s.role || readRole();
+    if (currentRole !== 'admin' && currentRole !== 'pelatih') { window.showToast('Read-only account cannot save assessment data', 'err'); return; }
     if (!s.bridge) return;
     const grp = s.bridge.teamPlayers(s.cat, s.gender, s.school, s.age) || [];
     if (!grp.length) { window.showToast('No players found', 'err'); return; }
