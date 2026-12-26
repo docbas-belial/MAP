@@ -155,6 +155,9 @@ export default function CardsView() {
               {allowedGenders.includes('Putri') && (
                 <button className={`cat-sub-btn ${st.gender === 'Putri' ? 'active' : ''}`} onClick={() => bridge.setState({ gender: 'Putri' })}>Girls</button>
               )}
+              {((isCoach || isGuru) ? allowedGenders.includes('Mix') : st.cat === 'ACADEMY') && (
+                <button className={`cat-sub-btn ${st.gender === 'Mix' ? 'active' : ''}`} onClick={() => bridge.setState({ gender: 'Mix' })}>Mix</button>
+              )}
             </div>
           )}
         </div>

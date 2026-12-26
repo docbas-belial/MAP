@@ -60,7 +60,7 @@ export default function CompetitionsView() {
   const isPlayer = state.role === 'pemain';
   const withStats = state.players.filter((p) => p.has_stats_token || p.stats_cache);
 
-  const levelOpts = ['SMP', 'SMA', 'UNIV', 'KU'];
+  const levelOpts = ['SMP', 'SMA', 'UNIV', 'KU', 'ACADEMY'];
   const genderOpts = state.adminTokCat ? ['Putra', 'Putri'] : [];
   const schoolOpts =
     state.adminTokCat && state.adminTokGender
@@ -102,7 +102,7 @@ export default function CompetitionsView() {
                     className={`comp-subtab-btn${state.subTab === 'tim' ? ' active' : ''}`}
                     onClick={() => bridge.setSubTab('tim')}
                   >
-                    Tim
+                    Team
                   </button>
                   <button
                     type="button"

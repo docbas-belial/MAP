@@ -250,6 +250,7 @@ function renderCatFilterBar(opts){
       }
       if(roleScope.allowedGenders.includes('Putra')) html += `<button class="cat-sub-btn ${gender==='Putra'?'active':''}" onclick="${opts.onGenderChange}('Putra')">Boys</button>`;
       if(roleScope.allowedGenders.includes('Putri')) html += `<button class="cat-sub-btn ${gender==='Putri'?'active':''}" onclick="${opts.onGenderChange}('Putri')">Girls</button>`;
+      if(roleScope.allowedGenders.includes('Mix')) html += `<button class="cat-sub-btn ${gender==='Mix'?'active':''}" onclick="${opts.onGenderChange}('Mix')">Mix</button>`;
       html += `</div>`;
     }
   } else if(cat !== 'all' && cat !== 'none' && !scopedTeam){
@@ -259,6 +260,7 @@ function renderCatFilterBar(opts){
     }
     html += `<button class="cat-sub-btn ${gender==='Putra'?'active':''}" onclick="${opts.onGenderChange}('Putra')">Boys</button>`;
     html += `<button class="cat-sub-btn ${gender==='Putri'?'active':''}" onclick="${opts.onGenderChange}('Putri')">Girls</button>`;
+    if(cat === 'ACADEMY') html += `<button class="cat-sub-btn ${gender==='Mix'?'active':''}" onclick="${opts.onGenderChange}('Mix')">Mix</button>`;
     html += `</div>`;
   }
   el.innerHTML = html;

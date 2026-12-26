@@ -173,24 +173,28 @@ export default function RosterView() {
   };
 
   const autoSelectTop12 = () => {
-    players.filter(p => !p.__absSessions).forEach(p => { p.inRoster = false; });
-    groups.forEach(({ filter }) => {
-      [...players].filter(p => filter(p) && !p.__absSessions)
+    const scopeFilter = (p) => !p.__absSessions && matchSchool(p) && visibleGroups.some((g) => g.filter(p));
+    players.filter(scopeFilter).forEach((p) => { p.inRoster = false; });
+    visibleGroups.forEach(({ filter }) => {
+      [...players]
+        .filter((p) => !p.__absSessions && matchSchool(p) && filter(p))
         .sort((a, b) => totals(b) - totals(a))
         .slice(0, 12)
-        .forEach(p => { p.inRoster = true; });
+        .forEach((p) => { p.inRoster = true; });
     });
     bridge.save();
     bump();
-    window.showToast('Auto-selected top 12 per team');
+    window.showToast('Auto-selected top 12 for visible team');
   };
 
   const clearRoster = () => {
-    if (!confirm('Clear all roster selections?')) return;
-    players.filter(p => !p.__absSessions).forEach(p => { p.inRoster = false; });
+    if (!confirm('Clear roster selections for the current filter?')) return;
+    players
+      .filter((p) => !p.__absSessions && matchSchool(p) && visibleGroups.some((g) => g.filter(p)))
+      .forEach((p) => { p.inRoster = false; });
     bridge.save();
     bump();
-    window.showToast('Roster cleared');
+    window.showToast('Roster cleared for current filter');
   };
 
   const renderGroup = g => {

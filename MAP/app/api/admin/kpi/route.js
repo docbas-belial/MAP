@@ -110,7 +110,7 @@ export async function POST(request) {
       if (coachScope.levels.length && !coachScope.levels.includes(level)) {
         return NextResponse.json({ success: false, message: `Level KPI harus sesuai tim Anda (${coachScope.levels.join(', ')}).` }, { status: 403 });
       }
-      if (coachScope.genders.length && !coachScope.genders.includes(gender) && !(level === 'CLUB' && gender === 'Mix')) {
+      if (coachScope.genders.length && !coachScope.genders.includes(gender) && !((level === 'CLUB' || level === 'ACADEMY') && gender === 'Mix')) {
         return NextResponse.json({ success: false, message: `Gender KPI harus sesuai tim Anda (${coachScope.genders.join(', ')}).` }, { status: 403 });
       }
     }
