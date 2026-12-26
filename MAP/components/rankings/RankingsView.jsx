@@ -167,6 +167,9 @@ export default function RankingsView() {
             {allowedGenders.includes('Putri') && (
               <button className={`cat-sub-btn ${st.gender === 'Putri' ? 'active' : ''}`} onClick={() => bridge.setGender('Putri')}>Girls</button>
             )}
+            {(scoped ? allowedGenders.includes('Mix') : st.cat === 'ACADEMY') && (
+              <button className={`cat-sub-btn ${st.gender === 'Mix' ? 'active' : ''}`} onClick={() => bridge.setGender('Mix')}>Mix</button>
+            )}
           </div>
         )}
       </div>
