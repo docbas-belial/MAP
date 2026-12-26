@@ -81,7 +81,7 @@ export default function CompetitionsView() {
       <div className="accent-line"></div>
       <div id="comp-root">
         {state.loading ? (
-          <div className="comp-empty">Memuat data statistik kompetisi...</div>
+          <div className="comp-empty">Loading competition statistics...</div>
         ) : state.error ? (
           <div className="comp-empty" style={{ color: '#FCA5A5' }}>
             {state.error}
@@ -125,8 +125,8 @@ export default function CompetitionsView() {
                       }
                     >
                       {state.adminTokenPanelOpen
-                        ? 'Tutup Input Link ▴'
-                        : 'Input Link Pemain ▾'}
+                        ? 'Close Link Input'
+                        : 'Add Player Link'}
                     </button>
                   )}
                   {!isPlayer && withStats.length > 0 && (
@@ -136,7 +136,7 @@ export default function CompetitionsView() {
                       disabled={state.syncingId === 'all'}
                       onClick={() => bridge.syncCompetitionPlayer('all')}
                     >
-                      {state.syncingId === 'all' ? 'Syncing...' : '↻ Sync All'}
+                      {state.syncingId === 'all' ? 'Syncing...' : 'Sync All'}
                     </button>
                   )}
                 </div>
@@ -156,7 +156,7 @@ export default function CompetitionsView() {
                       color: '#FF8A3D',
                     }}
                   >
-                    Input Link Pemain
+                    Add Player Link
                   </span>
                   <button
                     type="button"
@@ -169,17 +169,17 @@ export default function CompetitionsView() {
                       cursor: 'pointer',
                     }}
                   >
-                    Tutup
+                    Close
                   </button>
                 </div>
                 <div className="comp-admin-token-row">
                   <select
                     className="comp-select"
-                    aria-label="Pilih Level"
+                    aria-label="Select Level"
                     value={state.adminTokCat}
                     onChange={(e) => bridge.setAdminTokCat(e.target.value)}
                   >
-                    <option value="">-- Pilih Level --</option>
+                    <option value="">-- Select Level --</option>
                     {levelOpts.map((c) => (
                       <option key={c} value={c}>
                         {c}
@@ -188,12 +188,12 @@ export default function CompetitionsView() {
                   </select>
                   <select
                     className="comp-select"
-                    aria-label="Pilih Gender"
+                    aria-label="Select Gender"
                     disabled={!state.adminTokCat}
                     value={state.adminTokGender}
                     onChange={(e) => bridge.setAdminTokGender(e.target.value)}
                   >
-                    <option value="">-- Pilih Gender --</option>
+                    <option value="">-- Select Gender --</option>
                     {genderOpts.map((g) => (
                       <option key={g} value={g}>
                         {g}
@@ -202,12 +202,12 @@ export default function CompetitionsView() {
                   </select>
                   <select
                     className="comp-select"
-                    aria-label="Pilih Tim"
+                    aria-label="Select Team"
                     disabled={!state.adminTokGender}
                     value={state.adminTokSchool}
                     onChange={(e) => bridge.setAdminTokSchool(e.target.value)}
                   >
-                    <option value="">-- Pilih Tim --</option>
+                    <option value="">-- Select Team --</option>
                     {schoolOpts.map((s) => (
                       <option key={s} value={s}>
                         {s}
@@ -217,23 +217,23 @@ export default function CompetitionsView() {
                   <select
                     className="comp-select"
                     id="comp-admin-player-sel"
-                    aria-label="Pilih Nama Pemain"
+                    aria-label="Select Player"
                     disabled={!state.adminTokSchool}
                     value={selectedAdminPlayer ? selectedAdminPlayer.id : ''}
                     onChange={(e) => bridge.setAdminTokPlayerId(e.target.value)}
                   >
                     <option value="">
                       {!state.adminTokSchool
-                        ? '-- Pilih Nama Pemain --'
+                        ? '-- Select Player --'
                         : filteredAdminPlayers.length
-                          ? '-- Pilih Nama Pemain --'
-                          : 'Tidak ada pemain'}
+                          ? '-- Select Player --'
+                          : 'No players found'}
                     </option>
                     {filteredAdminPlayers.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name}
                         {p.grade ? ` (${p.grade})` : ''}
-                        {p.has_stats_token ? ' ✓' : ''}
+                        {p.has_stats_token ? ' (linked)' : ''}
                       </option>
                     ))}
                   </select>
@@ -245,7 +245,7 @@ export default function CompetitionsView() {
                       id="comp-admin-token-input"
                       type="text"
                       style={{ flex: 1, minWidth: 220 }}
-                      placeholder="Paste link https://statsyour.vercel.app/api/player-report?token=... atau token"
+                      placeholder="Paste link https://statsyour.vercel.app/api/player-report?token=... or token"
                       value={tokenInput}
                       onChange={(e) => setTokenInput(e.target.value)}
                     />
@@ -266,8 +266,7 @@ export default function CompetitionsView() {
                   </div>
                 ) : (
                   <div style={{ fontSize: '.74rem', color: '#A8969B' }}>
-                    Pilih Level, Gender, Tim, lalu Nama Pemain untuk menampilkan input Link /
-                    Token.
+                    Choose Level, Gender, Team, and Player to display the Link / Token input.
                   </div>
                 )}
               </div>

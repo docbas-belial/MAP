@@ -1,5 +1,5 @@
 // ════════════ NAV ════════════
-const TITLES={dashboard:'📊 Dashboard',rankings:'🏆 Player Rankings',input:'✏️ Input Data',roster:'⭐ Roster 12',cards:'🃏 Player Cards',absensi:'✅ Training Attendance',assessment:'📋 Assessment',competitions:'🏆 Statistics Competitions',accounts:'👥 Account Center',kpi:'🎯 KPI Standard'};
+const TITLES={dashboard:'Dashboard',rankings:'Player Rankings',input:'Input Data',roster:'Roster 12',cards:'Player Cards',absensi:'Training Attendance',assessment:'Assessment',competitions:'Statistics Competitions',accounts:'Account Center',kpi:'KPI Standard'};
 
 // Views that can be reached from the URL. "input" has no sidebar button but is
 // opened from dashboard rows, so it is allowed wherever the dashboard is.
@@ -42,6 +42,14 @@ function toggleSidebarRail(){
   if(!sb) return;
   var expanded=sb.classList.toggle('rail-expanded');
   if(btn) btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+}
+
+function closeSidebarRail(){
+  var sb=document.getElementById('sidebar');
+  var btn=document.getElementById('rail-toggle-btn');
+  if(!sb || !sb.classList.contains('rail-expanded')) return;
+  sb.classList.remove('rail-expanded');
+  if(btn) btn.setAttribute('aria-expanded', 'false');
 }
 
 function handleTrackingNavClick(){
@@ -98,11 +106,13 @@ function toggleTopbarDropdown(wrapId, event){
 if(typeof document!=='undefined'){
   document.addEventListener('click',function(e){
     if(!e.target.closest('.tb-dropdown-wrap')) closeAllTopbarDropdowns();
+    if(!e.target.closest('#sidebar')) closeSidebarRail();
   });
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'){
       closeAllTopbarDropdowns();
       closeMobileSidebar();
+      closeSidebarRail();
     }
   });
 }
@@ -116,6 +126,7 @@ function switchView(name, opts){
   }
   closeAllTopbarDropdowns();
   closeMobileSidebar();
+  closeSidebarRail();
   var yearSec=document.getElementById('dropdown-year-section');
   if(yearSec) yearSec.style.display = (currentRoleForNav()==='admin') ? '' : 'none';
   document.querySelectorAll('#user-profile-dropdown [data-admin-view]').forEach(function(btn){

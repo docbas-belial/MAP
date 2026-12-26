@@ -158,11 +158,11 @@ export default function CompetitionsTimTab({ bridge, state, withStats }) {
         <span className="comp-filter-label">Filter Tim:</span>
         <select
           className="comp-select"
-          aria-label="Level Tim"
+          aria-label="Team Level"
           value={activeCat}
           onChange={(e) => bridge.setTimCat(e.target.value)}
         >
-          <option value="">-- Pilih Level --</option>
+          <option value="">-- Select Level --</option>
           {availLevels.map((c) => (
             <option key={c} value={c}>
               {c}
@@ -171,12 +171,12 @@ export default function CompetitionsTimTab({ bridge, state, withStats }) {
         </select>
         <select
           className="comp-select"
-          aria-label="Gender Tim"
+          aria-label="Team Gender"
           disabled={!activeCat}
           value={activeGender}
           onChange={(e) => bridge.setTimGender(e.target.value)}
         >
-          <option value="">-- Pilih Gender --</option>
+          <option value="">-- Select Gender --</option>
           {genderOpts.map((g) => (
             <option key={g} value={g}>
               {g}
@@ -185,12 +185,12 @@ export default function CompetitionsTimTab({ bridge, state, withStats }) {
         </select>
         <select
           className="comp-select"
-          aria-label="Nama Tim"
+          aria-label="Team Name"
           disabled={!activeGender}
           value={activeSchool}
           onChange={(e) => bridge.setTimSchool(e.target.value)}
         >
-          <option value="">-- Pilih Nama Tim --</option>
+          <option value="">-- Select Team --</option>
           {schoolOpts.map((s) => (
             <option key={s} value={s}>
               {s}
@@ -201,10 +201,10 @@ export default function CompetitionsTimTab({ bridge, state, withStats }) {
 
       {!activeCat || !activeGender || !activeSchool ? (
         <div className="comp-empty">
-          <div className="comp-empty-title">Pilih Tim Terlebih Dahulu</div>
+          <div className="comp-empty-title">Select a Team First</div>
           <div className="comp-empty-sub">
-            Silakan pilih {missingLabel} pada filter di atas untuk menampilkan statistik tim dan
-            Top 5 Performance.
+            Choose {missingLabel} in the filters above to view team statistics and Top 5
+            Performance.
           </div>
         </div>
       ) : (
@@ -294,7 +294,7 @@ export default function CompetitionsTimTab({ bridge, state, withStats }) {
                           textAlign: 'center',
                         }}
                       >
-                        Belum ada pemain memenuhi syarat
+                        No eligible players yet
                       </div>
                     )}
                   </div>
@@ -303,27 +303,27 @@ export default function CompetitionsTimTab({ bridge, state, withStats }) {
             </div>
           </div>
 
-          {/* Daftar Pemain Tim */}
+          {/* Team Roster */}
           <div className="comp-card">
             <div className="comp-card-head">
-              <div className="comp-card-title">Daftar Pemain Tim ({activeSchool})</div>
+              <div className="comp-card-title">Team Roster ({activeSchool})</div>
               <span style={{ fontSize: '.74rem', color: '#C7B3B8' }}>
-                {rosterFiltered.length} pemain terdaftar
+                {rosterFiltered.length} players registered
               </span>
             </div>
             <div className="comp-table-wrap">
               <table className="comp-team-table">
                 <thead>
                   <tr>
-                    <th>Nama Pemain</th>
+                    <th>Player Name</th>
                     <th>Level</th>
-                    <th>Tim</th>
+                    <th>Team</th>
                     <th>Competitions</th>
                     <th>GP</th>
                     <th>PPG</th>
                     <th>EFF</th>
                     <th>Status</th>
-                    <th style={{ textAlign: 'right' }}>Aksi</th>
+                    <th style={{ textAlign: 'right' }}>Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -361,7 +361,7 @@ export default function CompetitionsTimTab({ bridge, state, withStats }) {
                             {synced ? (
                               <span className="comp-status-ok">Synced</span>
                             ) : (
-                              <span className="comp-status-wait">Belum Sync</span>
+                              <span className="comp-status-wait">Not Synced</span>
                             )}
                           </td>
                           <td style={{ textAlign: 'right' }}>
@@ -383,7 +383,7 @@ export default function CompetitionsTimTab({ bridge, state, withStats }) {
                         colSpan={9}
                         style={{ textAlign: 'center', padding: 24, color: '#A8969B' }}
                       >
-                        Belum ada pemain yang masuk pada filter kompetisi ini.
+                        No players match this competition filter yet.
                       </td>
                     </tr>
                   )}

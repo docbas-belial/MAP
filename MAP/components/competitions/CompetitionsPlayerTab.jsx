@@ -156,8 +156,8 @@ export function PlayerDetailSection({ bridge, state, pool, isPlayer }) {
       <div className="comp-card" id="comp-detail-section">
         <div className="comp-empty">
           {isPlayer
-            ? 'Token statistik kompetisi Anda belum diatur oleh Admin.'
-            : 'Belum ada pemain yang memiliki link/token statsyour.vercel.app.'}
+            ? 'Your competition stats token has not been set by an Admin yet.'
+            : 'No players have a statsyour.vercel.app link/token yet. Use Add Player Link to connect one.'}
         </div>
       </div>
     );
@@ -268,7 +268,7 @@ export function PlayerDetailSection({ bridge, state, pool, isPlayer }) {
                       </span>
                     ))
                   ) : (
-                    <span className="comp-sum-sub">Belum ada kompetisi</span>
+                    <span className="comp-sum-sub">No competitions yet</span>
                   )}
                 </div>
               </div>
@@ -289,7 +289,7 @@ export function PlayerDetailSection({ bridge, state, pool, isPlayer }) {
               <div className="comp-radar-head">
                 <div className="comp-radar-title">Per Game</div>
                 <div className="comp-radar-sub">
-                  {state.detailComp === 'all' ? 'Semua Kompetisi' : state.detailComp}
+                  {state.detailComp === 'all' ? 'All Competitions' : state.detailComp}
                 </div>
               </div>
               <div className="comp-radar-canvas-wrap">
@@ -475,11 +475,11 @@ export default function CompetitionsPlayerTab({ bridge, state, withStats }) {
         <span className="comp-filter-label">Filter Player:</span>
         <select
           className="comp-select"
-          aria-label="Level Pemain"
+          aria-label="Player Level"
           value={activeCat}
           onChange={(e) => bridge.setPlayerCat(e.target.value)}
         >
-          <option value="">-- Pilih Level --</option>
+          <option value="">-- Select Level --</option>
           {availLevels.map((c) => (
             <option key={c} value={c}>
               {c}
@@ -488,12 +488,12 @@ export default function CompetitionsPlayerTab({ bridge, state, withStats }) {
         </select>
         <select
           className="comp-select"
-          aria-label="Gender Pemain"
+          aria-label="Player Gender"
           disabled={!activeCat}
           value={activeGender}
           onChange={(e) => bridge.setPlayerGender(e.target.value)}
         >
-          <option value="">-- Pilih Gender --</option>
+          <option value="">-- Select Gender --</option>
           {genderOpts.map((g) => (
             <option key={g} value={g}>
               {g}
@@ -502,12 +502,12 @@ export default function CompetitionsPlayerTab({ bridge, state, withStats }) {
         </select>
         <select
           className="comp-select"
-          aria-label="Nama Tim Pemain"
+          aria-label="Team Name"
           disabled={!activeGender}
           value={activeSchool}
           onChange={(e) => bridge.setPlayerSchool(e.target.value)}
         >
-          <option value="">-- Pilih Nama Tim --</option>
+          <option value="">-- Select Team --</option>
           {schoolOpts.map((s) => (
             <option key={s} value={s}>
               {s}
@@ -516,12 +516,12 @@ export default function CompetitionsPlayerTab({ bridge, state, withStats }) {
         </select>
         <select
           className="comp-select"
-          aria-label="Nama Pemain"
+          aria-label="Player Name"
           disabled={!activeSchool}
           value={activePlayerId}
           onChange={(e) => bridge.setSelectedPlayerId(e.target.value)}
         >
-          <option value="">-- Pilih Nama Pemain --</option>
+          <option value="">-- Select Player --</option>
           {playerOpts.map((p) => (
             <option key={p.id} value={p.id}>
               {p.full_name || p.name}
@@ -532,10 +532,10 @@ export default function CompetitionsPlayerTab({ bridge, state, withStats }) {
 
       {!activeCat || !activeGender || !activeSchool || !activePlayerId ? (
         <div className="comp-empty" id="comp-detail-section">
-          <div className="comp-empty-title">Pilih Pemain Terlebih Dahulu</div>
+          <div className="comp-empty-title">Select a Player First</div>
           <div className="comp-empty-sub">
-            Silakan pilih Level, Gender, Nama Tim, dan Nama Pemain pada filter di atas untuk
-            menampilkan statistik detail pemain.
+            Choose Level, Gender, Team, and Player in the filters above to view detailed player
+            statistics.
           </div>
         </div>
       ) : (

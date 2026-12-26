@@ -96,7 +96,7 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
         if (tRes.tableMissing) setTableMissing(true);
       }
     } catch (err) {
-      setFeedback({ type: 'error', text: err.message || 'Gagal memuat data.' });
+      setFeedback({ type: 'error', text: err.message || 'Failed to load data.' });
     } finally {
       setLoading(false);
     }
@@ -136,13 +136,13 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
       });
       const json = await res.json();
       if (!json.success) {
-        setFeedback({ type: 'error', text: json.message || 'Gagal menyimpan catatan.' });
+        setFeedback({ type: 'error', text: json.message || 'Failed to save note.' });
         return;
       }
       setNotes((prev) => [json.note, ...prev]);
       setNoteText('');
       setIsPrivate(false);
-      setFeedback({ type: 'success', text: 'Catatan berhasil ditambahkan.' });
+      setFeedback({ type: 'success', text: 'Note added.' });
     } catch (err) {
       setFeedback({ type: 'error', text: err.message });
     } finally {
@@ -175,7 +175,7 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
       });
       const json = await res.json();
       if (!json.success) {
-        setFeedback({ type: 'error', text: json.message || 'Gagal menambahkan target.' });
+        setFeedback({ type: 'error', text: json.message || 'Failed to add target.' });
         return;
       }
       setTargets((prev) => [json.target, ...prev]);
@@ -183,7 +183,7 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
       setTargetVal('');
       setTargetLabel('');
       setTargetDate('');
-      setFeedback({ type: 'success', text: 'Target KPI berhasil dibuat.' });
+      setFeedback({ type: 'success', text: 'KPI target created.' });
     } catch (err) {
       setFeedback({ type: 'error', text: err.message });
     } finally {
@@ -208,7 +208,7 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
       });
       const json = await res.json();
       if (!json.success) {
-        setFeedback({ type: 'error', text: json.message || 'Gagal memperbarui target.' });
+        setFeedback({ type: 'error', text: json.message || 'Failed to update target.' });
         return;
       }
       setTargets((prev) => prev.map((t) => (t.id === targetId ? json.target : t)));
@@ -217,7 +217,7 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
         delete next[targetId];
         return next;
       });
-      setFeedback({ type: 'success', text: 'Target diperbarui.' });
+      setFeedback({ type: 'success', text: 'Target updated.' });
     } catch (err) {
       setFeedback({ type: 'error', text: err.message });
     } finally {
@@ -254,7 +254,7 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
             onClick={onClose}
             className="rounded-lg border border-[#5a242e] px-2.5 py-1 text-xs text-[#D4B4B9] hover:border-[#F5C518] hover:text-[#F5C518]"
           >
-            ✕ Tutup
+            Close
           </button>
         </div>
 
@@ -269,7 +269,7 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
                 : 'border border-[#4a1c24] bg-[#210b0f] text-[#D4B4B9] hover:border-[#F5C518]'
             }`}
           >
-            📝 Coach Notes ({notes.length})
+            Coach Notes ({notes.length})
           </button>
           <button
             type="button"
@@ -280,14 +280,14 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
                 : 'border border-[#4a1c24] bg-[#210b0f] text-[#D4B4B9] hover:border-[#F5C518]'
             }`}
           >
-            🎯 KPI Targets ({targets.length})
+            KPI Targets ({targets.length})
           </button>
           <button
             type="button"
             onClick={loadData}
             className="ml-auto text-[11px] text-[#F5C518] hover:underline"
           >
-            {loading ? 'Memuat...' : '↻ Refresh'}
+            {loading ? 'Loading...' : 'Refresh'}
           </button>
         </div>
 
@@ -295,7 +295,7 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
         <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
           {tableMissing && (
             <div className="rounded-lg border border-amber-500/40 bg-amber-950/40 p-3 text-xs text-amber-200">
-              ⚠️ Tabel notes/targets belum ditemukan di Supabase. Pastikan migrasi SQL sudah dijalankan.
+              Notes/targets table not found in Supabase yet. Make sure the SQL migration has been run.
             </div>
           )}
 
@@ -319,7 +319,7 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
                     rows={3}
                     value={noteText}
                     onChange={(e) => setNoteText(e.target.value)}
-                    placeholder="Tulis evaluasi, catatan perkembangan, atau fokus latihan berikutnya..."
+                    placeholder="Write evaluation notes, progress updates, or next training focus..."
                     className="w-full rounded-lg border border-[#5a242e] bg-[#210b0f] px-3 py-2 text-xs text-[#FAF0E6] placeholder:text-[#8f676e]"
                   />
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -330,14 +330,14 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
                         onChange={(e) => setIsPrivate(e.target.checked)}
                         className="accent-[#F5C518]"
                       />
-                      Private (hanya terlihat oleh coach/admin)
+                      Private (visible only to coaches/admins)
                     </label>
                     <button
                       type="submit"
                       disabled={saving || !noteText.trim()}
                       className="rounded-lg bg-[#F5C518] px-3.5 py-1.5 text-xs font-bold text-[#1A080C] hover:bg-[#ffd644] disabled:opacity-50"
                     >
-                      {saving ? 'Menyimpan...' : '+ Tambah Note'}
+                      {saving ? 'Saving...' : '+ Add Note'}
                     </button>
                   </div>
                 </form>
@@ -345,7 +345,9 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
 
               {notes.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-[#4a1c24] py-8 text-center text-xs text-[#B8949A]">
-                  Belum ada riwayat catatan untuk pemain ini.
+                  {canWrite
+                    ? 'No coach notes yet. Use the form above to add one.'
+                    : 'No coach notes recorded for this player yet.'}
                 </div>
               ) : (
                 <div className="space-y-2.5">
@@ -376,11 +378,11 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
             <div className="space-y-4">
               {canWrite && (
                 <form onSubmit={handleAddTarget} className="space-y-3 rounded-xl border border-[#4a1c24] bg-[#160609] p-3.5">
-                  <div className="text-xs font-bold text-[#F5C518]">+ Target KPI Baru</div>
+                  <div className="text-xs font-bold text-[#F5C518]">+ New KPI Target</div>
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     <div>
                       <label className="mb-1 block text-[10px] uppercase tracking-wider text-[#D4B4B9]">
-                        Tes KPI
+                        KPI Test
                       </label>
                       <select
                         value={kpiKey}
@@ -396,7 +398,7 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
                     </div>
                     <div>
                       <label className="mb-1 block text-[10px] uppercase tracking-wider text-[#D4B4B9]">
-                        Target Date (Opsional)
+                        Target Date (Optional)
                       </label>
                       <input
                         type="date"
@@ -407,12 +409,12 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
                     </div>
                     <div>
                       <label className="mb-1 block text-[10px] uppercase tracking-wider text-[#D4B4B9]">
-                        Nilai Awal / Baseline ({selectedKpi?.unit || ''})
+                        Baseline Value ({selectedKpi?.unit || ''})
                       </label>
                       <input
                         type="number"
                         step="any"
-                        placeholder="Opsional"
+                        placeholder="Optional"
                         value={baselineVal}
                         onChange={(e) => setBaselineVal(e.target.value)}
                         className="w-full rounded-lg border border-[#5a242e] bg-[#210b0f] px-2.5 py-1.5 text-xs text-[#FAF0E6]"
@@ -426,7 +428,7 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
                         type="number"
                         step="any"
                         required
-                        placeholder={selectedKpi?.direction === 'lower_better' ? 'Makin kecil makin bagus' : 'Makin besar makin bagus'}
+                        placeholder={selectedKpi?.direction === 'lower_better' ? 'Lower is better' : 'Higher is better'}
                         value={targetVal}
                         onChange={(e) => setTargetVal(e.target.value)}
                         className="w-full rounded-lg border border-[#5a242e] bg-[#210b0f] px-2.5 py-1.5 text-xs text-[#FAF0E6]"
@@ -438,7 +440,7 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
                       type="text"
                       value={targetLabel}
                       onChange={(e) => setTargetLabel(e.target.value)}
-                      placeholder="Catatan singkat target (opsional)"
+                      placeholder="Short target note (optional)"
                       className="min-w-[180px] flex-1 rounded-lg border border-[#5a242e] bg-[#210b0f] px-2.5 py-1.5 text-xs text-[#FAF0E6] placeholder:text-[#8f676e]"
                     />
                     <button
@@ -446,7 +448,7 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
                       disabled={saving || targetVal === ''}
                       className="rounded-lg bg-[#F5C518] px-3.5 py-1.5 text-xs font-bold text-[#1A080C] hover:bg-[#ffd644] disabled:opacity-50"
                     >
-                      {saving ? 'Menyimpan...' : '+ Simpan Target'}
+                      {saving ? 'Saving...' : '+ Save Target'}
                     </button>
                   </div>
                 </form>
@@ -454,7 +456,9 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
 
               {targets.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-[#4a1c24] py-8 text-center text-xs text-[#B8949A]">
-                  Belum ada target KPI untuk pemain ini.
+                  {canWrite
+                    ? 'No KPI targets yet. Use the form above to set one.'
+                    : 'No KPI targets set for this player yet.'}
                 </div>
               ) : (
                 <div className="space-y-2.5">
@@ -474,9 +478,9 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
                         </div>
 
                         <div className="mb-2 flex flex-wrap items-center gap-3 text-[11px] text-[#D4B4B9]">
-                          <span>Baseline: <strong className="text-[#FAF0E6]">{t.baseline_value ?? '—'}</strong></span>
+                          <span>Baseline: <strong className="text-[#FAF0E6]">{t.baseline_value ?? '-'}</strong></span>
                           <span>→</span>
-                          <span>Terbaru: <strong className="text-[#F5C518]">{t.latest_value ?? '—'}</strong></span>
+                          <span>Latest: <strong className="text-[#F5C518]">{t.latest_value ?? '-'}</strong></span>
                           <span>→</span>
                           <span>Target: <strong className="text-emerald-300">{t.target_value} {t.unit || ''}</strong></span>
                           {t.target_date && (
@@ -508,7 +512,7 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
                             <input
                               type="number"
                               step="any"
-                              placeholder={`Update terbaru (${t.unit || ''})`}
+                              placeholder={`Latest value (${t.unit || ''})`}
                               value={draftVal}
                               onChange={(e) =>
                                 setLatestDrafts((prev) => ({ ...prev, [t.id]: e.target.value }))
@@ -521,7 +525,7 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
                               onClick={() => handleUpdateTarget(t.id, { latest_value: Number(draftVal) })}
                               className="rounded border border-[#F5C518]/50 bg-[#2f1016] px-2.5 py-1 text-[11px] font-semibold text-[#F5C518] hover:border-[#F5C518] disabled:opacity-45"
                             >
-                              Update Nilai
+                              Update Value
                             </button>
                             {t.status === 'active' && (
                               <button
@@ -530,7 +534,7 @@ export default function PlayerNotesTargetsModal({ player, onClose }) {
                                 onClick={() => handleUpdateTarget(t.id, { status: 'cancelled' })}
                                 className="ml-auto rounded border border-red-900/60 px-2 py-1 text-[11px] text-red-300 hover:border-red-500"
                               >
-                                Batalkan
+                                Cancel
                               </button>
                             )}
                           </div>

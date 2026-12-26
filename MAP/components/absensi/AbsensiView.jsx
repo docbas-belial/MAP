@@ -2,15 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { F, MONTH_NAMES } from './absensiHelpers';
+import AbsensiCalendarPopover from './AbsensiCalendarPopover';
+import AbsensiTable from './AbsensiTable';
 
 // View Attendance dipindahkan dari public/js/features/absensi.js + app/body_markup.html.
 // Data & mutasi tetap di absensi.js lewat window.__mapAbsensiBridge; komponen ini
 // hanya mengurus UI/state tampilan dan menempel ke #view-absensi via portal.
-
-const F = "'Barlow Condensed',sans-serif";
-const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const ABS_LABELS = { H: 'Present', S: 'Sick', I: 'Excused', A: 'Absent' };
 
 export default function AbsensiView() {
   const [target, setTarget] = useState(null);
@@ -37,12 +35,12 @@ export default function AbsensiView() {
   // Tutup floating calendar saat klik di luar atau tekan Escape.
   useEffect(() => {
     if (!calOpen) return;
-    const onDown = e => {
+    const onDown = (e) => {
       if (calAnchorRef.current && !calAnchorRef.current.contains(e.target)) {
         setCalOpen(false);
       }
     };
-    const onKey = e => {
+    const onKey = (e) => {
       if (e.key === 'Escape') setCalOpen(false);
     };
     document.addEventListener('mousedown', onDown);
@@ -68,8 +66,8 @@ export default function AbsensiView() {
     const tick = () => {
       const el = document.getElementById('view-absensi');
       const b = window.__mapAbsensiBridge;
-      if (el) setTarget(prev => prev || el);
-      if (b) setBridge(prev => prev || b);
+      if (el) setTarget((prev) => prev || el);
+      if (b) setBridge((prev) => prev || b);
       tries += 1;
       if ((!el || !b) && tries < 600) raf = requestAnimationFrame(tick);
     };
@@ -78,11 +76,9 @@ export default function AbsensiView() {
   }, []);
 
   // Pemanggil lama (sync.js, nav.js, cards.js) tetap lewat shim di absensi.js.
-  // Refresh juga menyegarkan role supaya #tracking-asmt-tab & mode read-only
-  // tetap sinkron dengan auth.js setelah login / ganti akun.
   useEffect(() => {
     const refresh = () => {
-      setVersion(v => v + 1);
+      setVersion((v) => v + 1);
       const r = sessionStorage.getItem('mo_role') || 'admin';
       setRole(r);
       if (r === 'pelatih') {
@@ -99,7 +95,7 @@ export default function AbsensiView() {
   // Status simpan dari saveAbsSessions/showAbsSaveStatus.
   useEffect(() => {
     let timer;
-    window.__mapAbsensiSaveStatus = state => {
+    window.__mapAbsensiSaveStatus = (state) => {
       setSaveStatus(state || '');
       clearTimeout(timer);
       if (state && state !== 'saving') {
@@ -114,7 +110,7 @@ export default function AbsensiView() {
 
   // Handler nama global yang dipanggil inline oleh renderCatFilterBar.
   useEffect(() => {
-    window.onAbsCatChange = v => {
+    window.onAbsCatChange = (v) => {
       setCat(v);
       setAge('all');
       setSchool('all');
@@ -123,7 +119,7 @@ export default function AbsensiView() {
         return;
       }
       if (!bridge) return;
-      const t = bridge.getTeams().find(x => x.team === v && x.gender === gender);
+      const t = bridge.getTeams().find((x) => x.team === v && x.gender === gender);
       if (t) {
         setGender(t.gender);
         setTeamFilter(t.key);
@@ -131,10 +127,10 @@ export default function AbsensiView() {
         setPickMonth('');
       }
     };
-    window.onAbsGenderChange = g => {
+    window.onAbsGenderChange = (g) => {
       setGender(g);
       if (!bridge) return;
-      const t = bridge.getTeams().find(x => x.team === cat && x.gender === g);
+      const t = bridge.getTeams().find((x) => x.team === cat && x.gender === g);
       if (t) {
         setGender(t.gender);
         setTeamFilter(t.key);
@@ -142,8 +138,8 @@ export default function AbsensiView() {
         setPickMonth('');
       }
     };
-    window.onAbsAgeChange = a => setAge(a);
-    window.onAbsSchoolChange = s => setSchool(s || 'all');
+    window.onAbsAgeChange = (a) => setAge(a);
+    window.onAbsSchoolChange = (s) => setSchool(s || 'all');
     return () => {
       delete window.onAbsCatChange;
       delete window.onAbsGenderChange;
@@ -153,13 +149,11 @@ export default function AbsensiView() {
   }, [bridge, cat, gender]);
 
   // auth.js memanggil setAbsTeam(team) saat login pelatih.
-  // Pending team dipakai saat absensi.js/auth.js memanggil sebelum bridge siap,
-  // atau saat refresh shim menyuntikkan tim milik pelatih.
   useEffect(() => {
     if (!bridge) return;
-    const applyTeam = team => {
+    const applyTeam = (team) => {
       const firstTeam = String(team || '').split(',')[0].trim();
-      const t = bridge.getTeams().find(x => x.key === firstTeam || (firstTeam === 'SMP-Putra' && x.key === 'SMP'));
+      const t = bridge.getTeams().find((x) => x.key === firstTeam || (firstTeam === 'SMP-Putra' && x.key === 'SMP'));
       if (!t) return;
       setTeamFilter(t.key);
       setPickTeam(t.key);
@@ -176,7 +170,7 @@ export default function AbsensiView() {
       const r = sessionStorage.getItem('mo_role') || 'admin';
       const myTim = sessionStorage.getItem('mo_tim') || '';
       const firstTim = myTim.split(',')[0].trim();
-      if (r === 'pelatih' && firstTim && bridge.getTeams().some(t => t.key === firstTim || (firstTim === 'SMP-Putra' && t.key === 'SMP'))) {
+      if (r === 'pelatih' && firstTim && bridge.getTeams().some((t) => t.key === firstTim || (firstTim === 'SMP-Putra' && t.key === 'SMP'))) {
         applyTeam(firstTim);
       }
     }
@@ -185,18 +179,16 @@ export default function AbsensiView() {
     };
   }, [bridge, version]);
 
-  // Default collapsed di mobile + tahun kalender aktual (hindari new Date saat prerender).
   useEffect(() => {
     setPickYear(new Date().getFullYear());
-    if (window.innerWidth <= 640) setAddOpen(false);
   }, []);
 
   // Filter bar memakai helper lama; container dikelola React.
   useEffect(() => {
     if (!bridge || !catBarRef.current) return;
-    const role = sessionStorage.getItem('mo_role') || 'admin';
+    const r = sessionStorage.getItem('mo_role') || 'admin';
     const myTim = sessionStorage.getItem('mo_tim') || '';
-    const scoped = role === 'pelatih' && !!myTim;
+    const scoped = r === 'pelatih' && !!myTim;
     window.renderCatFilterBar({
       containerId: 'abs-cat-bar',
       cat, gender, age, school,
@@ -208,7 +200,7 @@ export default function AbsensiView() {
       onCatChange: 'onAbsCatChange',
       onGenderChange: 'onAbsGenderChange',
       onAgeChange: 'onAbsAgeChange',
-      onSchoolChange: 'onAbsSchoolChange'
+      onSchoolChange: 'onAbsSchoolChange',
     });
   }, [bridge, cat, gender, age, school, version]);
 
@@ -228,240 +220,10 @@ export default function AbsensiView() {
   const hari = bridge.getHari() || [];
   const monthNum = bridge.getMonthNum() || {};
 
-  const matchSchool = p => window.matchSchool(p, school);
-  const matchGrade = kelas => window.matchGradeFilter(kelas, age);
-
-  const sessionsForTeamFiltered = team => {
-    const all = sessionsForTeam(team);
-    if (tableMonth === 'all') return all;
-    return all.filter(s => s.month === tableMonth);
-  };
-
-  const getFilteredPlayers = () => players.filter(p => {
-    if (p.__absSessions) return false;
-    if (!matchSchool(p)) return false;
-    if (cat === 'none' || teamFilter === 'none') {
-      return (school !== 'all' || age !== 'all') && matchGrade(p.kelas);
-    }
-    if (teamFilter === 'all') return matchGrade(p.kelas);
-    if (teamKeyOf(p) !== teamFilter) return false;
-    if (!matchGrade(p.kelas)) return false;
-    return true;
-  });
-
-  const summaryClass = pct => pct >= 85 ? 'abs-pct-hi' : pct >= 70 ? 'abs-pct-md' : 'abs-pct-lo';
-
-  const statsFrom = (p, source) => {
-    let H = 0, S = 0, I = 0, A = 0;
-    source.forEach(s => {
-      const v = (p.attendance || {})[s.id] || '';
-      if (v === 'H') H++;
-      else if (v === 'S') S++;
-      else if (v === 'I') I++;
-      else if (v === 'A') A++;
-    });
-    const pct = source.length ? Math.round((H / source.length) * 100) : 0;
-    return { pct, H, S, I, A };
-  };
-
   const countTeam = teamFilter === 'all' ? null : teamFilter;
   const sessionCount = countTeam
     ? sessionsForTeam(countTeam).length
-    : sessions.filter(s => !s.__absSessions).length;
-
-  const renderSessionTh = (s, single) => (
-    <th key={s.id} style={{ minWidth: 52, maxWidth: 65, padding: '4px 3px', textAlign: 'center' }}>
-      <div style={{ fontSize: single ? '.65rem' : '.63rem', color: '#E8B800', fontWeight: 800 }}>{s.date}</div>
-      <div style={{ fontSize: single ? '.55rem' : '.53rem', color: '#EAD7CE' }}>{String(s.month).slice(0, 3)}</div>
-      <div style={{ fontSize: single ? '.52rem' : '.5rem', color: '#EAD7CE' }}>{String(s.day).slice(0, 3)}</div>
-      {isAdmin ? (
-        <button type="button" className="abs-del-btn" style={{ marginTop: single ? 3 : 2 }} onClick={() => bridge.deleteSession(s.id)}>✕</button>
-      ) : null}
-    </th>
-  );
-
-  const renderPlayerRow = (p, cols, statsSource, single) => {
-    const { pct, H, S, I, A } = statsFrom(p, statsSource);
-    const cls = summaryClass(pct);
-    return (
-      <tr className="abs-tr" key={p.id}>
-        <td className="abs-td-name">
-          <div style={{ fontWeight: 600, fontSize: '.78rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 130 }}>{p.nama}</div>
-          <div style={{ fontSize: '.57rem', color: '#EAD7CE', whiteSpace: single ? 'nowrap' : 'normal' }}>
-            {single ? `${p.kelas} · ${p.team} ${p.gender}` : p.kelas}
-          </div>
-        </td>
-        {cols.map(s => {
-          const val = (p.attendance || {})[s.id] || '';
-          return (
-            <td key={s.id} style={{ padding: '4px 3px', textAlign: 'center' }}>
-              {isReadOnly ? (
-                val
-                  ? <div className={`abs-ro-badge abs-ro-${val}`}>{val}</div>
-                  : <span className="abs-ro-empty">—</span>
-              ) : (
-                <select
-                  id={`acell-${p.id}-${s.id}`}
-                  className={`abs-sel-cell${val ? ' val-' + val : ''}`}
-                  value={val}
-                  onChange={e => bridge.setCell(p.id, s.id, e.target.value)}
-                >
-                  <option value="">—</option>
-                  <option value="H">{single ? '✓ Present' : '✓ H'}</option>
-                  <option value="S">{single ? 'S Sick' : 'S'}</option>
-                  <option value="I">{single ? 'I Excused' : 'I'}</option>
-                  <option value="A">{single ? '✕ Absent' : '✕ A'}</option>
-                </select>
-              )}
-            </td>
-          );
-        })}
-        <td style={{ textAlign: 'center', padding: single ? '4px 6px' : undefined }}>
-          <span className={`abs-summary-col ${cls}`}>{pct}%</span>
-          <div style={{ fontSize: single ? '.55rem' : '.53rem', color: '#EAD7CE', marginTop: 1 }}>{H}H·{S}S·{I}I·{A}A</div>
-        </td>
-      </tr>
-    );
-  };
-
-  let tableHead = null;
-  let tableBody = null;
-
-  const needsSelection = !isPelatih && cat === 'none' && school === 'all' && age === 'all';
-
-  if (needsSelection) {
-    tableBody = (
-      <tr>
-        <td colSpan={100} style={{ padding: 36, textAlign: 'center', color: '#D8B8BD', fontSize: '.85rem' }}>Please select a Level or Tim filter above to view attendance.</td>
-      </tr>
-    );
-  } else if (teamFilter === 'all') {
-    const groups = teams.map(t => ({ key: t.key, label: `${t.icon} ${t.label}`, color: t.color }));
-    const rows = [];
-    groups.forEach(g => {
-      const cols = sessionsForTeamFiltered(g.key);
-      const allSessions = sessionsForTeam(g.key);
-      const gPlayers = players.filter(p => !p.__absSessions && teamKeyOf(p) === g.key);
-      const monthLabel = tableMonth === 'all' ? '' : ` — ${tableMonth}`;
-      rows.push(
-        <tr key={`gh-${g.key}`}>
-          <td colSpan={100} style={{ padding: '10px 12px 6px', background: '#1B070B' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontFamily: F, fontWeight: 800, fontSize: '.9rem', letterSpacing: '.12em', textTransform: 'uppercase', color: g.color }}>{g.label}{monthLabel}</span>
-              <span style={{ fontSize: '.6rem', color: '#EAD7CE' }}>{cols.length} sessions · {gPlayers.length} players</span>
-            </div>
-          </td>
-        </tr>
-      );
-      if (cols.length) {
-        rows.push(
-          <tr key={`sh-${g.key}`} style={{ background: '#120407' }}>
-            <th className="abs-th-name" style={{ position: 'sticky', left: 0, background: '#120407', textAlign: 'left', padding: '5px 12px', fontSize: '.59rem', color: '#EAD7CE', textTransform: 'uppercase', letterSpacing: '.1em' }}>Player</th>
-            {cols.map(s => renderSessionTh(s, false))}
-            <th style={{ minWidth: 70, textAlign: 'center', fontSize: '.59rem', color: '#EAD7CE', textTransform: 'uppercase', letterSpacing: '.08em' }}>Summary{tableMonth !== 'all' ? ' (bulan ini)' : ' (total)'}</th>
-          </tr>
-        );
-      } else {
-        rows.push(
-          <tr key={`none-${g.key}`}>
-            <td colSpan={100} style={{ padding: '8px 16px', color: '#D8B8BD', fontSize: '.72rem', fontStyle: 'italic' }}>Tidak ada sesi untuk bulan {tableMonth}.</td>
-          </tr>
-        );
-      }
-      if (!gPlayers.length) {
-        rows.push(
-          <tr key={`np-${g.key}`}>
-            <td colSpan={100} style={{ padding: '12px 16px', color: '#D8B8BD', fontSize: '.75rem' }}>Belum ada pemain {g.label}.</td>
-          </tr>
-        );
-      } else if (cols.length) {
-        const statsSource = tableMonth === 'all' ? allSessions : cols;
-        gPlayers.forEach(p => rows.push(renderPlayerRow(p, cols, statsSource, false)));
-      }
-      rows.push(
-        <tr key={`sp-${g.key}`}>
-          <td colSpan={100} style={{ height: 10, background: '#1B070B' }}></td>
-        </tr>
-      );
-    });
-    tableBody = rows;
-  } else {
-    const cols = sessionsForTeamFiltered(teamFilter);
-    const allSessions = sessionsForTeam(teamFilter);
-    const filteredPlayers = getFilteredPlayers();
-    const statsSource = tableMonth === 'all' ? allSessions : cols;
-
-    tableHead = (
-      <tr>
-        <th className="abs-th-name">Player</th>
-        {cols.map(s => renderSessionTh(s, true))}
-        <th style={{ minWidth: 70 }}>Summary{tableMonth !== 'all' ? ' (bulan ini)' : ' (total)'}</th>
-      </tr>
-    );
-
-    if (!filteredPlayers.length) {
-      tableBody = (
-        <tr>
-          <td colSpan={cols.length + 2} style={{ textAlign: 'center', padding: 36, color: '#D8B8BD', fontSize: '.85rem' }}>Belum ada pemain untuk tim ini.</td>
-        </tr>
-      );
-    } else if (!cols.length) {
-      tableBody = (
-        <tr>
-          <td colSpan={3} style={{ textAlign: 'center', padding: 36, color: '#D8B8BD', fontSize: '.85rem' }}>Tidak ada sesi untuk bulan {tableMonth}.</td>
-        </tr>
-      );
-    } else {
-      tableBody = filteredPlayers.map(p => renderPlayerRow(p, cols, statsSource, true));
-    }
-  }
-
-  let calendar = null;
-  if (pickMonth) {
-    const mn = monthNum[pickMonth] || 1;
-    const daysInMonth = new Date(pickYear, mn, 0).getDate();
-    const firstDow = new Date(pickYear, mn - 1, 1).getDay();
-    const existing = new Set(
-      sessionsForTeam(pickTeam)
-        .filter(s => s.month === pickMonth && (!s.year || s.year === pickYear))
-        .map(s => s.date)
-    );
-    const cells = [];
-    DAY_NAMES.forEach(d => cells.push(<div className="abs-cal-dow" key={`dow-${d}`}>{d}</div>));
-    for (let i = 0; i < firstDow; i++) cells.push(<div className="abs-cal-empty" key={`empty-${i}`}></div>);
-    for (let d = 1; d <= daysInMonth; d++) {
-      const hasSess = existing.has(d);
-      const dow = new Date(pickYear, mn - 1, d).getDay();
-      const isWeekend = dow === 0 || dow === 6;
-      cells.push(
-        <button
-          type="button"
-          key={`day-${d}`}
-          className={`abs-cal-day${hasSess ? ' has-session' : ''}${isWeekend ? ' weekend' : ''}`}
-          title={`${hari[dow]}, ${d} ${pickMonth} ${pickYear} · ${teamLabel[pickTeam] || ''}${hasSess ? ' · click to remove' : ' · click to add'}`}
-          onClick={() => bridge.toggleSession(pickTeam, pickMonth, d, pickYear)}
-        >{d}</button>
-      );
-    }
-    calendar = (
-      <div id="abs-cal-wrap" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-          <div style={{ fontSize: '.58rem', color: '#EAD7CE', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.08em' }}>Date — <span id="abs-cal-month-label" style={{ color: '#E8B800' }}>{pickMonth} {pickYear}</span></div>
-          <div style={{ fontSize: '.56rem', color: '#D8B8BD', fontStyle: 'italic' }}>click to add/remove</div>
-        </div>
-        <div id="abs-cal-grid" className="abs-cal-grid">{cells}</div>
-      </div>
-    );
-  }
-
-  const yearBtnStyle = {
-    width: 26, height: 26, borderRadius: 6,
-    border: '1px solid rgba(255,255,255,0.1)',
-    background: 'rgba(255,255,255,0.04)',
-    color: '#EAD7CE', fontSize: '.9rem', cursor: 'pointer',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    transition: 'all .15s'
-  };
+    : sessions.filter((s) => !s.__absSessions).length;
 
   return createPortal(
     <>
@@ -469,8 +231,12 @@ export default function AbsensiView() {
 
       <div className="abs-header">
         <div>
-          <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: '1.7rem', letterSpacing: 4, background: 'linear-gradient(135deg,#fff 30%,#2ECC71)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text', lineHeight: 1 }}>TRAINING ATTENDANCE</div>
-          <div style={{ fontFamily: F, fontSize: '.7rem', letterSpacing: 3, color: '#EAD7CE', textTransform: 'uppercase', marginTop: 2 }}>Click player cell to change status · <span id="abs-session-count" style={{ color: '#E8B800' }}>{sessionCount}</span> sessions</div>
+          <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: '1.7rem', letterSpacing: 2, color: '#FAF0E6', lineHeight: 1 }}>
+            TRAINING ATTENDANCE
+          </div>
+          <div style={{ fontFamily: F, fontSize: '.7rem', letterSpacing: 1.4, color: '#EAD7CE', textTransform: 'uppercase', marginTop: 2 }}>
+            Click player cell to change status · <span id="abs-session-count" style={{ color: '#E8B800' }}>{sessionCount}</span> sessions
+          </div>
         </div>
         <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'center' }}>
           <span
@@ -479,9 +245,9 @@ export default function AbsensiView() {
               fontSize: '.68rem', fontWeight: 700, padding: '4px 10px', borderRadius: 99, display: 'inline-block', transition: 'opacity .3s',
               background: saveStatus === 'saving' ? 'rgba(245,197,24,0.15)' : 'rgba(46,204,113,0.15)',
               border: saveStatus === 'saving' ? '1px solid rgba(245,197,24,0.35)' : '1px solid rgba(46,204,113,0.35)',
-              color: saveStatus === 'saving' ? '#E8B800' : '#2ECC71'
+              color: saveStatus === 'saving' ? '#E8B800' : '#2ECC71',
             } : { display: 'none' }}
-          >{saveStatus === 'saving' ? '● Saving...' : '✓ Saved'}</span>
+          >{saveStatus === 'saving' ? 'Saving...' : 'Saved'}</span>
         </div>
       </div>
 
@@ -493,59 +259,29 @@ export default function AbsensiView() {
             className="cat-sel"
             aria-label="View Month"
             value={tableMonth}
-            onChange={e => setTableMonth(e.target.value)}
+            onChange={(e) => setTableMonth(e.target.value)}
           >
             <option value="all">View: All Months</option>
-            {MONTH_NAMES.map(m => (
+            {MONTH_NAMES.map((m) => (
               <option key={m} value={m}>View: {m.slice(0, 3)}</option>
             ))}
           </select>
 
           {canEdit ? (
-            <div ref={calAnchorRef} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
-              <button
-                type="button"
-                className={`cat-sel abs-cal-trigger${calOpen ? ' active' : ''}`}
-                onClick={() => {
-                  if (!pickMonth) setPickMonth(MONTH_NAMES[new Date().getMonth()]);
-                  setCalOpen(o => !o);
-                }}
-                aria-expanded={calOpen}
-              >
-                📅 + Session ({pickMonth ? pickMonth.slice(0, 3) : 'Date'})
-              </button>
-
-              {calOpen && pickMonth ? (
-                <div className="abs-cal-popover" role="dialog" aria-label="Training Session Calendar">
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, paddingBottom: 6, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-                    <span style={{ fontSize: '.64rem', fontWeight: 700, color: '#EAD7CE', textTransform: 'uppercase', letterSpacing: '.08em' }}>
-                      + Session · <span style={{ color: '#E8B800' }}>{teamLabel[pickTeam] || ''}</span>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setCalOpen(false)}
-                      aria-label="Close calendar"
-                      style={{ background: 'transparent', border: 'none', color: '#C29BA2', cursor: 'pointer', fontSize: '.85rem', padding: '0 4px', lineHeight: 1 }}
-                    >✕</button>
-                  </div>
-                  <div style={{ marginBottom: 10 }}>
-                    <select
-                      id="abs-month-select"
-                      className="cat-sel"
-                      aria-label="Session Month"
-                      style={{ width: '100%', minHeight: 30, fontSize: '.76rem', padding: '4px 8px' }}
-                      value={pickMonth || ''}
-                      onChange={e => setPickMonth(e.target.value)}
-                    >
-                      {MONTH_NAMES.map(m => (
-                        <option key={m} value={m}>{m} {pickYear}</option>
-                      ))}
-                    </select>
-                  </div>
-                  {calendar}
-                </div>
-              ) : null}
-            </div>
+            <AbsensiCalendarPopover
+              calAnchorRef={calAnchorRef}
+              calOpen={calOpen}
+              setCalOpen={setCalOpen}
+              pickMonth={pickMonth}
+              setPickMonth={setPickMonth}
+              pickYear={pickYear}
+              pickTeam={pickTeam}
+              teamLabel={teamLabel}
+              hari={hari}
+              monthNum={monthNum}
+              sessionsForTeam={sessionsForTeam}
+              bridge={bridge}
+            />
           ) : null}
         </div>
       </div>
@@ -555,17 +291,25 @@ export default function AbsensiView() {
         <div className="abs-leg-item"><div className="abs-leg-dot abs-leg-S"></div>Sick / Injured</div>
         <div className="abs-leg-item"><div className="abs-leg-dot abs-leg-I"></div>Excused (Regional / School)</div>
         <div className="abs-leg-item"><div className="abs-leg-dot abs-leg-A"></div>Absent</div>
-        <div style={{ fontSize: '.6rem', color: '#EAD7CE', marginLeft: 'auto' }}>{role === 'guru' ? '👁 View only — guru tidak bisa edit' : 'Select status via dropdown'}</div>
+        <div style={{ fontSize: '.6rem', color: '#EAD7CE', marginLeft: 'auto' }}>{role === 'guru' ? 'View only (teacher access)' : 'Select status via dropdown'}</div>
       </div>
 
-      <div className="kard" style={{ padding: 0, overflow: 'hidden' }}>
-        <div className="abs-grid">
-          <table className="abs-table" id="abs-main-table">
-            {tableHead ? <thead>{tableHead}</thead> : <thead></thead>}
-            <tbody>{tableBody}</tbody>
-          </table>
-        </div>
-      </div>
-    </>
-  , target);
+      <AbsensiTable
+        bridge={bridge}
+        players={players}
+        teams={teams}
+        cat={cat}
+        teamFilter={teamFilter}
+        tableMonth={tableMonth}
+        school={school}
+        age={age}
+        isAdmin={isAdmin}
+        isPelatih={isPelatih}
+        isReadOnly={isReadOnly}
+        teamKeyOf={teamKeyOf}
+        sessionsForTeam={sessionsForTeam}
+      />
+    </>,
+    target
+  );
 }

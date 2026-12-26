@@ -494,6 +494,7 @@ window.__mapCardsBridge = {
           },
           options: {
             responsive: true,
+            resizeDelay: 120,
             maintainAspectRatio: false,
             plugins: {
               legend: { display: false },

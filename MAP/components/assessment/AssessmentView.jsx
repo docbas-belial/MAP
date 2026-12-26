@@ -3,68 +3,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { KPI_TEST_CATALOG } from '@/lib/kpi-engine';
+import AssessmentTable from './AssessmentTable';
+import {
+  CATEGORY_PILLS,
+  F,
+  MONTH_NAMES,
+  getKpiAttDefaults,
+  monthToDraft,
+  readRole,
+} from './assessmentHelpers';
 
 // View Assessment dipindahkan dari public/js/features/assessment.js + app/body_markup.html.
 // Data & mutasi tetap di assessment.js lewat window.__mapAssessmentBridge; komponen ini
 // hanya mengurus UI/state tampilan dan menempel ke #view-assessment via portal.
-
-const F = "'Barlow Condensed',sans-serif";
-const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const CATEGORY_PILLS = [
-  { id: 'all', label: 'All' },
-  { id: 'shooting', label: '🎯 Shooting' },
-  { id: 'endurance', label: '🫀 Endurance' },
-  { id: 'agility', label: '⚡ Agility' },
-  { id: 'speed', label: '💨 Speed' },
-  { id: 'explosive', label: '💥 Explosive' },
-];
-
-const EMPTY_DRAFT = { s2m: '', s2a: '', s3m: '', s3a: '', ftm: '', fta: '', beep: '', shuttle: '', ill: '', customTests: {} };
-
-const monthToDraft = (m, kpiAtt) => m ? {
-  s2m: String(m.shoot2Made ?? ''),
-  s2a: String(m.shoot2Att || kpiAtt?.s2a || ''),
-  s3m: String(m.shoot3Made ?? ''),
-  s3a: String(m.shoot3Att || kpiAtt?.s3a || ''),
-  ftm: String(m.ftMade ?? ''),
-  fta: String(m.ftAtt || kpiAtt?.fta || ''),
-  beep: String(m.beep ?? ''),
-  shuttle: String(m.shuttle ?? ''),
-  ill: String(m.illinois ?? ''),
-  customTests: (m.customTests && typeof m.customTests === 'object' && !Array.isArray(m.customTests)) ? { ...m.customTests } : {},
-} : {
-  ...EMPTY_DRAFT,
-  s2a: String(kpiAtt?.s2a ?? ''),
-  s3a: String(kpiAtt?.s3a ?? ''),
-  fta: String(kpiAtt?.fta ?? ''),
-  customTests: {},
-};
-
-const getKpiAttDefaults = (p) => {
-  if (typeof window === 'undefined' || typeof window.resolveKpiProfile !== 'function' || !p) return null;
-  const prof = window.resolveKpiProfile(p);
-  const tests = prof?.config?.tests;
-  if (!Array.isArray(tests)) return null;
-  const pick = (id) => {
-    const t = tests.find(x => x.id === id);
-    return t && t.enabled && +t.attempts > 0 ? String(t.attempts) : '';
-  };
-  return { s2a: pick('shoot_2pt'), s3a: pick('shoot_3pt'), fta: pick('shoot_ft') };
-};
-
-// Pembagian aman: att kosong/0 -> pakai nilai tersimpan saat input masih kosong,
-// selain itu '—'. Tidak pernah menghasilkan NaN/Infinity.
-const pctLabel = (made, att, stored) => {
-  const a = +att || 0;
-  if (a > 0) return Math.round(((+made || 0) / a) * 100) + '%';
-  const noInput = String(made ?? '').trim() === '' && String(att ?? '').trim() === '';
-  return noInput && stored ? String(stored) + '%' : '—';
-};
-
-const readRole = () => {
-  if (typeof window === 'undefined') return 'admin';
-  return sessionStorage.getItem('mo_role') || 'admin';
-};
 
 export default function AssessmentView() {
   const [target, setTarget] = useState(null);
@@ -92,7 +43,7 @@ export default function AssessmentView() {
   const autoTimer = useRef(null);
   const infoTimer = useRef(null);
 
-  const applyTeamRef = useRef(teamKey => {
+  const applyTeamRef = useRef((teamKey) => {
     if (!teamKey) return;
     const firstTeam = String(teamKey).split(',')[0].trim();
     const parts = firstTeam.split('-');
@@ -109,8 +60,8 @@ export default function AssessmentView() {
     const tick = () => {
       const el = document.getElementById('view-assessment');
       const b = window.__mapAssessmentBridge;
-      if (el) setTarget(prev => prev || el);
-      if (b) setBridge(prev => prev || b);
+      if (el) setTarget((prev) => prev || el);
+      if (b) setBridge((prev) => prev || b);
       tries += 1;
       if ((!el || !b) && tries < 600) raf = requestAnimationFrame(tick);
     };
@@ -129,16 +80,16 @@ export default function AssessmentView() {
   // Pemanggil lama (sync.js, nav.js) tetap lewat shim di assessment.js.
   useEffect(() => {
     const refresh = () => {
-      setVersion(v => v + 1);
+      setVersion((v) => v + 1);
       setRole(readRole());
     };
     window.__mapAssessmentRefresh = refresh;
     window.addEventListener('map:kpi-loaded', refresh);
-    window.__mapAssessmentSetTeam = team => {
+    window.__mapAssessmentSetTeam = (team) => {
       if (typeof applyTeamRef.current === 'function') applyTeamRef.current(team);
     };
-    window.__mapAssessmentChangeYear = d => setYear(y => y + d);
-    window.__mapAssessmentSelectMonth = m => setMonth(m);
+    window.__mapAssessmentChangeYear = (d) => setYear((y) => y + d);
+    window.__mapAssessmentSelectMonth = (m) => setMonth(m);
     window.__mapAssessmentSaveAll = () => {
       if (typeof saveAllRef.current === 'function') saveAllRef.current();
     };
@@ -158,22 +109,22 @@ export default function AssessmentView() {
 
   // Handler nama global yang dipanggil inline oleh renderCatFilterBar.
   useEffect(() => {
-    window.onAsmCatChange = v => {
+    window.onAsmCatChange = (v) => {
       setCat(v);
       setAge('all');
       setSchool('all');
       setMonth(null);
       if (v !== 'none' && bridge) {
-        const t = bridge.getTeams().find(x => x.team === v && x.gender === gender);
+        const t = bridge.getTeams().find((x) => x.team === v && x.gender === gender);
         if (t) setGender(t.gender);
       }
     };
-    window.onAsmGenderChange = g => {
+    window.onAsmGenderChange = (g) => {
       setGender(g);
       setMonth(null);
     };
-    window.onAsmAgeChange = a => setAge(a);
-    window.onAsmSchoolChange = s => setSchool(s || 'all');
+    window.onAsmAgeChange = (a) => setAge(a);
+    window.onAsmSchoolChange = (s) => setSchool(s || 'all');
     return () => {
       delete window.onAsmCatChange;
       delete window.onAsmGenderChange;
@@ -199,7 +150,7 @@ export default function AssessmentView() {
       onCatChange: 'onAsmCatChange',
       onGenderChange: 'onAsmGenderChange',
       onAgeChange: 'onAsmAgeChange',
-      onSchoolChange: 'onAsmSchoolChange'
+      onSchoolChange: 'onAsmSchoolChange',
     });
   }, [bridge, target, cat, gender, age, school, version]);
 
@@ -225,25 +176,23 @@ export default function AssessmentView() {
     if ((s.role || readRole()) === 'pelatih') return null;
     const grp = s.bridge.teamPlayers(s.cat, s.gender, s.school, s.age) || [];
     if (!grp.length) return null;
-    const entries = grp.map(p => ({
+    const entries = grp.map((p) => ({
       id: p.id,
-      draft: s.drafts[p.id] || monthToDraft(s.bridge.findMonth(p, s.month, s.year))
+      draft: s.drafts[p.id] || monthToDraft(s.bridge.findMonth(p, s.month, s.year)),
     }));
     return s.bridge.saveDrafts(entries, s.month, s.year);
   };
 
-  useEffect(() => {
-    commitRef.current = commitSave;
-  });
+  useEffect(() => { commitRef.current = commitSave; });
 
   const scheduleAutoSave = () => {
-    setSaveInfo({ text: '● Menyimpan...', tone: 'saving' });
+    setSaveInfo({ text: 'Saving...', tone: 'saving' });
     clearTimeout(autoTimer.current);
     autoTimer.current = setTimeout(() => {
       const res = commitRef.current && commitRef.current();
       if (!res) return;
       if (res.saved > 0) {
-        setSaveInfo({ text: `✓ Tersimpan (${res.saved} pemain)`, tone: 'saved' });
+        setSaveInfo({ text: `Saved (${res.saved} players)`, tone: 'saved' });
         clearTimeout(infoTimer.current);
         infoTimer.current = setTimeout(() => setSaveInfo({ text: '', tone: '' }), 4000);
       } else {
@@ -254,28 +203,25 @@ export default function AssessmentView() {
 
   const saveAll = () => {
     const s = latestRef.current;
-    if (!s.month) { window.showToast('Pilih bulan dulu', 'err'); return; }
-    if ((s.role || readRole()) === 'pelatih') { window.showToast('Pelatih tidak bisa menyimpan data', 'err'); return; }
+    if (!s.month) { window.showToast('Select a month first', 'err'); return; }
+    if ((s.role || readRole()) === 'pelatih') { window.showToast('Coaches cannot save assessment data', 'err'); return; }
     if (!s.bridge) return;
     const grp = s.bridge.teamPlayers(s.cat, s.gender, s.school, s.age) || [];
-    if (!grp.length) { window.showToast('Tidak ada pemain', 'err'); return; }
-    const entries = grp.map(p => ({
+    if (!grp.length) { window.showToast('No players found', 'err'); return; }
+    const entries = grp.map((p) => ({
       id: p.id,
-      draft: s.drafts[p.id] || monthToDraft(s.bridge.findMonth(p, s.month, s.year))
+      draft: s.drafts[p.id] || monthToDraft(s.bridge.findMonth(p, s.month, s.year)),
     }));
     const res = s.bridge.saveDrafts(entries, s.month, s.year);
-    res.errors.forEach(e => window.showToast('⚠ ' + e.name + ': ' + e.message, 'err'));
-    if (!res.saved) { window.showToast('Tidak ada data diisi — tidak ada yang disimpan', 'err'); return; }
-    setVersion(v => v + 1);
-    let msg = '✓ ' + res.saved + ' pemain disimpan';
-    if (res.created) msg += ' (' + res.created + ' bulan baru dibuat)';
+    res.errors.forEach((e) => window.showToast(e.name + ': ' + e.message, 'err'));
+    if (!res.saved) { window.showToast('No data entered, nothing saved', 'err'); return; }
+    setVersion((v) => v + 1);
+    let msg = res.saved + ' players saved';
+    if (res.created) msg += ' (' + res.created + ' new months created)';
     window.showToast(msg);
   };
 
-  useEffect(() => {
-    saveAllRef.current = saveAll;
-  });
-
+  useEffect(() => { saveAllRef.current = saveAll; });
   useEffect(() => () => {
     clearTimeout(autoTimer.current);
     clearTimeout(infoTimer.current);
@@ -290,10 +236,10 @@ export default function AssessmentView() {
   const group = bridge.teamPlayers(cat, gender, school, age) || [];
   const needsSelection = isAdmin && cat === 'none' && school === 'all' && age === 'all';
   const monthLabel = month ? `${month} ${year}` : '';
-  const existCount = month ? group.filter(p => bridge.findMonth(p, month, year)).length : 0;
+  const existCount = month ? group.filter((p) => bridge.findMonth(p, month, year)).length : 0;
 
   const setField = (p, field, value) => {
-    setDraftState(prev => {
+    setDraftState((prev) => {
       const baseDrafts = prev.key === ctxKey ? prev.drafts : {};
       const base = baseDrafts[p.id] || monthToDraft(bridge.findMonth(p, month, year), getKpiAttDefaults(p));
       return { key: ctxKey, drafts: { ...baseDrafts, [p.id]: { ...base, [field]: value } } };
@@ -302,7 +248,7 @@ export default function AssessmentView() {
   };
 
   const setCustomField = (p, testId, value) => {
-    setDraftState(prev => {
+    setDraftState((prev) => {
       const baseDrafts = prev.key === ctxKey ? prev.drafts : {};
       const base = baseDrafts[p.id] || monthToDraft(bridge.findMonth(p, month, year), getKpiAttDefaults(p));
       const nextCustom = { ...(base.customTests || {}), [testId]: value };
@@ -313,213 +259,59 @@ export default function AssessmentView() {
 
   const activeKpiScope = cat !== 'none' && typeof window !== 'undefined' && typeof window.resolveKpiProfile === 'function'
     ? window.resolveKpiProfile({
-        level: cat,
-        gender,
-        grade: cat === 'CLUB' && age !== 'all' ? age : '',
-        organization: school !== 'all' ? school : '',
-      })
+      level: cat,
+      gender,
+      grade: cat === 'CLUB' && age !== 'all' ? age : '',
+      organization: school !== 'all' ? school : '',
+    })
     : null;
-  const activeKpiTests = activeKpiScope?.config?.tests?.filter(t => t.enabled) || [];
+  const activeKpiTests = activeKpiScope?.config?.tests?.filter((t) => t.enabled) || [];
   const hasKpi = Boolean(activeKpiScope);
-  const hasTest = (id) => !hasKpi || activeKpiTests.some(t => t.id === id);
+  const hasTest = (id) => !hasKpi || activeKpiTests.some((t) => t.id === id);
   const has2pt = hasTest('shoot_2pt');
   const has3pt = hasTest('shoot_3pt');
   const hasFt = hasTest('shoot_ft');
-  const allPhysTests = KPI_TEST_CATALOG.filter(c =>
+  const allPhysTests = KPI_TEST_CATALOG.filter((c) =>
     c.category !== 'shooting' &&
-    (hasKpi ? activeKpiTests.some(t => t.id === c.id) : (c.id === 'beep_test' || c.id === 'illinois'))
+    (hasKpi ? activeKpiTests.some((t) => t.id === c.id) : (c.id === 'beep_test' || c.id === 'illinois'))
   );
   const availableCats = new Set();
   if (has2pt || has3pt || hasFt) availableCats.add('shooting');
-  allPhysTests.forEach(c => availableCats.add(c.category));
-  const visiblePills = CATEGORY_PILLS.filter(p => p.id === 'all' || availableCats.has(p.id));
+  allPhysTests.forEach((c) => availableCats.add(c.category));
+  const visiblePills = CATEGORY_PILLS.filter((p) => p.id === 'all' || availableCats.has(p.id));
   const effectiveCategory = activeCategory === 'all' || availableCats.has(activeCategory) ? activeCategory : 'all';
 
   const show2pt = has2pt && (effectiveCategory === 'all' || effectiveCategory === 'shooting');
   const show3pt = has3pt && (effectiveCategory === 'all' || effectiveCategory === 'shooting');
   const showFt = hasFt && (effectiveCategory === 'all' || effectiveCategory === 'shooting');
-  const orderedPhysTests = allPhysTests.filter(c => effectiveCategory === 'all' || c.category === effectiveCategory);
+  const orderedPhysTests = allPhysTests.filter((c) => effectiveCategory === 'all' || c.category === effectiveCategory);
   const shootColCount = (show2pt ? 1 : 0) + (show3pt ? 1 : 0) + (showFt ? 1 : 0);
   const physColCount = orderedPhysTests.reduce((acc, t) => acc + (t.id === 'beep_test' ? 2 : 1), 0);
 
-  const renderShotCell = (p, draft, m, type, storedKey, madeKey, attKey) => {
-    const dis = readOnly ? { opacity: .5, cursor: 'not-allowed' } : undefined;
-    return (
-      <td className="asmt-shot-cell">
-        <div className="asmt-shot-row">
-          <input
-            className="asmt-inp"
-            id={`asmt-${p.id}-${type}-made`}
-            type="number" inputMode="numeric" min="0" max="999" placeholder="M"
-            value={draft[madeKey]}
-            disabled={readOnly}
-            style={dis}
-            onChange={e => setField(p, madeKey, e.target.value)}
-          />
-          <span className="asmt-shot-sep">/</span>
-          <input
-            className="asmt-inp"
-            id={`asmt-${p.id}-${type}-att`}
-            type="number" inputMode="numeric" min="0" max="999" placeholder="A"
-            value={draft[attKey]}
-            disabled={readOnly}
-            style={dis}
-            onChange={e => setField(p, attKey, e.target.value)}
-          />
-        </div>
-        <div className="asmt-pct-badge" id={`asmt-${p.id}-${type}-pct`}>
-          {pctLabel(draft[madeKey], draft[attKey], m ? m[storedKey] : '')}
-        </div>
-      </td>
-    );
-  };
-
-  const renderRow = p => {
-    const m = month ? bridge.findMonth(p, month, year) : null;
-    const draft = drafts[p.id] || monthToDraft(m, getKpiAttDefaults(p));
-    const vo2 = draft.beep !== '' ? bridge.calcVO2(draft.beep, draft.shuttle) : '';
-    const vo2Label = vo2 !== '' && vo2 != null
-      ? parseFloat(vo2).toFixed(1)
-      : (m && +m.vo2 > 0 ? parseFloat(m.vo2).toFixed(1) : '—');
-    const dis = readOnly ? { opacity: .5, cursor: 'not-allowed' } : undefined;
-    return (
-      <tr key={p.id}>
-        <td className="asmt-sticky-col" style={{ padding: '6px 10px', minWidth: 110, borderBottom: '1px solid rgba(255,255,255,.04)' }}>
-          <div className="asmt-player-name">
-            {p.nama}
-            {m ? <span style={{ fontSize: '.55rem', color: '#2ECC71', marginLeft: 4 }}>●</span> : null}
-          </div>
-          <div className="asmt-player-cat">
-            {(p.grade || '') + (p.grade && p.gender ? ' · ' : '') + (p.gender === 'Putra' ? '🔵' : '🟠') + ' ' + (p.team || '')}
-          </div>
-        </td>
-        {show2pt && renderShotCell(p, draft, m, '2pt', 'shoot2', 's2m', 's2a')}
-        {show3pt && renderShotCell(p, draft, m, '3pt', 'shoot3', 's3m', 's3a')}
-        {showFt && renderShotCell(p, draft, m, 'ft', 'shootFT', 'ftm', 'fta')}
-        {orderedPhysTests.map(t => {
-          if (t.id === 'beep_test') {
-            return [
-              <td key="beep_test" className="asmt-shot-cell" style={{ whiteSpace: 'nowrap' }}>
-                <input
-                  className="asmt-phys-inp"
-                  id={`asmt-${p.id}-beep`}
-                  type="number" inputMode="numeric" min="1" max="21" step="1" placeholder="Lvl"
-                  value={draft.beep}
-                  disabled={readOnly}
-                  style={{ width: 36, ...(dis || {}) }}
-                  onChange={e => setField(p, 'beep', e.target.value)}
-                />
-                {' '}
-                <input
-                  className="asmt-phys-inp"
-                  id={`asmt-${p.id}-shuttle`}
-                  type="number" inputMode="numeric" min="1" max="20" step="1" placeholder="Sht"
-                  value={draft.shuttle}
-                  disabled={readOnly}
-                  style={{ width: 30, ...(dis || {}) }}
-                  onChange={e => setField(p, 'shuttle', e.target.value)}
-                />
-              </td>,
-              <td key="vo2max" className="asmt-shot-cell" style={{ textAlign: 'center', minWidth: 50 }}>
-                <span id={`asmt-${p.id}-vo2disp`} style={{ color: '#F5C518', fontFamily: 'Barlow Condensed,sans-serif', fontWeight: 700, fontSize: '.82rem' }}>
-                  {vo2Label}
-                </span>
-              </td>,
-            ];
-          }
-          if (t.id === 'illinois') {
-            return (
-              <td key="illinois" className="asmt-shot-cell">
-                <input
-                  className="asmt-phys-inp"
-                  id={`asmt-${p.id}-ill`}
-                  type="number" inputMode="decimal" min="10" max="40" step="0.1" placeholder="Sec"
-                  value={draft.ill}
-                  disabled={readOnly}
-                  style={dis}
-                  onChange={e => setField(p, 'ill', e.target.value)}
-                />
-              </td>
-            );
-          }
-          return (
-            <td key={t.id} className="asmt-shot-cell">
-              <input
-                className="asmt-phys-inp"
-                id={`asmt-${p.id}-${t.id}`}
-                type="number" inputMode="decimal" min="0" max="999" step="0.01" placeholder={t.unit || 'Val'}
-                value={(draft.customTests && draft.customTests[t.id]) ?? ''}
-                disabled={readOnly}
-                style={{ width: 54, ...(dis || {}) }}
-                onChange={e => setCustomField(p, t.id, e.target.value)}
-              />
-            </td>
-          );
-        })}
-      </tr>
-    );
-  };
-
-  const hdrColStyle = { padding: '6px 4px', fontSize: '.6rem', color: '#D8B8BD', textTransform: 'uppercase', letterSpacing: '.07em', textAlign: 'center', fontWeight: 600, borderBottom: '1px solid rgba(255,255,255,.06)' };
-  const catHdrStyle = { textAlign: 'center', padding: '6px 4px', fontSize: '.62rem', fontWeight: 700, borderBottom: '1px solid rgba(255,255,255,.1)' };
-  const yearBtnStyle = {
-    width: 26, height: 26, borderRadius: 6,
-    border: '1px solid rgba(255,255,255,0.1)',
-    background: 'rgba(255,255,255,0.04)',
-    color: '#EAD7CE', fontSize: '.9rem', cursor: 'pointer',
-    display: 'flex', alignItems: 'center', justifyContent: 'center',
-    transition: 'all .15s'
-  };
-
   let tableBody = null;
   if (needsSelection) {
-    tableBody = (
-      <div className="asmt-no-month">Please select a Level or Tim filter above to view assessment.</div>
-    );
+    tableBody = <div className="asmt-no-month">Please select a Level or Tim filter above to view assessment.</div>;
   } else if (!month) {
     tableBody = <div className="asmt-no-month">Select a month in the filter bar above</div>;
   } else {
     tableBody = (
-      <div className="asmt-table-wrap">
-        <table className="asmt-tbl">
-          <thead>
-            <tr>
-              <th rowSpan="2" className="asmt-sticky-col" style={{ textAlign: 'left', padding: '8px 10px', color: '#E8B800', fontSize: '.65rem', textTransform: 'uppercase', letterSpacing: '.08em', borderRight: '1px solid rgba(255,255,255,.06)' }}>
-                Player<br /><span style={{ color: '#C29BA2', fontWeight: 400 }}>{monthLabel}</span>
-              </th>
-              {shootColCount > 0 && <th colSpan={shootColCount} style={{ ...catHdrStyle, color: '#F5C518' }}>🎯 Shooting Test</th>}
-              {physColCount > 0 && <th colSpan={physColCount} style={{ ...catHdrStyle, color: '#2ECC71', borderLeft: '1px solid rgba(255,255,255,.06)' }}>🏃 Physical Test</th>}
-            </tr>
-            <tr>
-              {show2pt && <th style={hdrColStyle}>2-Point<br />Made / Att</th>}
-              {show3pt && <th style={hdrColStyle}>3-Point<br />Made / Att</th>}
-              {showFt && <th style={hdrColStyle}>Free Throw<br />Made / Att</th>}
-              {orderedPhysTests.map((t, idx) => {
-                const leftBorder = idx === 0 ? { borderLeft: '1px solid rgba(255,255,255,.06)' } : {};
-                if (t.id === 'beep_test') {
-                  return [
-                    <th key="beep_test" style={{ ...hdrColStyle, ...leftBorder }}>Beep Lvl<br />+ Shuttle</th>,
-                    <th key="vo2max" style={{ ...hdrColStyle, color: '#F5C518' }}>VO2max<br /><span style={{ fontSize: '.52rem', opacity: .75 }}>ml/kg/min</span></th>,
-                  ];
-                }
-                return (
-                  <th key={t.id} style={{ ...hdrColStyle, ...leftBorder }}>
-                    {t.label.replace(/\s*\(.*?\)\s*/g, '')}<br />
-                    <span style={{ fontSize: '.52rem', opacity: .75 }}>{t.unit}</span>
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody>
-            {group.length ? group.map(renderRow) : (
-              <tr>
-                <td colSpan={1 + shootColCount + physColCount} style={{ textAlign: 'center', padding: 24, color: '#C29BA2', fontSize: '.78rem' }}>Tidak ada pemain di kategori ini</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      <AssessmentTable
+        bridge={bridge}
+        group={group}
+        month={month}
+        year={year}
+        monthLabel={monthLabel}
+        drafts={drafts}
+        readOnly={readOnly}
+        show2pt={show2pt}
+        show3pt={show3pt}
+        showFt={showFt}
+        orderedPhysTests={orderedPhysTests}
+        shootColCount={shootColCount}
+        physColCount={physColCount}
+        setField={setField}
+        setCustomField={setCustomField}
+      />
     );
   }
 
@@ -528,14 +320,16 @@ export default function AssessmentView() {
       <div className="asmt-view-header">
         <div>
           <div className="asmt-view-title">ASSESSMENT</div>
-          <div style={{ fontFamily: F, fontSize: '.7rem', letterSpacing: 3, color: '#EAD7CE', textTransform: 'uppercase', marginTop: 2 }}>Shooting Test &amp; Physical Test — bulk player data entry</div>
+          <div style={{ fontFamily: F, fontSize: '.7rem', letterSpacing: 3, color: '#EAD7CE', textTransform: 'uppercase', marginTop: 2 }}>
+            Shooting Test &amp; Physical Test — bulk player data entry
+          </div>
         </div>
         <div style={{ display: 'flex', gap: 7, alignItems: 'center', flexWrap: 'wrap' }}>
           <span
             id="asmt-save-info"
             style={{
               fontSize: '.65rem',
-              color: saveInfo.tone === 'saving' ? '#E8B800' : saveInfo.tone === 'saved' ? '#2ECC71' : '#D8B8BD'
+              color: saveInfo.tone === 'saving' ? '#E8B800' : saveInfo.tone === 'saved' ? '#2ECC71' : '#D8B8BD',
             }}
           >{saveInfo.text}</span>
           <button
@@ -543,13 +337,26 @@ export default function AssessmentView() {
             id="bulk-month-btn"
             onClick={() => window.openBulkMonthModal()}
             style={{ whiteSpace: 'nowrap', fontSize: '.72rem', display: isAdmin ? '' : 'none' }}
-          >⚙ Manage Months</button>
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-2px', marginRight: 5 }}>
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            Manage Months
+          </button>
           <button
             className="export-btn"
             onClick={saveAll}
             id="asmt-save-btn"
             style={{ display: readOnly ? 'none' : '' }}
-          >💾 Save All</button>
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-2px', marginRight: 5 }}>
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
+            </svg>
+            Save All
+          </button>
         </div>
       </div>
 
@@ -562,10 +369,10 @@ export default function AssessmentView() {
             className="cat-sel"
             aria-label="Assessment Month"
             value={month || ''}
-            onChange={e => setMonth(e.target.value || null)}
+            onChange={(e) => setMonth(e.target.value || null)}
           >
             <option value="">-- Month --</option>
-            {MONTH_NAMES.map(m => (
+            {MONTH_NAMES.map((m) => (
               <option key={m} value={m}>{m}</option>
             ))}
           </select>
@@ -575,7 +382,7 @@ export default function AssessmentView() {
       {/* Category Pill Filter (field-friendly for HP & tablet) */}
       {!needsSelection && month && visiblePills.length > 2 ? (
         <div className="asmt-cat-pills" role="tablist" aria-label="Assessment Category">
-          {visiblePills.map(pill => (
+          {visiblePills.map((pill) => (
             <button
               key={pill.id}
               type="button"
@@ -595,11 +402,19 @@ export default function AssessmentView() {
 
       {/* Save bar */}
       <div className="asmt-save-bar" id="asmt-save-bar" style={{ display: canEdit && month && group.length > 0 ? 'flex' : 'none' }}>
-        <button className="btn-save" onClick={saveAll} style={{ padding: '9px 20px', fontSize: '.8rem' }}>💾 Save Assessment Data</button>
+        <button className="btn-save" onClick={saveAll} style={{ padding: '9px 20px', fontSize: '.8rem' }}>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-2px', marginRight: 5 }}>
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+            <polyline points="17 21 17 13 7 13 7 21" />
+            <polyline points="7 3 7 8 15 8" />
+          </svg>
+          Save Assessment Data
+        </button>
         <span style={{ fontSize: '.65rem', color: '#D8B8BD' }} id="asmt-save-count">
-          {existCount > 0 ? existCount + ' pemain sudah punya data bulan ini' : ''}
+          {existCount > 0 ? existCount + ' players already have data this month' : ''}
         </span>
       </div>
-    </>
-  , target);
+    </>,
+    target
+  );
 }

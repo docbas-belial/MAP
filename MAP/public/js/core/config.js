@@ -1,5 +1,13 @@
-Chart.defaults.color='#D4B4B9';
-Chart.defaults.font.family="'Barlow Condensed',sans-serif";
+function applyChartDefaults() {
+  if (typeof Chart === 'undefined' || !Chart.defaults) return;
+  Chart.defaults.color = '#D4B4B9';
+  Chart.defaults.font.family = "'Barlow Condensed',sans-serif";
+}
+if (typeof Chart !== 'undefined') {
+  applyChartDefaults();
+} else if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', applyChartDefaults, { once: true });
+}
 
 // ════════════ DATA ════════════
 const LS_KEY='mighty_olifant_players';
@@ -8,17 +16,17 @@ const cardCharts={};
 let kelasFilter='all';
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const TEAMS=[
-  {key:'SMA-Putra',  team:'SMA',  gender:'Putra', label:'Senior Boys',  short:'SM', color:'#3B82F6', rgba:'rgba(59,130,246,',  tab:'sma-m',  radar:'radar-sma-m',  icon:'🔵', pill:'pill-sma'},
-  {key:'SMA-Putri',  team:'SMA',  gender:'Putri', label:'Senior Girls', short:'SF', color:'#B82538', rgba:'rgba(184,37,56,',   tab:'sma-f',  radar:'radar-sma-f',  icon:'🟠', pill:'pill-sma'},
-  {key:'SMP',        team:'SMP',  gender:'Putra', label:'Junior Boys',  short:'JM', color:'#8B5CF6', rgba:'rgba(139,92,246,',  tab:'smp-m',  radar:'radar-smp-m',  icon:'🟣', pill:'pill-smp'},
-  {key:'SMP-Putri',  team:'SMP',  gender:'Putri', label:'Junior Girls', short:'JF', color:'#EC4899', rgba:'rgba(236,72,153,',  tab:'smp-f',  radar:'radar-smp-f',  icon:'🩷', pill:'pill-smp'},
-  {key:'UNIV-Putra', team:'UNIV', gender:'Putra', label:'Univ Boys',    short:'UM', color:'#06B6D4', rgba:'rgba(6,182,212,',   tab:'univ-m', radar:'radar-univ-m', icon:'🔷', pill:'pill-sma'},
-  {key:'UNIV-Putri', team:'UNIV', gender:'Putri', label:'Univ Girls',   short:'UF', color:'#F59E0B', rgba:'rgba(245,158,11,',  tab:'univ-f', radar:'radar-univ-f', icon:'🟡', pill:'pill-sma'},
-  {key:'KU-Putra',      team:'KU',      gender:'Putra', label:'Club Boys',     short:'KM', color:'#10B981', rgba:'rgba(16,185,129,',  tab:'ku-m',      radar:'radar-ku-m',      icon:'🟢', pill:'pill-smp'},
-  {key:'KU-Putri',      team:'KU',      gender:'Putri', label:'Club Girls',    short:'KF', color:'#F43F5E', rgba:'rgba(244,63,94,',   tab:'ku-f',      radar:'radar-ku-f',      icon:'🔴', pill:'pill-smp'},
-  {key:'ACADEMY-Putra', team:'ACADEMY', gender:'Putra', label:'Academy Boys',  short:'AM', color:'#F5C518', rgba:'rgba(245,197,24,',  tab:'academy-m', radar:'radar-academy-m', icon:'⭐', pill:'pill-sma'},
-  {key:'ACADEMY-Putri', team:'ACADEMY', gender:'Putri', label:'Academy Girls', short:'AF', color:'#FB923C', rgba:'rgba(251,146,60,',  tab:'academy-f', radar:'radar-academy-f', icon:'🌟', pill:'pill-sma'},
-  {key:'ACADEMY-Mix',   team:'ACADEMY', gender:'Mix',   label:'Academy Mix',   short:'AX', color:'#A78BFA', rgba:'rgba(167,139,250,', tab:'academy-x', radar:'radar-academy-x', icon:'✨', pill:'pill-sma'},
+  {key:'SMA-Putra',  team:'SMA',  gender:'Putra', label:'Senior Boys',  short:'SM', color:'#3B82F6', rgba:'rgba(59,130,246,',  tab:'sma-m',  radar:'radar-sma-m',  icon:'', pill:'pill-sma'},
+  {key:'SMA-Putri',  team:'SMA',  gender:'Putri', label:'Senior Girls', short:'SF', color:'#B82538', rgba:'rgba(184,37,56,',   tab:'sma-f',  radar:'radar-sma-f',  icon:'', pill:'pill-sma'},
+  {key:'SMP',        team:'SMP',  gender:'Putra', label:'Junior Boys',  short:'JM', color:'#8B5CF6', rgba:'rgba(139,92,246,',  tab:'smp-m',  radar:'radar-smp-m',  icon:'', pill:'pill-smp'},
+  {key:'SMP-Putri',  team:'SMP',  gender:'Putri', label:'Junior Girls', short:'JF', color:'#EC4899', rgba:'rgba(236,72,153,',  tab:'smp-f',  radar:'radar-smp-f',  icon:'', pill:'pill-smp'},
+  {key:'UNIV-Putra', team:'UNIV', gender:'Putra', label:'Univ Boys',    short:'UM', color:'#06B6D4', rgba:'rgba(6,182,212,',   tab:'univ-m', radar:'radar-univ-m', icon:'', pill:'pill-sma'},
+  {key:'UNIV-Putri', team:'UNIV', gender:'Putri', label:'Univ Girls',   short:'UF', color:'#F59E0B', rgba:'rgba(245,158,11,',  tab:'univ-f', radar:'radar-univ-f', icon:'', pill:'pill-sma'},
+  {key:'KU-Putra',      team:'KU',      gender:'Putra', label:'Club Boys',     short:'KM', color:'#10B981', rgba:'rgba(16,185,129,',  tab:'ku-m',      radar:'radar-ku-m',      icon:'', pill:'pill-smp'},
+  {key:'KU-Putri',      team:'KU',      gender:'Putri', label:'Club Girls',    short:'KF', color:'#F43F5E', rgba:'rgba(244,63,94,',   tab:'ku-f',      radar:'radar-ku-f',      icon:'', pill:'pill-smp'},
+  {key:'ACADEMY-Putra', team:'ACADEMY', gender:'Putra', label:'Academy Boys',  short:'AM', color:'#F5C518', rgba:'rgba(245,197,24,',  tab:'academy-m', radar:'radar-academy-m', icon:'', pill:'pill-sma'},
+  {key:'ACADEMY-Putri', team:'ACADEMY', gender:'Putri', label:'Academy Girls', short:'AF', color:'#FB923C', rgba:'rgba(251,146,60,',  tab:'academy-f', radar:'radar-academy-f', icon:'', pill:'pill-sma'},
+  {key:'ACADEMY-Mix',   team:'ACADEMY', gender:'Mix',   label:'Academy Mix',   short:'AX', color:'#A78BFA', rgba:'rgba(167,139,250,', tab:'academy-x', radar:'radar-academy-x', icon:'', pill:'pill-sma'},
 ];
 const KU_AGES=['U8','U9','U10','U11','U12','U13','U14','U15','U16','U17','U18'];
 const KELAS_SMA=['XII','XI','X'];
@@ -26,11 +34,11 @@ const KELAS_SMP=['IX','VIII','VII'];
 const KELAS_ALL=[...KELAS_SMA,...KELAS_SMP];
 const SEMESTERS=['Sem 1','Sem 2','Sem 3','Sem 4','Sem 5','Sem 6','Sem 7','Sem 8'];
 const CAT_OPTIONS=[
-  {val:'SMA',     label:'🏀 Senior High School'},
-  {val:'SMP',     label:'⚡ Junior High School'},
-  {val:'UNIV',    label:'🎓 University'},
-  {val:'KU',      label:'🏆 Club'},
-  {val:'ACADEMY', label:'⭐ Academy'},
+  {val:'SMA',     label:'Senior High School'},
+  {val:'SMP',     label:'Junior High School'},
+  {val:'UNIV',    label:'University'},
+  {val:'KU',      label:'Club'},
+  {val:'ACADEMY', label:'Academy'},
 ];
 function matchAgeGrade(kelas, age){
   if(!age || age==='all') return true;
@@ -85,7 +93,7 @@ function getGradeAllLabel(cat){
 function renderSeasonYearSelect(extraClass=''){
   if(typeof allSeasons==='undefined'||!Array.isArray(allSeasons)||!allSeasons.length) return '';
   return `<select class="cat-age-sel season-year-sel ${extraClass}" onchange="switchSeason(this.value)" title="Filter Tahun / Season">`
-    + allSeasons.map(s=>`<option value="${s.id}" ${s.id===currentSeasonId?'selected':''}>📅 ${escHtml(s.year||s.name)}</option>`).join('')
+    + allSeasons.map(s=>`<option value="${s.id}" ${s.id===currentSeasonId?'selected':''}>${escHtml(s.year||s.name)}</option>`).join('')
     + `</select>`;
 }
 function getSchoolList(catFilter, genderFilter){
@@ -200,8 +208,8 @@ function renderCatFilterBar(opts){
       ? CAT_OPTIONS.filter(c => scopedLevels.includes(c.val))
       : CAT_OPTIONS;
     html += `<select class="cat-sel" onchange="${opts.onCatChange}(this.value)">`;
-    if(includePlaceholderCat && !isMultiScoped && !roleScope.isScoped) html += `<option value="none" ${cat==='none'?'selected':''}>— Select Level —</option>`;
-    if(includeAllCat || isMultiScoped) html += `<option value="all" ${cat==='all'?'selected':''}>🌐 All Levels</option>`;
+    if(includePlaceholderCat && !isMultiScoped && !roleScope.isScoped) html += `<option value="none" ${cat==='none'?'selected':''}>Select Level</option>`;
+    if(includeAllCat || isMultiScoped) html += `<option value="all" ${cat==='all'?'selected':''}>All Levels</option>`;
     allowedCats.forEach(c => {
       html += `<option value="${c.val}" ${cat===c.val?'selected':''}>${c.label}</option>`;
     });
@@ -215,7 +223,7 @@ function renderCatFilterBar(opts){
     if(!scopedTeam || schools.length > 0){
       html += `<select class="cat-age-sel" style="border-color:rgba(245,197,24,0.35);color:#FAF0E6" onchange="${onSchoolChange}(this.value)">`;
       if(!roleScope.isScoped || schools.length > 1){
-        html += `<option value="all" ${school==='all'?'selected':''}>🏫 All Tim</option>`;
+        html += `<option value="all" ${school==='all'?'selected':''}>All Teams</option>`;
       }
       schools.forEach(s => {
         html += `<option value="${escHtml(s)}" ${school===s?'selected':''}>${escHtml(s)}</option>`;

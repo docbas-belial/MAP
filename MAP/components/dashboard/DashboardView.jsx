@@ -196,7 +196,7 @@ export default function DashboardView() {
             value={st.school}
             onChange={e => bridge.setSchool(e.target.value)}
           >
-            {(!scoped || schools.length > 1) && <option value="all">🏫 All Tim</option>}
+            {(!scoped || schools.length > 1) && <option value="all">All Teams</option>}
             {schools.map(s => <option key={s} value={s}>{s}</option>)}
           </select>
         )}
@@ -226,7 +226,7 @@ export default function DashboardView() {
       <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))', marginBottom: 18 }}>
         {needsSelection ? (
           <div className="kard" style={{ padding: 40, textAlign: 'center', color: '#D8B8BD', fontSize: '.85rem', gridColumn: '1/-1' }}>
-            Please select a Level or Tim filter above to view dashboard data.
+            Select a Level or Team filter above to view dashboard data.
           </div>
         ) : (
           <>
@@ -243,7 +243,7 @@ export default function DashboardView() {
       {/* Line chart */}
       <div className="kard" style={{ marginBottom: 14, display: needsSelection ? 'none' : '' }}>
         <div className="kard-head">
-          <span className="kard-title">📈 Team Score Trend — Per Month</span>
+          <span className="kard-title">Team Score Trend (Per Month)</span>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
             {legend.map(t => (
               <span key={t.label} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '.63rem', color: '#EAD7CE' }}>

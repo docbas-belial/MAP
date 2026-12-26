@@ -1,0 +1,336 @@
+@layer components {
+  /* ── Responsive Overrides (Stage 6) ── */
+  @media (max-width: 1100px) {
+    .hide-sm {
+      display: none !important;
+    }
+    .sbar-t {
+      width: 60px;
+    }
+    #roster-tables-grid {
+      grid-template-columns: 1fr 1fr !important;
+    }
+    #radar-grid {
+      grid-template-columns: 1fr 1fr !important;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .abs-add-session {
+      padding: 8px 10px !important;
+    }
+    #abs-add-row-body {
+      display: none !important;
+    }
+    .abs-add-session.mob-open #abs-add-row-body {
+      display: flex !important;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .abs-add-session.mob-open #abs-add-toggle-icon {
+      transform: rotate(180deg);
+    }
+    .abs-month-chips-row {
+      flex-wrap: nowrap !important;
+      max-width: 100% !important;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .abs-month-chips-row::-webkit-scrollbar {
+      display: none;
+    }
+    .abs-month-chip {
+      flex-shrink: 0;
+      padding: 4px 8px !important;
+      font-size: 0.67rem !important;
+    }
+    #abs-cal-wrap {
+      width: 100%;
+    }
+    .abs-cal-grid {
+      width: 100% !important;
+      gap: 2px;
+    }
+    .abs-cal-day {
+      width: auto !important;
+      height: 26px !important;
+      font-size: 0.68rem !important;
+      border-radius: 5px;
+    }
+    .abs-cal-empty {
+      width: auto !important;
+      height: 26px !important;
+    }
+    .abs-cal-dow {
+      font-size: 0.5rem !important;
+    }
+    #abs-add-row-body {
+      align-items: stretch !important;
+    }
+    .abs-legend {
+      gap: 4px 8px;
+      padding: 6px 0;
+      font-size: 0.6rem;
+    }
+    .abs-leg-item {
+      font-size: 0.58rem;
+      gap: 4px;
+    }
+    .abs-leg-dot {
+      width: 8px !important;
+      height: 8px !important;
+    }
+    .abs-team-btn {
+      padding: 5px 8px !important;
+      font-size: 0.68rem !important;
+    }
+    .abs-team-tabs {
+      gap: 3px !important;
+      padding: 3px !important;
+    }
+    #toast {
+      bottom: 66px !important;
+    }
+    .abs-header {
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    #tracking-asmt-tab,
+    #view-absensi .tab-bar .tab-btn,
+    #view-assessment .tab-bar .tab-btn {
+      font-size: 0.68rem;
+      padding: 6px 8px;
+    }
+
+    /* Mobile: slide-over drawer */
+    #sidebar {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 248px;
+      height: 100vh;
+      transform: translateX(-100%);
+      z-index: 90;
+    }
+    #sidebar.mob-open {
+      transform: translateX(0);
+    }
+    #sidebar .sb-header {
+      justify-content: space-between;
+      padding: 0 14px;
+    }
+    #sidebar .sb-brand-text {
+      display: block;
+    }
+    #sidebar .sb-mobile-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #sidebar .nb {
+      justify-content: flex-start;
+      gap: 12px;
+      padding: 0 12px;
+    }
+    #sidebar .nb-label {
+      display: block;
+    }
+    #sidebar .nb-tooltip {
+      display: none !important;
+    }
+    #sidebar.mob-open .nb-chevron {
+      display: inline-flex;
+      align-items: center;
+    }
+    #sidebar.mob-open .nb-group.open .nb-submenu {
+      display: flex;
+      margin-top: 4px;
+      margin-left: 16px;
+      padding-left: 10px;
+      border-left: 1px solid #451018;
+    }
+    #sidebar.mob-open .nb-submenu-flyout-title {
+      display: none !important;
+    }
+    #content {
+      margin-left: 0;
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+    .tb-mobile-menu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #input-grid {
+      grid-template-columns: 1fr !important;
+    }
+    #roster-tables-grid {
+      grid-template-columns: 1fr !important;
+    }
+    #radar-grid {
+      grid-template-columns: 1fr !important;
+    }
+
+    /* Mobile topbar: tetap satu baris */
+    #topbar {
+      flex-wrap: nowrap;
+      height: 54px;
+      min-height: 54px;
+      padding: 0 10px;
+      gap: 8px;
+      overflow: visible;
+      width: 100%;
+      max-width: 100vw;
+    }
+    .tb-title {
+      font-size: 0.92rem;
+    }
+    .tb-subtitle {
+      display: none;
+    }
+    .tb-right {
+      flex-wrap: nowrap;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    #season-select-wrapper {
+      gap: 4px !important;
+      min-width: 0;
+    }
+    #season-selector {
+      max-width: 108px;
+      font-size: 0.65rem !important;
+      padding: 4px 6px !important;
+    }
+    .season-chip,
+    .roster-chip,
+    #autosave-indicator {
+      display: none !important;
+    }
+    .user-chip {
+      padding: 3px 6px 3px 3px;
+    }
+    .user-name {
+      display: none;
+    }
+    .btn-logout-text {
+      display: none;
+    }
+    .view {
+      padding: 10px 10px 16px;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+    .stat-num {
+      font-size: 1.5rem;
+    }
+    .kard-head {
+      padding: 10px 12px 8px;
+    }
+    .kard-title {
+      font-size: 0.85rem;
+    }
+    #dash-summary {
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)) !important;
+    }
+    .month-tabs,
+    .tab-bar {
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      flex: 1 1 auto;
+      min-width: 90px;
+    }
+    .cards-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .lg-wrap {
+      max-width: 100%;
+      padding: 0 6px;
+    }
+    .lg-badge {
+      width: 110px !important;
+      height: 110px !important;
+    }
+    .total-strip {
+      position: static;
+      top: auto;
+    }
+    .inp-row {
+      flex-wrap: wrap;
+      row-gap: 4px;
+    }
+    .inp-hint {
+      flex-basis: 100%;
+      white-space: normal;
+      order: 5;
+    }
+    .inp-label {
+      width: auto;
+      margin-right: 4px;
+    }
+    .abs-add-row {
+      gap: 12px;
+    }
+    .filter-btn-team {
+      padding: 6px 10px;
+      font-size: 11px;
+    }
+    .abs-team-btn {
+      flex: 1 1 45%;
+    }
+    .psel-wrap select.psel {
+      font-size: 0.82rem;
+    }
+    .kard {
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .abs-grid,
+    .asmt-table-wrap {
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+    }
+    .abs-main-table,
+    .asmt-tbl {
+      font-size: 0.68rem;
+    }
+    .abs-td-name {
+      max-width: 90px !important;
+    }
+    .asmt-phys-inp {
+      width: 28px !important;
+      font-size: 0.7rem;
+    }
+    .asmt-inp {
+      width: 36px !important;
+      font-size: 0.7rem;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .abs-cal-grid {
+      width: 100% !important;
+    }
+    .inp-label {
+      width: 70px;
+    }
+    .inp-num {
+      width: 70px;
+    }
+    .rbadge {
+      width: 26px;
+      height: 26px;
+      font-size: 0.75rem;
+    }
+    .tscore {
+      font-size: 1.2rem;
+    }
+  }
+}

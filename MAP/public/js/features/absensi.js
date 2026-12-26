@@ -158,6 +158,25 @@ function syncAttFromAbsensi(){
   });
 }
 
+// Kosongkan m.att jika sesi terakhir pada bulan+tahun+tim tersebut baru saja dihapus,
+// supaya tidak meninggalkan "angka hantu" di Player Cards.
+function clearOrphanAttForSession(removed){
+  if(!removed || !removed.month) return;
+  const yr = removed.year || new Date().getFullYear();
+  players.forEach(p=>{
+    if(p.__absSessions) return;
+    const teamKey = playerTeamKey(p);
+    if(removed.team && removed.team !== teamKey) return;
+    const remaining = sessionsForTeam(teamKey).filter(s=>
+      s.month===removed.month && (s.year || new Date().getFullYear())===yr
+    );
+    if(remaining.length > 0) return;
+    (p.months || []).forEach(m=>{
+      if(m.label===removed.month && (!m.year || m.year===yr)) m.att = '';
+    });
+  });
+}
+
 // ── Mutasi sesi dipakai oleh AbsensiView lewat bridge ───────────────────────
 function toggleAbsSession(team, month, date, year){
   if(!month) return false;
@@ -174,8 +193,11 @@ function toggleAbsSession(team, month, date, year){
   if(existing){
     absSessions = absSessions.filter(s=>s.id!==existing.id);
     players.forEach(p=>{if(p.attendance) delete p.attendance[existing.id]});
+    clearOrphanAttForSession(existing);
     syncAttFromAbsensi();
     saveAbsSessions();
+    if(typeof renderCards==='function') renderCards();
+    if(typeof renderDashboard==='function') renderDashboard();
     showToast(`Session ${TEAM_LABEL[team]} · ${dayName} ${date} ${month} removed`,'err');
     refreshAbsensiView();
     return false;
@@ -199,10 +221,14 @@ function toggleAbsSession(team, month, date, year){
 
 function deleteAbsSession(sessionId){
   if(!confirm('Delete this session? All attendance data for this session will be lost.')) return;
+  const removed = absSessions.find(s=>s.id===sessionId);
   absSessions = absSessions.filter(s=>s.id!==sessionId);
   players.forEach(p=>{if(p.attendance) delete p.attendance[sessionId]});
+  clearOrphanAttForSession(removed);
   syncAttFromAbsensi();
   saveAbsSessions();
+  if(typeof renderCards==='function') renderCards();
+  if(typeof renderDashboard==='function') renderDashboard();
   showToast('Session deleted');
   refreshAbsensiView();
 }
