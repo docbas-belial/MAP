@@ -23,10 +23,11 @@ const KELAS_SMP=['IX','VIII','VII'];
 const KELAS_ALL=[...KELAS_SMA,...KELAS_SMP];
 const SEMESTERS=['Sem 1','Sem 2','Sem 3','Sem 4','Sem 5','Sem 6','Sem 7','Sem 8'];
 const CAT_OPTIONS=[
-  {val:'SMA',  label:'🏀 Senior High School'},
-  {val:'SMP',  label:'⚡ Junior High School'},
-  {val:'UNIV', label:'🎓 University'},
-  {val:'KU',   label:'🏆 Club / Age Group (U8–U18)'},
+  {val:'SMA',     label:'🏀 Senior High School'},
+  {val:'SMP',     label:'⚡ Junior High School'},
+  {val:'UNIV',    label:'🎓 University'},
+  {val:'KU',      label:'🏆 Club / Age Group (U8–U18)'},
+  {val:'ACADEMY', label:'⭐ Academy (LTAD)'},
 ];
 function matchAgeGrade(kelas, age){
   if(!age || age==='all') return true;

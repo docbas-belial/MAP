@@ -16,11 +16,13 @@ const TEAM_LABELS = {
   SMP: "Junior High School",
   UNIV: "University",
   KU: "Club / Age Group",
+  ACADEMY: "Academy (LTAD)",
 };
 
 const GENDER_LABELS = {
   Putra: "Boys",
   Putri: "Girls",
+  Mix: "Mix",
 };
 
 const KU_AGES = ["U12", "U13", "U14", "U15", "U16", "U17", "U18"];
