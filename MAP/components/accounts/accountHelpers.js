@@ -9,6 +9,7 @@ export function getGradeOptions(kat) {
   if (kat === 'SMP') return ['IX', 'VIII', 'VII'];
   if (kat === 'UNIV') return [1, 2, 3, 4, 5, 6, 7, 8].map(n => `Sem ${n}`);
   if (kat === 'KU') return ['U12', 'U13', 'U14', 'U15', 'U16', 'U17', 'U18'];
+  if (kat === 'ACADEMY') return [];
   return ['XII', 'XI', 'X'];
 }
 
@@ -17,6 +18,7 @@ export function getDefaultGrade(kat) {
   if (kat === 'SMP') return 'VII';
   if (kat === 'UNIV') return 'Sem 1';
   if (kat === 'KU') return 'U12';
+  if (kat === 'ACADEMY') return '';
   return 'X';
 }
 
