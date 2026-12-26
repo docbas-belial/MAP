@@ -165,7 +165,7 @@ window.openProfileModal = function() {
       if (p.role === 'pemain') {
         staffBox.style.display = 'none';
         playerBox.style.display = 'block';
-        const CAT_NAMES = { SMA: 'Senior High School', SMP: 'Junior High School', UNIV: 'University', KU: 'Kelompok Umur' };
+        const CAT_NAMES = { SMA: 'Senior High School', SMP: 'Junior High School', UNIV: 'University', KU: 'Kelompok Umur', ACADEMY: 'Academy (LTAD)' };
         const catTxt = CAT_NAMES[p.player?.team] || p.player?.team || '';
         document.getElementById('prof-p-cat-badge').textContent = `${catTxt} · ${p.player?.gender || ''}`;
         document.getElementById('prof-p-fullname').value = p.player?.full_name || p.name || '';
