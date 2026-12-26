@@ -1,5 +1,6 @@
 'use client';
 
+import { toPng } from 'html-to-image';
 import { sortMonths } from './cardsHelpers';
 
 export default function PlayerCard({ p, idx, onOpenNotesTargets }) {
@@ -135,6 +136,48 @@ export default function PlayerCard({ p, idx, onOpenNotesTargets }) {
   const [sL, sC] = perfLbl(shootAvg, 'shoot');
   const [vL, vC] = perfLbl(vo2, 'vo2');
   const absentCount = attVals.filter(v => v < 30).length;
+
+  const handleDownloadCard = async (e) => {
+    e.preventDefault();
+    const card = e.currentTarget.closest('.pcard');
+    if (!card) {
+      window.showToast && window.showToast('Card not found', 'err');
+      return;
+    }
+
+    const prevContentVisibility = card.style.contentVisibility;
+    const footer = card.querySelector('.pcard-footer');
+    const editBtn = card.querySelector('.btn-edit-name');
+    const prevFooterVis = footer ? footer.style.visibility : '';
+    const prevEditVis = editBtn ? editBtn.style.visibility : '';
+
+    card.style.contentVisibility = 'visible';
+    if (footer) footer.style.visibility = 'hidden';
+    if (editBtn) editBtn.style.visibility = 'hidden';
+
+    window.showToast && window.showToast('Processing image...');
+    try {
+      const dataUrl = await toPng(card, {
+        pixelRatio: 2,
+        cacheBust: true,
+        backgroundColor: '#240914',
+        style: { contentVisibility: 'visible' },
+      });
+      const link = document.createElement('a');
+      const safeName = String(p.nama || 'player').replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_\-]/g, '') || 'player';
+      link.download = `Olifant_${safeName}.png`;
+      link.href = dataUrl;
+      link.click();
+      window.showToast && window.showToast('Player Card downloaded!');
+    } catch (err) {
+      console.error('Download card failed:', err);
+      window.showToast && window.showToast('Failed to download card', 'err');
+    } finally {
+      card.style.contentVisibility = prevContentVisibility;
+      if (footer) footer.style.visibility = prevFooterVis;
+      if (editBtn) editBtn.style.visibility = prevEditVis;
+    }
+  };
 
   return (
     <div
@@ -426,10 +469,7 @@ export default function PlayerCard({ p, idx, onOpenNotesTargets }) {
             style={{ flexShrink: 0 }}
             data-pid={p.id}
             data-pname={p.nama}
-            onClick={(e) => {
-              e.preventDefault();
-              window.downloadCard && window.downloadCard(p.id, p.nama);
-            }}
+            onClick={handleDownloadCard}
           >
             <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Download Card
