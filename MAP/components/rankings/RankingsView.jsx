@@ -218,11 +218,14 @@ export default function RankingsView() {
                       const scrimColor = p.inRoster ? '#FAF0E6' : '#3D558A';
                       const rubricColor = p.inRoster ? '#FAF0E6' : '#3D558A';
 
+                      const isCoachRole = sessionStorage.getItem('mo_role') === 'pelatih';
+
                       return (
                         <tr
                           key={p.id || i}
                           className="lb-row"
-                          onClick={() => {
+                          style={isCoachRole ? { cursor: 'default' } : undefined}
+                          onClick={isCoachRole ? undefined : () => {
                             if (typeof window.switchView === 'function') {
                               window.switchView('input');
                               setTimeout(() => {

@@ -344,7 +344,7 @@ window.__mapCardsBridge = {
       if (_cardSchool && _cardSchool !== 'all') {
         const pname = (p.school_name || '').trim().toLowerCase();
         const s = _cardSchool.trim().toLowerCase();
-        if (pname && pname !== s) return false;
+        if (pname !== s) return false;
       }
       // Apply grade/kelas filter
       if (kelasFilter && kelasFilter !== 'all') {

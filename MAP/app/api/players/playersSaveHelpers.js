@@ -1,4 +1,5 @@
 import { supabaseAdmin } from '@/lib/supabase';
+import { splitScopeList } from '@/lib/scoping';
 import { UUID_RE } from './playersHelpers';
 
 const MONTH_NUM = {
@@ -10,10 +11,19 @@ const MONTH_NUM = {
 };
 
 export async function syncAttendanceSessions(sentinel, seasonId, isAdminUser, coachTeamKey) {
+  const allowedTeams = splitScopeList(coachTeamKey);
+  const allowedLower = new Set();
+  allowedTeams.forEach((t) => {
+    const k = t.toLowerCase();
+    allowedLower.add(k);
+    if (k === 'smp-putra') allowedLower.add('smp');
+    if (k === 'smp') allowedLower.add('smp-putra');
+  });
+
   const canWriteSessionTeam = (teamValue) => {
     if (isAdminUser) return true;
     const value = String(teamValue || '').trim().toLowerCase();
-    return !value || value === coachTeamKey.toLowerCase();
+    return !value || allowedLower.has(value);
   };
 
   if (!sentinel || !sentinel.__absSessions) {
@@ -54,7 +64,7 @@ export async function syncAttendanceSessions(sentinel, seasonId, isAdminUser, co
       day_name: s.day || '',
       month: s.month || 'July',
       year: yr,
-      team: s.team || coachTeamKey,
+      team: s.team || allowedTeams[0] || coachTeamKey,
     });
   }
   if (toInsertSessions.length > 0) {

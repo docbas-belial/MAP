@@ -126,7 +126,7 @@ function getRoleFilterScope(catFilter, schoolFilter){
     const entries = teams.map(t => {
       const parts = t.split('-');
       const level = (parts[0] || '').toUpperCase();
-      const gender = parts[1] || 'Putra';
+      const gender = parts[1] || (level === 'ACADEMY' ? 'Mix' : 'Putra');
       const isKu = level === 'KU';
       const org = isKu ? (clubs[cIdx++] || schools[sIdx++] || '') : (schools[sIdx++] || clubs[cIdx++] || '');
       const kuAge = isKu ? (kuAges[kIdx++] || 'all') : 'all';

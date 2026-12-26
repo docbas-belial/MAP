@@ -38,8 +38,7 @@ function buildDashboardModel(bridge) {
     if (scoped) {
       const inCoachScope = myTims.some(tm => t.key === tm || (tm === 'SMP-Putra' && t.key === 'SMP'));
       if (!inCoachScope) return false;
-      if (isMultiCoach && st.cat !== 'all' && st.cat !== 'none') return bridge.matches(t);
-      return true;
+      return bridge.matches(t);
     }
     return bridge.matches(t);
   };
