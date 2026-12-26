@@ -28,6 +28,7 @@ function dashTeamMatches(t) {
   if (_dashCat === 'SEKOLAH' && t.team !== 'SMA' && t.team !== 'SMP') return false;
   if (_dashCat === 'UNIV' && t.team !== 'UNIV') return false;
   if (_dashCat === 'KU' && t.team !== 'KU') return false;
+  if (_dashCat === 'ACADEMY' && t.team !== 'ACADEMY') return false;
   if (_dashGender !== 'all' && t.gender !== _dashGender) return false;
   return true;
 }
