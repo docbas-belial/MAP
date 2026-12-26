@@ -316,16 +316,27 @@ export default function AccountModal({ modalAccount, bridge }) {
                       <option value="UNIV-Putra">Univ Boys</option>
                       <option value="UNIV-Putri">Univ Girls</option>
                     </select>
-                    <select
-                      className="fi"
-                      id="ac-p-link-kelas"
-                      value={form.linkNewKelas}
-                      onChange={e => updateField('linkNewKelas', e.target.value)}
-                    >
-                      {getGradeOptions(form.linkNewTim.split('-')[0]).map(opt => (
-                        <option key={opt} value={opt}>{opt}</option>
-                      ))}
-                    </select>
+                    {form.linkNewTim.startsWith('ACADEMY-') ? (
+                      <input
+                        className="fi"
+                        id="ac-p-link-kelas"
+                        type="text"
+                        placeholder="Group label (optional)"
+                        value={form.linkNewKelas}
+                        onChange={e => updateField('linkNewKelas', e.target.value)}
+                      />
+                    ) : (
+                      <select
+                        className="fi"
+                        id="ac-p-link-kelas"
+                        value={form.linkNewKelas}
+                        onChange={e => updateField('linkNewKelas', e.target.value)}
+                      >
+                        {getGradeOptions(form.linkNewTim.split('-')[0]).map(opt => (
+                          <option key={opt} value={opt}>{opt}</option>
+                        ))}
+                      </select>
+                    )}
                   </div>
                   <InstitutionSelectInput
                     id="ac-p-link-org"
