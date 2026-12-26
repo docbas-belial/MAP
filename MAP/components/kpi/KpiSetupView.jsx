@@ -5,14 +5,15 @@ import { createPortal } from 'react-dom';
 import {
   ACADEMY_LTAD_STAGES,
   CLUB_AGE_GROUPS,
-  KPI_CATEGORIES,
-  KPI_LEVELS,
   KPI_TEST_CATALOG,
   evaluateKpiProfile,
   getDefaultKpiPreset,
   getGenderOptionsForScope,
   isMixGenderAllowed,
 } from '@/lib/kpi-engine';
+import KpiScopeSelector from './KpiScopeSelector';
+import KpiTestCategories from './KpiTestCategories';
+import KpiSavedProfiles from './KpiSavedProfiles';
 
 function getToken() {
   if (typeof window === 'undefined') return '';
@@ -275,146 +276,23 @@ export default function KpiSetupView() {
         </div>
       )}
 
-      {/* Step 1-4 Scope Selector */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-[#4a1c24] bg-[#210b0f]/80 p-4 md:grid-cols-4">
-        <div>
-          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#D4B4B9]">
-            1. Pilih Level
-          </label>
-          <select
-            aria-label="Pilih Level KPI"
-            disabled={isCoach && Boolean(coachScope?.level)}
-            value={level}
-            onChange={(e) => setLevel(e.target.value)}
-            className="w-full rounded-lg border border-[#5a242e] bg-[#160609] px-3 py-2 text-xs text-[#F5E6E8] disabled:opacity-65"
-          >
-            {KPI_LEVELS.map((lv) => (
-              <option key={lv.id} value={lv.id}>
-                {lv.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#D4B4B9]">
-            2. {level === 'ACADEMY' ? 'Tahap LTAD (FIBA)' : level === 'CLUB' ? 'Usia (8–18 Thn)' : 'Usia / Tahap'}
-          </label>
-          <select
-            aria-label="Pilih Usia atau Tahap LTAD"
-            disabled={!hasSubStage}
-            value={hasSubStage ? ageGroup : 'ALL'}
-            onChange={(e) => setAgeGroup(e.target.value)}
-            className="w-full rounded-lg border border-[#5a242e] bg-[#160609] px-3 py-2 text-xs text-[#F5E6E8] disabled:opacity-45"
-          >
-            {level === 'CLUB' ? (
-              CLUB_AGE_GROUPS.map((ag) => (
-                <option key={ag.id} value={ag.id}>
-                  {ag.label}
-                </option>
-              ))
-            ) : level === 'ACADEMY' ? (
-              ACADEMY_LTAD_STAGES.map((st) => (
-                <option key={st.id} value={st.id}>
-                  {st.label}
-                </option>
-              ))
-            ) : (
-              <option value="ALL">Otomatis sesuai jenjang {level}</option>
-            )}
-          </select>
-        </div>
-
-        <div>
-          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#D4B4B9]">
-            3. Gender {isMixGenderAllowed(level, ageGroup) ? '(Mix tersedia)' : ''}
-          </label>
-          <select
-            aria-label="Pilih Gender KPI"
-            value={gender}
-            onChange={(e) => setGender(e.target.value)}
-            className="w-full rounded-lg border border-[#5a242e] bg-[#160609] px-3 py-2 text-xs text-[#F5E6E8]"
-          >
-            {genderOptions.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[#D4B4B9]">
-            4. Sekolah / Club / Univ {isCoach ? '(Terdaftar)' : '(Opsional)'}
-          </label>
-          {isCoach ? (
-            coachScope?.organizations?.length ? (
-              <select
-                value={organization}
-                disabled={coachScope.organizations.length === 1}
-                onChange={(e) => setOrganization(e.target.value)}
-                className="w-full rounded-lg border border-[#5a242e] bg-[#160609] px-3 py-2 text-xs text-[#F5E6E8] disabled:opacity-75"
-              >
-                {coachScope.organizations.map((org) => (
-                  <option key={org} value={org}>{org}</option>
-                ))}
-              </select>
-            ) : (
-              <div className="rounded-lg border border-amber-500/40 bg-amber-950/30 px-3 py-2 text-[11px] text-amber-200">
-                Belum ada Sekolah/Club/Univ terdaftar di akun ini.
-              </div>
-            )
-          ) : (() => {
-            const bridge = typeof window !== 'undefined' ? window.__mapCardsBridge : null;
-            const bridgeSchools = bridge && typeof bridge.schools === 'function'
-              ? bridge.schools(level === 'CLUB' ? 'KU' : level, 'all')
-              : [];
-            const teamSet = new Set(bridgeSchools);
-            savedProfiles.forEach((sp) => {
-              if (String(sp.level || '').toUpperCase() === level && sp.organization) {
-                teamSet.add(String(sp.organization).trim());
-              }
-            });
-            const teamOptions = [...teamSet].sort((a, b) => a.localeCompare(b));
-            const isCustom = customOrgMode || (organization !== '' && !teamOptions.includes(organization));
-            return (
-              <div className="space-y-1.5">
-                <select
-                  value={isCustom ? '__custom__' : organization}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    if (val === '__custom__') {
-                      setCustomOrgMode(true);
-                      setOrganization('');
-                    } else {
-                      setCustomOrgMode(false);
-                      setOrganization(val);
-                    }
-                  }}
-                  className="w-full rounded-lg border border-[#5a242e] bg-[#160609] px-3 py-2 text-xs text-[#F5E6E8]"
-                >
-                  <option value="">Default Level (Semua Tim)</option>
-                  {teamOptions.map((tm) => (
-                    <option key={tm} value={tm}>
-                      {tm}
-                    </option>
-                  ))}
-                  <option value="__custom__">+ Ketik Nama Tim Baru...</option>
-                </select>
-                {isCustom && (
-                  <input
-                    type="text"
-                    value={organization}
-                    onChange={(e) => setOrganization(e.target.value)}
-                    placeholder="Ketik nama sekolah / club..."
-                    className="w-full rounded-lg border border-[#5a242e] bg-[#160609] px-3 py-2 text-xs text-[#F5E6E8] placeholder:text-[#8f676e]"
-                  />
-                )}
-              </div>
-            );
-          })()}
-        </div>
-      </div>
+      <KpiScopeSelector
+        level={level}
+        setLevel={setLevel}
+        ageGroup={ageGroup}
+        setAgeGroup={setAgeGroup}
+        gender={gender}
+        setGender={setGender}
+        genderOptions={genderOptions}
+        hasSubStage={hasSubStage}
+        organization={organization}
+        setOrganization={setOrganization}
+        customOrgMode={customOrgMode}
+        setCustomOrgMode={setCustomOrgMode}
+        isCoach={isCoach}
+        coachScope={coachScope}
+        savedProfiles={savedProfiles}
+      />
 
       {/* Summary Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#4a1c24] bg-[#19070b] px-4 py-2 text-xs text-[#D4B4B9]">
@@ -426,195 +304,23 @@ export default function KpiSetupView() {
         </span>
       </div>
 
-      {/* Test Categories Grid */}
-      <div className="space-y-4">
-        {KPI_CATEGORIES.map((cat) => {
-          const catCatalog = KPI_TEST_CATALOG.filter((item) => item.category === cat.id);
-          return (
-            <div key={cat.id} className="rounded-xl border border-[#4a1c24] bg-[#210b0f]/80 p-4">
-              <div className="mb-3 flex items-center justify-between border-b border-[#3d171e] pb-2">
-                <h3 className="font-['Barlow_Condensed'] text-base font-bold tracking-wide text-[#F5E6E8]">
-                  {cat.icon} {cat.label.toUpperCase()}
-                </h3>
-                <span className="text-[11px] text-[#D4B4B9]">
-                  Skor Simulasi Kategori: <strong className="text-[#F5C518]">{simResult.byCategory[cat.id] || 0}</strong> / {simResult.maxByCategory[cat.id] || 0}
-                </span>
-              </div>
+      <KpiTestCategories
+        tests={tests}
+        simResult={simResult}
+        simValues={simValues}
+        setSimValues={setSimValues}
+        toggleTest={toggleTest}
+        updateTestField={updateTestField}
+        updateTier={updateTier}
+      />
 
-              <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                {catCatalog.map((def) => {
-                  const tc = tests.find((t) => t.id === def.id) || {
-                    id: def.id,
-                    enabled: false,
-                    weight: def.defaultWeight,
-                    attempts: def.defaultAttempts ?? null,
-                    tiers: [],
-                  };
-                  const simScore = simResult.details[def.id]?.score ?? 0;
-
-                  return (
-                    <div
-                      key={def.id}
-                      className={`rounded-lg border p-3 transition ${
-                        tc.enabled
-                          ? 'border-[#7c303c] bg-[#17060a]'
-                          : 'border-[#331319] bg-[#140508]/60 opacity-60'
-                      }`}
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <label className="flex cursor-pointer items-center gap-2">
-                          <input
-                            type="checkbox"
-                            checked={Boolean(tc.enabled)}
-                            onChange={() => toggleTest(def.id)}
-                            className="h-4 w-4 accent-[#F5C518]"
-                          />
-                          <div>
-                            <div className="text-xs font-bold text-[#F5E6E8]">{def.label}</div>
-                            <div className="text-[11px] text-[#B8949A]">
-                              Satuan: {def.unit} • {def.direction === 'lower_better' ? 'Makin kecil makin bagus' : 'Makin besar makin bagus'}
-                            </div>
-                          </div>
-                        </label>
-
-                        {tc.enabled && def.hasAttempts && (
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[11px] text-[#D4B4B9]">Attempts:</span>
-                            <input
-                              type="number"
-                              min={1}
-                              value={tc.attempts ?? 25}
-                              onChange={(e) => updateTestField(def.id, 'attempts', Number(e.target.value) || 1)}
-                              className="w-16 rounded border border-[#5a242e] bg-[#210b0f] px-2 py-1 text-center text-xs text-[#F5C518]"
-                            />
-                          </div>
-                        )}
-                      </div>
-
-                      {tc.enabled && (
-                        <>
-                          {/* 5 Tiers */}
-                          <div className="mt-3">
-                            <div className="mb-1 text-[10px] uppercase tracking-wider text-[#B8949A]">
-                              Batas Nilai ({def.direction === 'lower_better' ? '≤' : '≥'} {def.unit}) → Poin
-                            </div>
-                            <div className="grid grid-cols-5 gap-1.5">
-                              {tc.tiers.map((tier, idx) => (
-                                <div key={idx} className="rounded border border-[#3d171e] bg-[#220b10] p-1.5 text-center">
-                                  <input
-                                    type="number"
-                                    step="any"
-                                    value={tier.cutoff}
-                                    onChange={(e) => updateTier(def.id, idx, 'cutoff', e.target.value)}
-                                    className="w-full rounded bg-[#140508] px-1 py-0.5 text-center text-[11px] text-[#F5E6E8]"
-                                    title={`Cutoff Tier ${idx + 1}`}
-                                  />
-                                  <div className="mt-1 flex items-center justify-center gap-1 text-[10px] text-[#D4B4B9]">
-                                    <span>→</span>
-                                    <input
-                                      type="number"
-                                      min={0}
-                                      value={tier.points}
-                                      onChange={(e) => updateTier(def.id, idx, 'points', e.target.value)}
-                                      className="w-9 rounded bg-[#140508] px-1 py-0.5 text-center text-[11px] font-bold text-[#F5C518]"
-                                      title={`Poin Tier ${idx + 1}`}
-                                    />
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-
-                          {/* Mini Simulator per test */}
-                          <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#2e1116] pt-2 text-[11px]">
-                            <div className="flex items-center gap-2">
-                              <span className="text-[#B8949A]">Simulasi ({def.unit}):</span>
-                              <input
-                                type="number"
-                                step="any"
-                                placeholder="0"
-                                value={simValues[def.id] ?? ''}
-                                onChange={(e) =>
-                                  setSimValues((prev) => ({ ...prev, [def.id]: e.target.value }))
-                                }
-                                className="w-20 rounded border border-[#5a242e] bg-[#140508] px-2 py-0.5 text-xs text-[#F5E6E8]"
-                              />
-                            </div>
-                            <span className="text-[#D4B4B9]">
-                              Hasil: <strong className="text-[#F5C518]">{simScore}</strong> poin
-                            </span>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Saved Profiles List */}
-      <div className="rounded-xl border border-[#4a1c24] bg-[#210b0f]/80 p-4">
-        <div className="mb-2 flex items-center justify-between">
-          <h3 className="font-['Barlow_Condensed'] text-base font-bold tracking-wide text-[#F5E6E8]">
-            📚 PROFIL KPI TERSIMPAN ({savedProfiles.length})
-          </h3>
-          <button
-            type="button"
-            onClick={fetchProfiles}
-            className="text-xs text-[#F5C518] hover:underline"
-          >
-            {loading ? 'Memuat...' : '↻ Refresh'}
-          </button>
-        </div>
-
-        {savedProfiles.length === 0 ? (
-          <p className="text-xs text-[#B8949A]">
-            Belum ada profil KPI tersimpan di database. Pilih scope di atas lalu klik <strong>Simpan KPI</strong>.
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
-            {savedProfiles.map((p) => {
-              const enabledTests = Array.isArray(p.config?.tests)
-                ? p.config.tests.filter((t) => t.enabled).length
-                : 0;
-              return (
-                <div
-                  key={p.id}
-                  className="flex items-center justify-between rounded-lg border border-[#4a1c24] bg-[#160609] p-3 text-xs"
-                >
-                  <div>
-                    <div className="font-bold text-[#F5E6E8]">
-                      {p.level} {p.age_group && p.age_group !== 'ALL' ? `• ${p.age_group}` : ''} • {p.gender}
-                    </div>
-                    <div className="text-[11px] text-[#B8949A]">
-                      {p.organization || 'Default Level'} • {enabledTests} tes aktif
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleSelectSaved(p)}
-                      className="rounded border border-[#5a242e] px-2 py-1 text-[11px] text-[#F5C518] hover:border-[#F5C518]"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteSaved(p.id)}
-                      className="rounded border border-red-900/60 px-2 py-1 text-[11px] text-red-300 hover:border-red-500"
-                    >
-                      Hapus
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      <KpiSavedProfiles
+        savedProfiles={savedProfiles}
+        loading={loading}
+        onRefresh={fetchProfiles}
+        onSelect={handleSelectSaved}
+        onDelete={handleDeleteSaved}
+      />
     </div>
   );
 

@@ -174,7 +174,10 @@ export default function PlayerCard({ p, idx, onOpenNotesTargets }) {
           {attMonths.length ? attMonths.map((m, mIdx) => {
             const v = +m.att;
             const bg = window.attColor ? window.attColor(v) : v >= 80 ? 'rgba(46,204,113,0.75)' : v >= 60 ? 'rgba(245,197,24,0.75)' : v >= 30 ? 'rgba(232,68,90,0.65)' : 'rgba(80,80,100,0.4)';
-            const yr = m.year || new Date().getFullYear();
+            const seasonSel = typeof document !== 'undefined' ? document.querySelector('#season-selector option:checked') : null;
+            const parsedSeasonYr = seasonSel ? parseInt((seasonSel.textContent || '').trim(), 10) : NaN;
+            const fallbackYr = Number.isFinite(parsedSeasonYr) && parsedSeasonYr > 2000 ? parsedSeasonYr : new Date().getFullYear();
+            const yr = m.year || fallbackYr;
             const yrShort = "'" + String(yr).slice(2);
             const attD = pillDelta(attMonths, mIdx, x => x.att !== '' ? +x.att : null, '%', false, 0, true);
             return (
