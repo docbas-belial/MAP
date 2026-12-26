@@ -1,0 +1,156 @@
+@layer components {
+  /* ── Login Gate & Auth ── */
+  #login-gate {
+    @apply fixed inset-0 z-[9999] flex items-start justify-center p-5 overflow-y-auto;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(140, 22, 42, 0.35), transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(184, 37, 56, 0.18), transparent 50%),
+      #1B070B;
+    -webkit-overflow-scrolling: touch;
+  }
+  #login-gate.hidden {
+    @apply hidden;
+  }
+  .lg-wrap {
+    @apply w-full max-w-[380px] m-auto;
+  }
+  .lg-brand {
+    @apply text-center mb-[26px];
+  }
+  .lg-badge {
+    @apply w-[220px] h-[95px] mx-auto mb-3 flex items-center justify-center;
+  }
+  .lg-badge svg {
+    @apply w-8 h-8 stroke-map-gold fill-none;
+    stroke-width: 1.8;
+  }
+  .lg-title {
+    @apply font-bebas text-[1.9rem] tracking-[0.08em] text-map-cream leading-none;
+  }
+  .lg-sub {
+    @apply text-[0.72rem] font-semibold tracking-[0.18em] uppercase text-[#E8B800] mt-1.5;
+  }
+  .lg-kard {
+    @apply bg-map-card border border-white/14 rounded-[14px] pt-[26px] px-6 pb-[22px] shadow-[0_20px_50px_rgba(0,0,0,0.4)];
+  }
+  .lg-field {
+    @apply mb-4;
+  }
+  .lg-label {
+    @apply text-[0.63rem] font-semibold text-[#EAD7CE] uppercase tracking-[0.1em] mb-[7px] block;
+  }
+  .lg-input-wrap {
+    @apply relative;
+  }
+  .lg-input-wrap svg {
+    @apply absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 stroke-[#B8868E] fill-none pointer-events-none;
+    stroke-width: 1.8;
+  }
+  .lg-input-wrap:focus-within svg {
+    @apply stroke-map-gold;
+  }
+  input.lg-input {
+    @apply w-full bg-white/5 border border-white/9 rounded-[9px] py-[11px] pr-3 pl-[38px] text-map-cream text-[0.9rem] font-sans outline-none transition-[border-color,box-shadow] duration-[180ms];
+  }
+  input.lg-input::placeholder {
+    @apply text-[#7A4E56];
+  }
+  input.lg-input:focus {
+    @apply border-map-gold/50 shadow-[0_0_0_3px_rgba(245,197,24,0.08)];
+  }
+  .lg-btn {
+    @apply w-full text-white font-display font-extrabold text-[0.95rem] tracking-[0.1em] uppercase border-none rounded-[10px] py-3 px-[22px] cursor-pointer transition-[opacity,transform] duration-[180ms] flex items-center justify-center gap-2;
+    background: linear-gradient(135deg, #8C162A, #B82538);
+  }
+  .lg-btn:hover {
+    @apply opacity-92 -translate-y-px;
+  }
+  .lg-btn:disabled {
+    @apply opacity-55 cursor-not-allowed translate-y-0;
+  }
+  .lg-spinner {
+    @apply w-[15px] h-[15px] border-2 border-white/35 border-t-white rounded-full hidden;
+    animation: lgSpin 0.7s linear infinite;
+  }
+  .lg-spinner.show {
+    @apply inline-block;
+  }
+  .lg-error {
+    @apply hidden items-center gap-2 bg-red-500/8 border border-red-500/25 text-[#FCA5A5] text-[0.75rem] font-medium py-[9px] px-3 rounded-lg mb-4;
+  }
+  .lg-error.show {
+    @apply flex;
+  }
+  .lg-error svg {
+    @apply w-[15px] h-[15px] stroke-[#FCA5A5] fill-none shrink-0;
+    stroke-width: 2;
+  }
+  .lg-success {
+    @apply hidden items-center gap-2 bg-[#2ecc71]/8 border border-[#2ecc71]/25 text-[#7EE2A8] text-[0.75rem] font-medium py-[9px] px-3 rounded-lg mb-4;
+  }
+  .lg-success.show {
+    @apply flex;
+  }
+  .lg-switch {
+    @apply text-center mt-4 text-[0.75rem] text-[#EAD7CE];
+  }
+  .lg-switch a {
+    @apply text-[#E8B800] font-semibold no-underline cursor-pointer;
+  }
+  .lg-switch a:hover {
+    @apply underline;
+  }
+  select.lg-input {
+    @apply w-full bg-white/5 border border-white/9 rounded-[9px] py-[11px] px-3 text-map-cream text-[0.9rem] font-sans outline-none appearance-none cursor-pointer;
+  }
+  select.lg-input:focus {
+    @apply border-map-gold/50 shadow-[0_0_0_3px_rgba(245,197,24,0.08)];
+  }
+  #lg-form-register {
+    @apply hidden;
+  }
+  #login-gate.mode-register #lg-form-login,
+  #login-gate.mode-register #lg-title-login {
+    @apply hidden;
+  }
+  #login-gate.mode-register #lg-form-register,
+  #login-gate.mode-register #lg-title-register {
+    @apply block;
+  }
+  #lg-title-register {
+    @apply hidden;
+  }
+  .user-chip {
+    @apply flex items-center gap-[7px] bg-white/4 border border-white/8 rounded-full py-1 pr-3 pl-1.5 transition-all duration-[180ms];
+  }
+  .user-chip:hover {
+    @apply bg-map-gold/10 border-map-gold/35;
+  }
+  .user-avatar {
+    @apply w-[22px] h-[22px] rounded-full flex items-center justify-center font-display font-extrabold text-[0.7rem] text-[#E8B800] shrink-0;
+    background: linear-gradient(135deg, #8C162A, #5C1120);
+  }
+  .user-name {
+    @apply text-[0.72rem] font-semibold text-[#E2C8CC] max-w-[120px] overflow-hidden text-ellipsis whitespace-nowrap;
+  }
+  .btn-logout {
+    @apply flex items-center gap-[5px] bg-red-500/8 text-[#FCA5A5] border border-red-500/20 rounded-[7px] py-1.5 px-[11px] cursor-pointer text-[0.7rem] font-bold tracking-[0.05em] uppercase font-sans transition-all duration-[180ms];
+  }
+  .btn-logout:hover {
+    @apply bg-red-500/18;
+  }
+  .btn-logout svg {
+    @apply w-[13px] h-[13px] stroke-current fill-none;
+    stroke-width: 2;
+  }
+  .mb-row {
+    @apply flex justify-between items-center py-1 px-0 border-b border-white/3;
+  }
+  .mb-month {
+    @apply text-[0.65rem] text-[#EAD7CE];
+  }
+  .mb-score {
+    @apply font-display font-bold text-[0.8rem] text-[#EAD7CE];
+  }
+
+}

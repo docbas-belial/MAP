@@ -1,0 +1,338 @@
+@layer components {
+  /* ── Sidebar (Icon Rail Hybrid) ── */
+  .sb-header {
+    @apply h-[60px] flex items-center justify-center px-2 border-b border-white/[0.07] shrink-0;
+  }
+  #sidebar.rail-expanded .sb-header {
+    @apply justify-between px-4;
+  }
+  .sb-logo {
+    @apply flex items-center gap-2.5 shrink-0 bg-transparent border-none p-1 rounded-lg cursor-pointer text-left transition-colors duration-150;
+  }
+  .sb-logo:hover {
+    @apply bg-white/[0.05];
+  }
+  .sb-logo img {
+    @apply h-9 w-9 rounded-lg object-contain border border-[#eab308]/45 bg-[#140507] p-0.5;
+  }
+  .sb-brand-text {
+    @apply hidden leading-none;
+  }
+  #sidebar.rail-expanded .sb-brand-text {
+    @apply block;
+  }
+  .sb-brand-title {
+    @apply font-display text-[1.05rem] font-bold tracking-[0.12em] text-map-cream;
+  }
+  .sb-brand-sub {
+    @apply text-[0.55rem] font-semibold uppercase tracking-[0.16em] text-[#f59e0b];
+  }
+  .sb-mobile-close {
+    @apply hidden rounded-lg border border-[#451018] bg-[#2a0c10] p-1.5 text-[#a68d91] cursor-pointer;
+  }
+  .sb-mobile-close svg {
+    @apply w-4 h-4 stroke-current fill-none;
+    stroke-width: 2;
+  }
+  .sb-nav {
+    @apply flex-1 flex flex-col gap-1.5 p-2.5 overflow-y-auto overflow-x-visible;
+    scrollbar-width: none;
+  }
+  .sb-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .nb {
+    @apply h-10 w-full px-0 rounded-xl flex flex-row items-center justify-center cursor-pointer transition-all duration-150 bg-transparent border border-transparent relative whitespace-nowrap shrink-0;
+  }
+  #sidebar.rail-expanded .nb {
+    @apply justify-start gap-3 px-3;
+  }
+  .nb:hover {
+    @apply bg-white/[0.05];
+  }
+  .nb.active {
+    @apply bg-[#2a0c10] border-[#eab308]/40 shadow-inner;
+  }
+  .nb.active::before {
+    content: "";
+    @apply absolute left-0 top-2 bottom-2 w-[3px] bg-[#eab308] rounded-r-full;
+  }
+  .nb svg {
+    @apply w-[18px] h-[18px] stroke-[#a68d91] fill-none transition-[stroke] duration-150 shrink-0;
+    stroke-width: 1.8;
+  }
+  .nb-label {
+    @apply hidden font-sans text-[0.74rem] font-semibold text-[#d8b8bd] transition-colors duration-150 tracking-[0.01em] truncate;
+  }
+  #sidebar.rail-expanded .nb-label {
+    @apply block;
+  }
+  .nb.active .nb-label {
+    @apply text-[#eab308];
+  }
+  .nb:hover .nb-label {
+    @apply text-map-cream;
+  }
+  .nb.active svg {
+    @apply stroke-[#eab308];
+  }
+  .nb:hover svg {
+    @apply stroke-map-cream;
+  }
+  .nb-tooltip {
+    @apply absolute left-[calc(100%+10px)] bg-[#2a0c10] border border-[#451018] text-map-cream text-[0.69rem] font-semibold py-1.5 px-2.5 rounded-lg whitespace-nowrap pointer-events-none opacity-0 transition-all duration-150 z-[120] font-sans shadow-xl;
+    transform: translateX(-6px);
+  }
+  #sidebar:not(.rail-expanded) .nb:hover .nb-tooltip {
+    @apply opacity-100;
+    transform: translateX(0);
+  }
+  #sidebar.rail-expanded .nb-tooltip {
+    @apply hidden;
+  }
+
+  /* ── Sidebar Submenu (Accordion when expanded, Flyout when collapsed) ── */
+  .nb-group {
+    @apply relative flex flex-col w-full;
+  }
+  .nb-chevron {
+    @apply hidden ml-auto text-[0.65rem] text-[#a68d91] transition-transform duration-150;
+  }
+  #sidebar.rail-expanded .nb-chevron {
+    @apply inline-flex items-center;
+  }
+  .nb-group.open .nb-chevron {
+    transform: rotate(180deg);
+    @apply text-[#eab308];
+  }
+  .nb-submenu {
+    @apply hidden flex-col gap-0.5;
+  }
+  #sidebar.rail-expanded .nb-group.open .nb-submenu {
+    @apply flex mt-1 ml-4 pl-2.5 border-l border-[#451018];
+  }
+  .nb-submenu-flyout-title {
+    @apply hidden px-2.5 pt-1 pb-1 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-[#eab308] border-b border-white/[0.07] mb-0.5;
+  }
+  #sidebar:not(.rail-expanded) .nb-group:hover .nb-submenu {
+    @apply flex absolute left-[calc(100%+8px)] top-0 min-w-[184px] rounded-xl border border-[#eab308]/35 bg-[#1e080b] p-1.5 shadow-2xl z-[130];
+  }
+  #sidebar:not(.rail-expanded) .nb-group:hover .nb-submenu-flyout-title {
+    @apply block;
+  }
+  .nb-sub-item {
+    @apply flex items-center gap-2 w-full py-1.5 px-2.5 rounded-lg border-none bg-transparent text-[#d8b8bd] font-sans text-[0.71rem] font-medium text-left cursor-pointer transition-colors duration-150 whitespace-nowrap;
+  }
+  .nb-sub-item:hover {
+    @apply bg-white/[0.06] text-map-cream;
+  }
+  .nb-sub-item.active {
+    @apply bg-[#2a0c10] text-[#eab308] font-semibold;
+  }
+  .nb-sub-dot {
+    @apply w-1.5 h-1.5 rounded-full bg-[#a68d91]/60 shrink-0;
+  }
+  .nb-sub-item.active .nb-sub-dot {
+    @apply bg-[#eab308];
+  }
+
+  /* ── Topbar ── */
+  .tb-left {
+    @apply flex items-center gap-3 min-w-0;
+  }
+  .tb-mobile-menu-btn {
+    @apply hidden rounded-lg border border-[#451018] bg-[#2a0c10] p-2 text-map-cream cursor-pointer shrink-0;
+  }
+  .tb-mobile-menu-btn svg {
+    @apply w-4 h-4 stroke-current fill-none;
+    stroke-width: 2;
+  }
+  .tb-page-icon {
+    @apply hidden sm:flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#eab308]/30 bg-[#2a0c10] text-[#f59e0b];
+  }
+  .tb-page-icon svg {
+    @apply w-[18px] h-[18px] stroke-current fill-none;
+    stroke-width: 1.8;
+  }
+  .tb-heading {
+    @apply flex flex-col min-w-0;
+  }
+  .tb-title {
+    @apply font-display font-bold text-[1.15rem] tracking-[0.07em] uppercase text-map-cream whitespace-nowrap leading-tight truncate;
+  }
+  .tb-subtitle {
+    @apply text-[0.63rem] font-medium tracking-[0.03em] text-[#a68d91] truncate;
+  }
+  .tb-right {
+    @apply flex items-center justify-end gap-2.5 flex-wrap min-w-0;
+  }
+
+  /* Keep season selector compact in topbar; Kelola Tahun lives inside profile dropdown */
+  #season-select-wrapper button[onclick*="openManageYearsModal"] {
+    display: none !important;
+  }
+  #season-selector {
+    border-radius: 0.5rem !important;
+    border-color: rgba(234, 179, 8, 0.3) !important;
+    background: rgba(42, 12, 16, 0.85) !important;
+    color: #eab308 !important;
+    font-size: 0.72rem !important;
+    padding: 5px 9px !important;
+  }
+
+  .season-chip {
+    @apply bg-[#2a0c10]/80 border border-[#eab308]/30 text-[#eab308] text-[0.68rem] font-bold tracking-[0.08em] py-1 px-2.5 rounded-lg uppercase whitespace-nowrap;
+  }
+  .roster-chip {
+    @apply hidden text-[0.68rem] font-semibold py-1 px-2.5 rounded-full border border-white/12 bg-white/3 text-[#E2C8CC] whitespace-nowrap;
+  }
+  .cat-filter-bar {
+    @apply flex items-center gap-2 flex-wrap py-2.5 px-3.5 bg-white/[0.035] border border-map-gold/12 rounded-[11px] mb-4;
+  }
+  .map-inline-cat-slot {
+    display: contents;
+  }
+  .map-inline-period-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+  .abs-cal-trigger.active {
+    border-color: rgba(245, 197, 24, 0.7);
+    background: rgba(245, 197, 24, 0.14);
+    color: #F5C518;
+  }
+  .abs-cal-popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 60;
+    width: max-content;
+    min-width: 260px;
+    max-width: calc(100vw - 24px);
+    background: #18060A;
+    border: 1px solid rgba(245, 197, 24, 0.35);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  }
+  .abs-cal-popover .abs-cal-grid {
+    width: 100%;
+  }
+  @media (max-width: 900px) {
+    .map-inline-period-group {
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+  @media (max-width: 640px) {
+    .abs-cal-popover {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      right: auto;
+      transform: translate(-50%, -50%);
+      width: min(320px, calc(100vw - 24px));
+    }
+  }
+  .cat-sel {
+    @apply min-h-[34px] bg-map-surface border border-map-gold/30 text-[#E8B800] font-display font-extrabold text-[0.85rem] tracking-[0.06em] uppercase py-1.5 px-3 leading-[1.25] rounded-[7px] cursor-pointer outline-none transition-colors duration-150;
+  }
+  .cat-sel:hover,
+  .cat-sel:focus {
+    @apply border-map-gold/60;
+  }
+  .cat-sel option {
+    @apply bg-map-bg text-map-cream;
+  }
+  .cat-sub-group {
+    @apply flex items-center gap-[5px] flex-wrap;
+  }
+  .cat-sub-btn {
+    @apply h-[34px] px-[13px] rounded-[7px] border border-white/12 bg-map-surface text-[#EAD7CE] font-display font-bold text-[0.8rem] tracking-[0.06em] uppercase cursor-pointer transition-all duration-150 inline-flex items-center;
+  }
+  .cat-sub-btn:hover {
+    @apply border-map-gold/40 text-[#E8B800];
+  }
+  .cat-sub-btn.active {
+    @apply bg-map-crimson border-map-crimson text-white;
+  }
+  .cat-age-sel {
+    @apply min-h-[34px] bg-map-surface border border-emerald-500/40 text-[#6EE7B7] font-display font-bold text-[0.82rem] tracking-[0.05em] py-1.5 px-2.5 leading-[1.25] rounded-[7px] cursor-pointer outline-none transition-colors duration-150;
+  }
+  .cat-age-sel:hover,
+  .cat-age-sel:focus {
+    @apply border-map-gold/60;
+  }
+  .cat-age-sel.season-year-sel {
+    @apply border-map-gold/42 text-map-gold font-extrabold;
+  }
+  .cat-age-sel option {
+    @apply bg-map-bg text-map-cream;
+  }
+
+  /* ── Topbar Dropdowns (Export & Profile) ── */
+  .tb-dropdown-wrap {
+    @apply relative inline-flex items-center;
+  }
+  .tb-dropdown-menu {
+    @apply hidden absolute top-[calc(100%+6px)] left-0 min-w-[168px] bg-[#240A10] border border-map-gold/28 rounded-[10px] p-[5px] shadow-[0_12px_32px_rgba(0,0,0,0.55)] z-[120];
+  }
+  .tb-dropdown-menu-right {
+    @apply left-auto right-0 min-w-[235px];
+  }
+  .tb-dropdown-section {
+    @apply flex flex-col gap-0.5;
+  }
+  .tb-dropdown-section-label {
+    @apply px-2.5 pt-1 pb-0.5 text-[0.58rem] font-bold uppercase tracking-[0.12em] text-[#a68d91]/85;
+  }
+  .tb-dropdown-wrap.open .tb-dropdown-menu {
+    @apply flex flex-col gap-0.5;
+  }
+  .tb-dropdown-header {
+    @apply pt-1.5 px-2.5 pb-[7px] border-b border-white/8 mb-[3px];
+  }
+  .tb-dropdown-user-name {
+    @apply text-[0.76rem] font-bold text-map-cream whitespace-nowrap overflow-hidden text-ellipsis;
+  }
+  .tb-dropdown-user-role {
+    @apply text-[0.62rem] font-semibold text-[#E8B800] uppercase tracking-[0.06em] mt-px;
+  }
+  .tb-dropdown-item {
+    @apply flex items-center justify-start gap-2.5 w-full py-[7px] px-2.5 border-none rounded-[7px] bg-transparent text-[#EAD7CE] font-sans text-[0.74rem] font-semibold text-left cursor-pointer transition-[background,color] duration-[140ms];
+  }
+  .tb-dd-icon {
+    @apply inline-flex items-center justify-center shrink-0;
+  }
+  .tb-dd-icon svg {
+    @apply w-3.5 h-3.5 stroke-current fill-none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tb-dropdown-item:hover,
+  .tb-dropdown-item:focus-visible {
+    @apply bg-map-gold/12 text-map-cream outline-none;
+  }
+  .tb-dropdown-item-danger {
+    @apply text-[#FCA5A5];
+  }
+  .tb-dropdown-item-danger:hover,
+  .tb-dropdown-item-danger:focus-visible {
+    @apply bg-red-500/18 text-[#FECACA];
+  }
+  .tb-dropdown-divider {
+    @apply h-px bg-white/8 my-[3px] mx-1;
+  }
+  button.user-chip {
+    @apply cursor-pointer font-sans;
+  }
+  button.user-chip:focus-visible,
+  .export-btn:focus-visible {
+    @apply outline-2 outline-map-gold outline-offset-2;
+  }
+
+}

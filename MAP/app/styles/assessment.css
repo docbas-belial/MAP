@@ -1,0 +1,199 @@
+@layer components {
+  /* ── Assessment View Table ── */
+  .asmt-view-header {
+    @apply flex items-start justify-between flex-wrap gap-3 mb-[18px];
+  }
+  .asmt-view-title {
+    @apply font-bebas text-[1.7rem] tracking-[4px] leading-none bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, #fff 30%, #F5C518);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .asmt-month-sel {
+    @apply bg-white/[0.025] border border-white/6 rounded-[10px] py-3.5 px-4 mb-3.5 flex items-start gap-5 flex-wrap;
+  }
+  .asmt-month-sel-lbl {
+    @apply text-[0.58rem] text-[#EAD7CE] font-semibold uppercase tracking-[0.08em] mb-1.5;
+  }
+  .asmt-month-chip {
+    @apply py-[5px] px-2.5 rounded-md border border-white/9 bg-[#2F0D16] text-[#D8B8BD] text-[0.68rem] font-semibold cursor-pointer transition-all duration-[130ms] whitespace-nowrap;
+  }
+  .asmt-month-chip.active,
+  .asmt-month-chip:hover {
+    @apply bg-map-gold/15 border-map-gold/40 text-[#E8B800];
+  }
+  .asmt-table-wrap {
+    @apply overflow-x-auto rounded-[10px] border border-white/7;
+  }
+  .asmt-tbl {
+    @apply w-full border-collapse text-[0.75rem];
+  }
+  .asmt-tbl th {
+    @apply py-2 px-1.5 border-b border-white/8 font-bold whitespace-nowrap bg-[rgba(18,4,7,0.8)];
+  }
+  .asmt-tbl td {
+    @apply py-1.5 px-1 border-b border-white/4 align-middle;
+  }
+  .asmt-tbl tbody tr:hover {
+    @apply bg-white/3;
+  }
+  .asmt-inp {
+    @apply w-11 py-1 px-0.5 bg-white/6 border border-white/10 rounded-[5px] text-[#E8D77A] font-display font-bold text-[0.82rem] text-center transition-[border] duration-150;
+  }
+  .asmt-inp:focus {
+    @apply outline-none border-map-gold/50 bg-map-gold/6;
+  }
+  .asmt-phys-inp {
+    @apply w-[54px] py-1 px-[3px] bg-white/6 border border-white/10 rounded-[5px] text-[#2ECC71] font-display font-bold text-[0.82rem] text-center transition-[border] duration-150;
+  }
+  .asmt-phys-inp:focus {
+    @apply outline-none border-[#2ECC71]/50 bg-[#2ECC71]/5;
+  }
+  .asmt-inp::-webkit-inner-spin-button,
+  .asmt-inp::-webkit-outer-spin-button,
+  .asmt-phys-inp::-webkit-inner-spin-button,
+  .asmt-phys-inp::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .asmt-inp,
+  .asmt-phys-inp {
+    -moz-appearance: textfield;
+  }
+  .asmt-shot-cell {
+    @apply text-center;
+  }
+  .asmt-shot-row {
+    @apply flex items-center gap-[3px] justify-center;
+  }
+  .asmt-shot-sep {
+    @apply text-[#C29BA2] text-[0.8rem] font-bold;
+  }
+  .asmt-pct-badge {
+    @apply text-[0.6rem] text-[#E8B800] font-bold mt-0.5 text-center tracking-[0.02em] min-h-3;
+  }
+  .asmt-no-month {
+    @apply p-8 text-center text-[#C29BA2] text-[0.8rem];
+  }
+  .asmt-save-bar {
+    @apply flex gap-[9px] items-center flex-wrap mt-3.5;
+  }
+  .asmt-player-name {
+    @apply font-semibold text-map-cream text-[0.78rem] whitespace-nowrap max-w-[130px] overflow-hidden text-ellipsis;
+  }
+  .asmt-player-cat {
+    @apply text-[0.58rem] text-[#D8B8BD];
+  }
+  .asmt-cat-pills {
+    @apply flex items-center gap-1.5 overflow-x-auto pb-1.5 mb-2.5;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .asmt-cat-pills::-webkit-scrollbar {
+    display: none;
+  }
+  .asmt-cat-pill {
+    @apply shrink-0 py-1.5 px-3 rounded-full border border-white/10 bg-white/4 text-[#C29BA2] font-display font-bold text-[0.78rem] tracking-[0.04em] cursor-pointer transition-all duration-150 whitespace-nowrap;
+  }
+  .asmt-cat-pill:hover {
+    @apply border-map-gold/40 text-map-cream;
+  }
+  .asmt-cat-pill.active {
+    @apply bg-map-gold/16 border-map-gold/55 text-[#F5C518];
+  }
+  .asmt-tbl .asmt-sticky-col {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: #140508;
+    box-shadow: 2px 0 6px rgba(0, 0, 0, 0.35);
+  }
+  .asmt-tbl thead .asmt-sticky-col {
+    z-index: 3;
+    background: #18060A;
+  }
+  @media (max-width: 900px) {
+    .asmt-cat-pill {
+      @apply py-2 px-3.5 text-[0.84rem];
+    }
+    .asmt-inp,
+    .asmt-phys-inp {
+      min-height: 36px;
+      font-size: 1rem;
+    }
+    .asmt-inp {
+      width: 50px;
+    }
+    .asmt-phys-inp {
+      width: 60px;
+    }
+  }
+
+  /* ── Shoot pills (player card) ── */
+  .shoot-pill {
+    @apply bg-white/4 border border-white/7 rounded-[7px] py-[5px] px-2 min-w-[54px] shrink-0;
+  }
+  .shoot-pill-month {
+    @apply text-[7.5px] opacity-65 mb-[3px] text-center tracking-[1px] uppercase text-[#EAD7CE];
+  }
+  .shoot-pill-row {
+    @apply flex justify-between gap-[5px] text-[8.5px] leading-[1.65];
+  }
+  .shoot-pill-row .spl {
+    @apply text-[#C29BA2];
+  }
+  .shoot-pill-row .spv {
+    @apply font-bold font-display text-[9px];
+  }
+
+  /* ── Assessment sub-tabs ── */
+  .asmt-tabs {
+    @apply flex gap-1 mb-3.5 border-b border-white/7 pb-2.5 flex-wrap;
+  }
+  .asmt-tab {
+    @apply py-1.5 px-[13px] rounded-[7px] border border-white/8 bg-white/3 text-[#D8B8BD] text-[0.72rem] font-semibold cursor-pointer font-sans transition-all duration-150 whitespace-nowrap;
+  }
+  .asmt-tab.active {
+    @apply bg-map-gold/12 border-map-gold/30 text-[#E8B800];
+  }
+  .asmt-tab:hover:not(.active) {
+    @apply bg-white/6 text-[#EAD7CE];
+  }
+  .asmt-panel {
+    animation: fadeIn 0.15s ease;
+  }
+  .shoot-grid {
+    @apply grid gap-1.5 items-center mb-2;
+    grid-template-columns: 90px 58px 14px 58px 50px 44px;
+  }
+  .shoot-grid-hdr {
+    @apply grid gap-1.5 items-center mb-2 pb-1.5 border-b border-white/6;
+    grid-template-columns: 90px 58px 14px 58px 50px 44px;
+  }
+  .shoot-hint {
+    @apply text-[0.57rem] text-[#C29BA2] mb-2.5 pl-24;
+  }
+
+  /* ── Auto-save indicator ── */
+  #autosave-indicator {
+    @apply text-[0.64rem] font-semibold tracking-[0.04em] opacity-0 transition-opacity duration-400 ease-in-out shrink-0 flex items-center gap-1 whitespace-nowrap;
+  }
+  #autosave-indicator.saving {
+    @apply text-[#E8B800] opacity-100;
+  }
+  #autosave-indicator.saved {
+    @apply text-[#2ECC71] opacity-100;
+  }
+  #autosave-indicator.error {
+    @apply text-[#FCA5A5] opacity-100 cursor-help;
+  }
+
+  /* ── Export btn ── */
+  .export-btn {
+    @apply bg-map-gold/10 text-map-gold border border-map-gold/25 rounded-[7px] py-1.5 px-[13px] cursor-pointer text-[0.72rem] font-bold tracking-[0.06em] font-sans transition-all duration-[180ms] uppercase;
+  }
+  .export-btn:hover {
+    @apply bg-map-gold/20;
+  }
+
+}

@@ -2,39 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { KPI_TEST_CATALOG } from '@/lib/kpi-engine';
+import { formFromMonth, formatPts, calcShoot } from './inputHelpers';
+import InputShootingTab from './InputShootingTab';
+import InputPhysicalScoresTab from './InputPhysicalScoresTab';
+import { InputSummaryStrip, InputMonthPicker } from './InputSummaryAndPicker';
 
 // View Input Pemain dipindahkan dari public/js/features/input-view.js + app/body_markup.html.
 // Data, state global (players, curId, curMonth), dan kalkulasi skor tetap di input-view.js
 // lewat window.__mapInputBridge; komponen ini mengurus UI React via createPortal ke #view-input.
-
-const RUBRIC_CATS = [
-  { key: 'coach', label: 'Coachability' },
-  { key: 'hustle', label: 'Hustle' },
-  { key: 'iq', label: 'Basketball IQ' },
-  { key: 'leadership', label: 'Leadership' },
-];
-
-const formFromMonth = (m) => ({
-  att: m?.att ?? '',
-  shoot2Made: m?.shoot2Made || '',
-  shoot2Att: m?.shoot2Att || '',
-  shoot3Made: m?.shoot3Made || '',
-  shoot3Att: m?.shoot3Att || '',
-  ftMade: m?.ftMade || '',
-  ftAtt: m?.ftAtt || '',
-  beep: m?.beep ?? '',
-  shuttle: m?.shuttle || '',
-  illinois: m?.illinois ?? '',
-  eff: m?.eff ?? '',
-  customTests: { ...(m?.customTests || {}) },
-});
-
-const EXTRA_PHYS_TESTS = KPI_TEST_CATALOG.filter(
-  (t) => t.category !== 'shooting' && t.id !== 'beep_test' && t.id !== 'illinois'
-);
-
-const formatPts = (v) => (v !== null && v !== undefined ? `${v}pt` : '—');
 
 export default function InputView() {
   const [target, setTarget] = useState(null);
@@ -50,12 +25,10 @@ export default function InputView() {
   const addMonthBtnRef = useRef(null);
   const pickerRef = useRef(null);
 
-  // Set tahun awal month picker di client mount (hindari new Date() saat prerender).
   useEffect(() => {
     setPickerYear((prev) => prev ?? new Date().getFullYear());
   }, []);
 
-  // Tunggu container #view-input dan bridge dari input-view.js siap.
   useEffect(() => {
     let raf;
     let tries = 0;
@@ -71,7 +44,6 @@ export default function InputView() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  // Daftarkan callback refresh untuk shim global di input-view.js.
   useEffect(() => {
     const refresh = () => setVersion((v) => v + 1);
     window.__mapInputRefresh = refresh;
@@ -86,7 +58,6 @@ export default function InputView() {
     ? selectedPlayer.months.find((m) => m.id === state.curMonth) || null
     : null;
 
-  // Sinkronkan form lokal saat pemain, bulan, atau versi data berubah.
   useEffect(() => {
     setForm(formFromMonth(activeMonth));
     if (activeTab === 'scores' && selectedPlayer && !selectedPlayer.inRoster) {
@@ -94,7 +65,6 @@ export default function InputView() {
     }
   }, [state.curId, state.curMonth, version, selectedPlayer?.inRoster]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Tutup month picker saat klik di luar popover/tombol trigger.
   useEffect(() => {
     if (!pickerOpen) return;
     const handleOutside = (e) => {
@@ -106,16 +76,13 @@ export default function InputView() {
         setPickerOpen(false);
       }
     };
-    const timer = setTimeout(() => {
-      document.addEventListener('click', handleOutside);
-    }, 0);
+    const timer = setTimeout(() => document.addEventListener('click', handleOutside), 0);
     return () => {
       clearTimeout(timer);
       document.removeEventListener('click', handleOutside);
     };
   }, [pickerOpen]);
 
-  // Hitung posisi month picker di atas tombol + Month.
   useEffect(() => {
     if (!pickerOpen) return;
     const raf = requestAnimationFrame(() => {
@@ -123,11 +90,9 @@ export default function InputView() {
       const pk = pickerRef.current;
       if (!btn || !pk) return;
       const rect = btn.getBoundingClientRect();
-      const pH = pk.offsetHeight;
-      const pW = pk.offsetWidth;
       setPickerPos({
-        left: Math.min(rect.left, window.innerWidth - pW - 10),
-        top: rect.top - pH - 8,
+        left: Math.min(rect.left, window.innerWidth - pk.offsetWidth - 10),
+        top: rect.top - pk.offsetHeight - 8,
       });
     });
     return () => cancelAnimationFrame(raf);
@@ -147,25 +112,12 @@ export default function InputView() {
   const rosterMeta = selectedPlayer ? bridge.getRosterMeta(selectedPlayer) : { label: '', count: 0 };
   const monthMeta = selectedPlayer && activeMonth ? bridge.getMonthMeta(selectedPlayer, activeMonth) : null;
 
-  const updateField = (key, value) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
-  };
-
+  const updateField = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
   const updateCustomTest = (testId, value) => {
     setForm((prev) => ({
       ...prev,
       customTests: { ...(prev.customTests || {}), [testId]: value },
     }));
-  };
-
-  // Hitung live preview skor untuk input aktif
-  const calcShoot = (madeVal, attVal, legacyPct) => {
-    const made = +madeVal || 0;
-    const att = +attVal || 0;
-    const invalid = att > 0 && made > att;
-    const pct = att > 0 ? Math.round((made / att) * 100) : null;
-    const disp = pct !== null ? `${pct}%` : (legacyPct ? `${legacyPct}%` : '—');
-    return { pct, disp, invalid };
   };
 
   const sh2 = calcShoot(form.shoot2Made, form.shoot2Att, activeMonth?.shoot2);
@@ -187,7 +139,6 @@ export default function InputView() {
   const lvEff = selectedPlayer?.inRoster && form.eff !== '' ? bridge.sEff(form.eff) : null;
   const lvRub = selectedPlayer?.inRoster && activeMonth ? bridge.sRub(activeMonth) : null;
 
-  // Running Total strip
   const stripTotals = selectedPlayer ? bridge.totals(selectedPlayer) : null;
   const stripPct = stripTotals ? Math.min(stripTotals.total, 100) : 0;
   const stripBarBg = stripPct >= 70
@@ -202,7 +153,6 @@ export default function InputView() {
       }))
     : [];
 
-  // Month picker data
   const activePickerYear = pickerYear ?? 2026;
   const usedThisYear = selectedPlayer
     ? new Set(
@@ -212,17 +162,6 @@ export default function InputView() {
       )
     : new Set();
   const availCount = monthsList.filter((mn) => !usedThisYear.has(mn)).length;
-
-  const handleTogglePicker = () => {
-    setPickerOpen((prev) => !prev);
-  };
-
-  const handleSaveMonth = () => {
-    bridge.saveMonth({
-      ...form,
-      hasAbsData: Boolean(monthMeta?.hasAbsData),
-    });
-  };
 
   return createPortal(
     <>
@@ -322,13 +261,11 @@ export default function InputView() {
             <div id="month-tabs-wrap" style={{ display: 'block' }}>
               <div className="month-tabs" id="month-tabs">
                 {sortedMonths.map((m) => {
-                  const hasData =
-                    m.att !== '' || m.shoot2 !== '' || m.beep !== '' || m.eff !== '';
+                  const hasData = m.att !== '' || m.shoot2 !== '' || m.beep !== '' || m.eff !== '';
                   const yr = m.year || fallbackYear;
-                  const label =
-                    uniqueYears.length > 1
-                      ? `${m.label.slice(0, 3)} '${String(yr).slice(2)}`
-                      : m.label;
+                  const label = uniqueYears.length > 1
+                    ? `${m.label.slice(0, 3)} '${String(yr).slice(2)}`
+                    : m.label;
                   return (
                     <button
                       key={m.id}
@@ -346,7 +283,7 @@ export default function InputView() {
                     ref={addMonthBtnRef}
                     type="button"
                     className="add-month-btn"
-                    onClick={handleTogglePicker}
+                    onClick={() => setPickerOpen((prev) => !prev)}
                   >
                     + Month
                   </button>
@@ -376,7 +313,6 @@ export default function InputView() {
                       </div>
                     )}
 
-                    {/* Sub-tabs */}
                     <div className="asmt-tabs">
                       <button
                         type="button"
@@ -410,7 +346,6 @@ export default function InputView() {
                       )}
                     </div>
 
-                    {/* ATTENDANCE */}
                     <div
                       className="asmt-panel"
                       id="asmt-attendance"
@@ -466,385 +401,39 @@ export default function InputView() {
                       </div>
                     </div>
 
-                    {/* SHOOTING */}
-                    <div
-                      className="asmt-panel"
-                      id="asmt-shooting"
-                      style={{ display: activeTab === 'shooting' ? '' : 'none' }}
-                    >
-                      <div className="mc-head">
-                        <span className="mc-title">
-                          🎯 Shooting Test — {activeMonth.label} {monthMeta.mYear}
-                        </span>
-                        <span className="mc-pts">Max 15 pts</span>
-                      </div>
-                      <div style={{ fontSize: '.62rem', color: '#D8B8BD', marginBottom: 12 }}>
-                        Masukkan Made dan Attempt. Persentase &amp; skor dihitung otomatis.
-                      </div>
-                      <div className="shoot-grid-hdr">
-                        <span
-                          style={{
-                            fontSize: '.59rem',
-                            color: '#D8B8BD',
-                            textTransform: 'uppercase',
-                            letterSpacing: '.08em',
-                          }}
-                        >
-                          Shot Type
-                        </span>
-                        <span style={{ fontSize: '.59rem', color: '#D8B8BD', textAlign: 'center' }}>
-                          Made
-                        </span>
-                        <span></span>
-                        <span style={{ fontSize: '.59rem', color: '#D8B8BD', textAlign: 'center' }}>
-                          Attempt
-                        </span>
-                        <span style={{ fontSize: '.59rem', color: '#E8B800', textAlign: 'center' }}>
-                          %
-                        </span>
-                        <span style={{ fontSize: '.59rem', color: '#D8B8BD', textAlign: 'right' }}>
-                          Score
-                        </span>
-                      </div>
+                    <InputShootingTab
+                      visible={activeTab === 'shooting'}
+                      activeMonth={activeMonth}
+                      mYear={monthMeta.mYear}
+                      isCoach={isCoach}
+                      form={form}
+                      updateField={updateField}
+                      sh2={sh2}
+                      sh3={sh3}
+                      shFT={shFT}
+                      lv2pt={lv2pt}
+                      lv3pt={lv3pt}
+                      lvFT={lvFT}
+                    />
 
-                      {[
-                        {
-                          lbl: '2-Point',
-                          id: 'f-2pt',
-                          madeKey: 'shoot2Made',
-                          attKey: 'shoot2Att',
-                          calc: sh2,
-                          lv: lv2pt,
-                          lvId: 'lv-2pt',
-                          hint: '≥70=5 | 50-69=4 | 30-49=3 | 10-29=2 | <10=1',
-                        },
-                        {
-                          lbl: '3-Point',
-                          id: 'f-3pt',
-                          madeKey: 'shoot3Made',
-                          attKey: 'shoot3Att',
-                          calc: sh3,
-                          lv: lv3pt,
-                          lvId: 'lv-3pt',
-                          hint: '≥50=5 | 40-49=4 | 30-39=3 | 20-29=2 | <20=1',
-                        },
-                        {
-                          lbl: 'Free Throw',
-                          id: 'f-ft',
-                          madeKey: 'ftMade',
-                          attKey: 'ftAtt',
-                          calc: shFT,
-                          lv: lvFT,
-                          lvId: 'lv-ft',
-                          hint: '≥90=5 | 70-89=4 | 50-69=3 | 30-49=2 | <30=1',
-                        },
-                      ].map((row) => (
-                        <div key={row.id}>
-                          <div className="shoot-grid">
-                            <span style={{ fontSize: '.73rem', fontWeight: 600, color: '#EAD7CE' }}>
-                              {row.lbl}
-                            </span>
-                            <input
-                              className="inp-num"
-                              id={`${row.id}-made`}
-                              type="number"
-                              min="0"
-                              max="999"
-                              placeholder="0"
-                              disabled={isCoach}
-                              value={form[row.madeKey]}
-                              onChange={(e) => updateField(row.madeKey, e.target.value)}
-                              title={row.calc.invalid ? '⚠ Made tidak boleh melebihi Attempt!' : ''}
-                              style={{
-                                textAlign: 'center',
-                                ...(row.calc.invalid
-                                  ? { borderColor: 'rgba(239,68,68,0.7)' }
-                                  : {}),
-                                ...(isCoach ? { opacity: 0.55, cursor: 'not-allowed' } : {}),
-                              }}
-                            />
-                            <span
-                              style={{
-                                textAlign: 'center',
-                                color: '#D8B8BD',
-                                fontSize: '.9rem',
-                                fontWeight: 700,
-                              }}
-                            >
-                              /
-                            </span>
-                            <input
-                              className="inp-num"
-                              id={`${row.id}-att`}
-                              type="number"
-                              min="0"
-                              max="999"
-                              placeholder="0"
-                              disabled={isCoach}
-                              value={form[row.attKey]}
-                              onChange={(e) => updateField(row.attKey, e.target.value)}
-                              style={{
-                                textAlign: 'center',
-                                ...(isCoach ? { opacity: 0.55, cursor: 'not-allowed' } : {}),
-                              }}
-                            />
-                            <span
-                              id={`${row.id}-pct`}
-                              style={{
-                                fontFamily: "'Barlow Condensed',sans-serif",
-                                fontWeight: 800,
-                                fontSize: '.95rem',
-                                color: '#E8B800',
-                                textAlign: 'center',
-                              }}
-                            >
-                              {row.calc.disp}
-                            </span>
-                            <span
-                              className="inp-pts-live"
-                              id={row.lvId}
-                              style={{ textAlign: 'right' }}
-                            >
-                              {formatPts(row.lv)}
-                            </span>
-                          </div>
-                          <div className="shoot-hint">{row.hint}</div>
-                        </div>
-                      ))}
-                    </div>
+                    <InputPhysicalScoresTab
+                      activeTab={activeTab}
+                      activeMonth={activeMonth}
+                      monthMeta={monthMeta}
+                      selectedPlayer={selectedPlayer}
+                      isCoach={isCoach}
+                      form={form}
+                      updateField={updateField}
+                      updateCustomTest={updateCustomTest}
+                      lvBeep={lvBeep}
+                      lvIll={lvIll}
+                      vo2Val={vo2Val}
+                      vo2Label={vo2Label}
+                      lvEff={lvEff}
+                      lvRub={lvRub}
+                      bridge={bridge}
+                    />
 
-                    {/* PHYSICAL */}
-                    <div
-                      className="asmt-panel"
-                      id="asmt-physical"
-                      style={{ display: activeTab === 'physical' ? '' : 'none' }}
-                    >
-                      <div className="mc-head">
-                        <span className="mc-title">
-                          🏃 Physical Test — {activeMonth.label} {monthMeta.mYear}
-                        </span>
-                        <span className="mc-pts">Max 15 pts · setiap 2–3 bln</span>
-                      </div>
-                      <div className="inp-row">
-                        <span className="inp-label">Beep Test</span>
-                        <input
-                          className="inp-num"
-                          type="number"
-                          id="f-beep"
-                          min="1"
-                          max="21"
-                          placeholder="Level"
-                          disabled={isCoach}
-                          style={isCoach ? { opacity: 0.55, cursor: 'not-allowed' } : undefined}
-                          value={form.beep}
-                          onChange={(e) => updateField('beep', e.target.value)}
-                        />
-                        <span className="inp-unit">Lvl</span>&nbsp;
-                        <input
-                          className="inp-num"
-                          type="number"
-                          id="f-shuttle"
-                          min="1"
-                          max="20"
-                          placeholder="Shuttle"
-                          disabled={isCoach}
-                          style={{
-                            width: 70,
-                            ...(isCoach ? { opacity: 0.55, cursor: 'not-allowed' } : {}),
-                          }}
-                          value={form.shuttle}
-                          onChange={(e) => updateField('shuttle', e.target.value)}
-                        />
-                        <span className="inp-unit">Sht</span>
-                        <span className="inp-hint">≥10=10 | 9=8 | 8=6 | 7=4 | &lt;7=2</span>
-                        <span className="inp-pts-live" id="lv-beep">
-                          {formatPts(lvBeep)}
-                        </span>
-                      </div>
-                      <div className="inp-row">
-                        <span className="inp-label">Agility</span>
-                        <input
-                          className="inp-num"
-                          type="number"
-                          id="f-ill"
-                          min="10"
-                          max="40"
-                          step="0.1"
-                          placeholder="Seconds"
-                          disabled={isCoach}
-                          style={isCoach ? { opacity: 0.55, cursor: 'not-allowed' } : undefined}
-                          value={form.illinois}
-                          onChange={(e) => updateField('illinois', e.target.value)}
-                        />
-                        <span className="inp-unit">s</span>
-                        <span className="inp-hint">{monthMeta.ilH}</span>
-                        <span className="inp-pts-live" id="lv-ill">
-                          {formatPts(lvIll)}
-                        </span>
-                      </div>
-                      <div className="inp-row">
-                        <span className="inp-label">VO2max</span>
-                        <input
-                          className="inp-num"
-                          type="number"
-                          id="f-vo2"
-                          min="10"
-                          max="80"
-                          step="0.1"
-                          placeholder="—"
-                          value={vo2Val}
-                          readOnly
-                          disabled={isCoach}
-                          style={{
-                            opacity: isCoach ? 0.55 : 0.75,
-                            cursor: isCoach ? 'not-allowed' : 'default',
-                            background: 'rgba(245,197,24,0.06)',
-                            borderColor: 'rgba(245,197,24,0.2)',
-                            width: 72,
-                          }}
-                        />
-                        <span style={{ fontSize: '.6rem', color: '#D8B8BD', flexShrink: 0 }}>
-                          ml/kg/min
-                        </span>
-                        <span className="inp-hint" style={{ color: '#5ABFE0' }}>
-                          ⚡ Auto-kalkulasi (Léger 1988)
-                        </span>
-                        <span className="inp-pts-live" id="lv-vo2" style={{ color: '#F5C518' }}>
-                          {vo2Label}
-                        </span>
-                      </div>
-
-                      {EXTRA_PHYS_TESTS.map((t) => {
-                        const rawVal = form.customTests?.[t.id] ?? '';
-                        const activeProfile =
-                          typeof window !== 'undefined' && typeof window.resolveKpiProfile === 'function' && selectedPlayer
-                            ? window.resolveKpiProfile(selectedPlayer)
-                            : null;
-                        const pts =
-                          rawVal !== '' && typeof window !== 'undefined' && typeof window.evalKpiMetric === 'function'
-                            ? window.evalKpiMetric(t.id, rawVal, activeProfile)
-                            : null;
-                        return (
-                          <div className="inp-row" key={t.id}>
-                            <span className="inp-label">{t.name}</span>
-                            <input
-                              className="inp-num"
-                              type="number"
-                              step={t.unit === 'detik' ? '0.01' : '0.1'}
-                              min="0"
-                              placeholder={t.unit}
-                              disabled={isCoach}
-                              style={isCoach ? { opacity: 0.55, cursor: 'not-allowed' } : undefined}
-                              value={rawVal}
-                              onChange={(e) => updateCustomTest(t.id, e.target.value)}
-                            />
-                            <span className="inp-unit">{t.unit === 'detik' ? 's' : t.unit}</span>
-                            <span className="inp-hint">
-                              {t.category === 'endurance'
-                                ? 'Endurance'
-                                : t.category === 'agility'
-                                  ? 'Agility'
-                                  : t.category === 'speed'
-                                    ? 'Speed'
-                                    : 'Explosive Power'}
-                            </span>
-                            <span className="inp-pts-live">
-                              {formatPts(pts)}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {/* SCORES */}
-                    <div
-                      className="asmt-panel"
-                      id="asmt-scores"
-                      style={{ display: activeTab === 'scores' ? '' : 'none' }}
-                    >
-                      {selectedPlayer.inRoster ? (
-                        <>
-                          <div className="mc-head">
-                            <span className="mc-title">
-                              🏆 Scrimmage EFF — {activeMonth.label} {monthMeta.mYear}
-                            </span>
-                            <span className="mc-pts">Max 25 pts</span>
-                          </div>
-                          <div className="inp-row">
-                            <span className="inp-label">EFF Score</span>
-                            <input
-                              className="inp-num"
-                              type="number"
-                              id="f-eff"
-                              min="0"
-                              max="60"
-                              step="0.1"
-                              placeholder="EFF"
-                              disabled={isCoach}
-                              style={isCoach ? { opacity: 0.55, cursor: 'not-allowed' } : undefined}
-                              value={form.eff}
-                              onChange={(e) => updateField('eff', e.target.value)}
-                            />
-                            <span className="inp-unit">eff</span>
-                            <span className="inp-hint">
-                              ≥15=25 | 10-14.9=20 | 5-9.9=15 | 1-4.9=10 | &lt;1=5
-                            </span>
-                            <span className="inp-pts-live" id="lv-eff">
-                              {formatPts(lvEff)}
-                            </span>
-                          </div>
-                          <div className="sec-div"></div>
-                          <div className="mc-head">
-                            <span className="mc-title">📋 Coach Rubric</span>
-                            <span className="mc-pts">Max 20 pts</span>
-                          </div>
-                          <div className="inp-row" style={{ flexWrap: 'wrap', gap: 14 }}>
-                            {RUBRIC_CATS.map(({ key, label }) => (
-                              <div key={key}>
-                                <div
-                                  style={{
-                                    fontSize: '.59rem',
-                                    color: '#EAD7CE',
-                                    fontWeight: 600,
-                                    textTransform: 'uppercase',
-                                    letterSpacing: '.07em',
-                                    marginBottom: 4,
-                                  }}
-                                >
-                                  {label}
-                                </div>
-                                <div className="rub-stars" id={`rub-${key}`}>
-                                  {[1, 2, 3, 4, 5].map((v) => (
-                                    <button
-                                      key={v}
-                                      type="button"
-                                      disabled={isCoach}
-                                      className={`rub-btn${activeMonth[key] >= v ? ' on' : ''}`}
-                                      onClick={() => bridge.setRub(key, v)}
-                                    >
-                                      {v}
-                                    </button>
-                                  ))}
-                                </div>
-                              </div>
-                            ))}
-                            <span
-                              className="inp-pts-live"
-                              id="lv-rub"
-                              style={{ marginLeft: 'auto', alignSelf: 'flex-end' }}
-                            >
-                              {formatPts(lvRub)}
-                            </span>
-                          </div>
-                        </>
-                      ) : (
-                        <div className="locked-msg">
-                          🔒 Scrimmage &amp; Rubric hanya untuk Roster 12. Aktifkan toggle di atas.
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Save/Delete */}
                     {!isCoach && (
                       <div
                         style={{
@@ -856,7 +445,11 @@ export default function InputView() {
                           borderTop: '1px solid rgba(255,255,255,.06)',
                         }}
                       >
-                        <button type="button" className="btn-save" onClick={handleSaveMonth}>
+                        <button
+                          type="button"
+                          className="btn-save"
+                          onClick={() => bridge.saveMonth({ ...form, hasAbsData: Boolean(monthMeta?.hasAbsData) })}
+                        >
                           💾 Save {activeMonth.label}
                         </button>
                         <button
@@ -901,320 +494,32 @@ export default function InputView() {
           )}
         </div>
 
-        {/* Right column: Running Total */}
         <div>
-          {selectedPlayer && stripTotals && (
-            <div className="total-strip" id="total-strip" style={{ display: 'block' }}>
-              <div style={{ marginBottom: 10 }}>
-                <div
-                  style={{
-                    fontSize: '.59rem',
-                    fontWeight: 600,
-                    color: '#EAD7CE',
-                    textTransform: 'uppercase',
-                    letterSpacing: '.1em',
-                    marginBottom: 1,
-                  }}
-                >
-                  Running Total
-                </div>
-                <div style={{ display: 'flex', alignItems: 'flex-end', gap: 3 }}>
-                  <span className="ts-main" id="ts-total">
-                    {stripTotals.total}
-                  </span>
-                  <span
-                    style={{
-                      fontFamily: "'Barlow Condensed',sans-serif",
-                      fontSize: '.95rem',
-                      color: '#D8B8BD',
-                      paddingBottom: 5,
-                    }}
-                  >
-                    pts
-                  </span>
-                </div>
-                <div
-                  style={{
-                    height: 4,
-                    background: 'rgba(255,255,255,0.06)',
-                    borderRadius: 99,
-                    overflow: 'hidden',
-                    marginTop: 5,
-                  }}
-                >
-                  <div
-                    id="ts-bar"
-                    style={{
-                      height: '100%',
-                      borderRadius: 99,
-                      background: stripBarBg,
-                      transition: 'width .6s ease',
-                      width: `${stripPct}%`,
-                    }}
-                  ></div>
-                </div>
-              </div>
-              <div className="ts-row">
-                <span className="ts-cat">🗓 Attendance</span>
-                <span className="ts-val" id="ts-att">
-                  {stripTotals.att} pts
-                </span>
-              </div>
-              <div className="ts-row">
-                <span className="ts-cat">🎯 Shooting</span>
-                <span className="ts-val" id="ts-shoot">
-                  {stripTotals.shoot} pts
-                </span>
-              </div>
-              <div className="ts-row">
-                <span className="ts-cat">🏃 Physical</span>
-                <span className="ts-val" id="ts-phys">
-                  {stripTotals.phys} pts
-                </span>
-              </div>
-              {selectedPlayer.inRoster && (
-                <>
-                  <div className="ts-row" id="ts-scrim-row" style={{ display: 'flex' }}>
-                    <span className="ts-cat">🏆 Scrimmage</span>
-                    <span className="ts-val" id="ts-scrim">
-                      {stripTotals.scrim} pts
-                    </span>
-                  </div>
-                  <div className="ts-row" id="ts-rub-row" style={{ display: 'flex' }}>
-                    <span className="ts-cat">📋 Rubric</span>
-                    <span className="ts-val" id="ts-rub">
-                      {stripTotals.rubric} pts
-                    </span>
-                  </div>
-                </>
-              )}
-              <div
-                style={{
-                  marginTop: 9,
-                  borderTop: '1px solid rgba(255,255,255,0.05)',
-                  paddingTop: 8,
-                }}
-              >
-                <div
-                  style={{
-                    fontSize: '.59rem',
-                    fontWeight: 600,
-                    color: '#D8B8BD',
-                    textTransform: 'uppercase',
-                    letterSpacing: '.1em',
-                    marginBottom: 5,
-                  }}
-                >
-                  Per Month
-                </div>
-                <div id="ts-monthly">
-                  {monthScores.map(({ m, ms }, idx) => {
-                    const prev = idx > 0 ? monthScores[idx - 1].ms.total : null;
-                    const delta = prev !== null ? ms.total - prev : 0;
-                    return (
-                      <div key={m.id} className="mb-row">
-                        <span className="mb-month">{m.label}</span>
-                        <span className="mb-score">
-                          {ms.total} pts
-                          {delta !== 0 && (
-                            <span
-                              style={{
-                                fontSize: '.7rem',
-                                color: delta > 0 ? '#2ECC71' : '#E8445A',
-                                fontWeight: 700,
-                              }}
-                            >
-                              {' '}
-                              ({delta > 0 ? '↑ +' : '↓ '}
-                              {delta})
-                            </span>
-                          )}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-              <div style={{ marginTop: 9 }}>
-                <button
-                  type="button"
-                  className="btn-del"
-                  style={{ width: '100%' }}
-                  onClick={() => bridge.deleteCurrentPlayer()}
-                >
-                  Delete Player
-                </button>
-              </div>
-            </div>
-          )}
+          <InputSummaryStrip
+            selectedPlayer={selectedPlayer}
+            stripTotals={stripTotals}
+            stripPct={stripPct}
+            stripBarBg={stripBarBg}
+            monthScores={monthScores}
+            onDeletePlayer={() => bridge.deleteCurrentPlayer()}
+          />
         </div>
       </div>
 
-      {/* Month Picker Popover */}
       {pickerOpen && selectedPlayer && !isCoach && (
-        <div
-          ref={pickerRef}
-          id="month-picker-wrap"
-          style={{
-            position: 'fixed',
-            left: pickerPos.left,
-            top: pickerPos.top,
-            background: '#38101A',
-            border: '1px solid rgba(245,197,24,.3)',
-            borderRadius: 12,
-            padding: 12,
-            zIndex: 999,
-            boxShadow: '0 -4px 32px rgba(0,0,0,.7)',
-            minWidth: 260,
+        <InputMonthPicker
+          pickerRef={pickerRef}
+          pickerPos={pickerPos}
+          pickerYear={pickerYear}
+          setPickerYear={setPickerYear}
+          monthsList={monthsList}
+          usedThisYear={usedThisYear}
+          availCount={availCount}
+          onSelectMonth={(mn) => {
+            setPickerOpen(false);
+            bridge.addMonth(selectedPlayer.id, mn, pickerYear);
           }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: 10,
-              gap: 8,
-            }}
-          >
-            <span
-              style={{
-                fontSize: '.58rem',
-                fontWeight: 700,
-                color: '#EAD7CE',
-                textTransform: 'uppercase',
-                letterSpacing: '.1em',
-              }}
-            >
-              Select Month
-            </span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <button
-                type="button"
-                id="py-prev"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setPickerYear((y) => y - 1);
-                }}
-                style={{
-                  width: 24,
-                  height: 24,
-                  borderRadius: 5,
-                  border: '1px solid rgba(255,255,255,0.1)',
-                  background: 'rgba(255,255,255,0.04)',
-                  color: '#EAD7CE',
-                  fontSize: '.85rem',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                ‹
-              </button>
-              <span
-                id="py-label"
-                style={{
-                  fontFamily: "'Barlow Condensed',sans-serif",
-                  fontWeight: 800,
-                  fontSize: '1rem',
-                  color: '#E8B800',
-                  minWidth: 44,
-                  textAlign: 'center',
-                }}
-              >
-                {pickerYear}
-              </span>
-              <button
-                type="button"
-                id="py-next"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setPickerYear((y) => y + 1);
-                }}
-                style={{
-                  width: 24,
-                  height: 24,
-                  borderRadius: 5,
-                  border: '1px solid rgba(255,255,255,0.1)',
-                  background: 'rgba(255,255,255,0.04)',
-                  color: '#EAD7CE',
-                  fontSize: '.85rem',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                ›
-              </button>
-            </div>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 5 }}>
-            {monthsList.map((mn) => {
-              const isUsed = usedThisYear.has(mn);
-              return (
-                <button
-                  key={mn}
-                  type="button"
-                  disabled={isUsed}
-                  title={
-                    isUsed
-                      ? `${mn} ${pickerYear} — sudah ditambahkan`
-                      : `${mn} ${pickerYear} — klik untuk tambah`
-                  }
-                  onClick={() => {
-                    setPickerOpen(false);
-                    bridge.addMonth(selectedPlayer.id, mn, pickerYear);
-                  }}
-                  style={{
-                    padding: '7px 4px',
-                    borderRadius: 7,
-                    fontFamily: "'Barlow Condensed',sans-serif",
-                    transition: 'background .15s',
-                    lineHeight: 1,
-                    ...(isUsed
-                      ? {
-                          border: '1px solid rgba(46,204,113,.15)',
-                          background: 'rgba(46,204,113,.06)',
-                          color: '#2D6B4A',
-                          cursor: 'not-allowed',
-                        }
-                      : {
-                          border: '1px solid rgba(245,197,24,.28)',
-                          background: '#38101A',
-                          color: '#E8B800',
-                          cursor: 'pointer',
-                        }),
-                  }}
-                >
-                  <div style={{ fontSize: isUsed ? '.7rem' : '.72rem', fontWeight: 700, letterSpacing: isUsed ? '.03em' : '.04em' }}>
-                    {mn.slice(0, 3)}
-                  </div>
-                  {isUsed && (
-                    <div style={{ fontSize: '.58rem', marginTop: 1, opacity: 0.7 }}>✓ ada</div>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          <div
-            style={{
-              marginTop: 9,
-              fontSize: '.59rem',
-              color: '#D8B8BD',
-              textAlign: 'center',
-              borderTop: '1px solid rgba(255,255,255,.06)',
-              paddingTop: 8,
-            }}
-          >
-            {availCount === 0
-              ? '✓ Semua bulan sudah ditambahkan untuk tahun ini'
-              : `${availCount} bulan tersedia · ${usedThisYear.size} sudah ada`}
-          </div>
-        </div>
+        />
       )}
     </>,
     target

@@ -1,0 +1,134 @@
+@layer components {
+  /* ── Cards & Pills (Dashboard) ── */
+  .kard {
+    @apply bg-map-card border border-white/14 rounded-xl;
+  }
+  .kard-head {
+    @apply pt-[13px] px-4 pb-2.5 border-b border-white/10 flex items-center justify-between;
+  }
+  .kard-title {
+    @apply font-display font-extrabold text-[0.95rem] tracking-[0.12em] uppercase text-map-cream;
+  }
+  .pill {
+    @apply text-[0.6rem] font-bold tracking-[0.07em] py-0.5 px-[7px] rounded-full uppercase inline-block;
+  }
+  .pill-m {
+    @apply bg-map-maroon/45 text-[#FDE68A] border border-map-gold/30;
+  }
+  .pill-f {
+    @apply bg-map-crimson/22 text-[#FCA5A5] border border-map-crimson/40;
+  }
+  .pill-12 {
+    @apply bg-map-gold/15 text-[#E8B800] border border-map-gold/35;
+  }
+  .pill-sma {
+    @apply bg-map-crimson/18 text-[#FDBA74] border border-map-crimson/35;
+  }
+  .pill-smp {
+    @apply bg-map-maroon/30 text-[#EAD7CE] border border-map-gold/22;
+  }
+  .pill-sel {
+    @apply bg-map-gold/12 text-[#E8B800] border border-map-gold/30 cursor-pointer transition-all duration-150;
+  }
+  .pill-sel:hover {
+    @apply bg-map-gold/25;
+  }
+
+  /* ── Tab bar ── */
+  .tab-bar {
+    @apply flex gap-1 p-1 bg-white/6 rounded-[10px] mb-4;
+  }
+  .tab-btn {
+    @apply flex-1 py-2 px-2.5 rounded-[7px] border-none bg-transparent text-[#EAD7CE] text-[0.75rem] font-semibold cursor-pointer transition-all duration-[180ms] font-sans whitespace-nowrap text-center;
+  }
+  .tab-btn:hover {
+    @apply text-[#E2C8CC];
+  }
+  .tab-btn.active {
+    @apply bg-map-card text-[#E8B800] shadow-[0_2px_8px_rgba(0,0,0,0.5)];
+  }
+
+  /* ── Leaderboard ── */
+  .lb-wrap {
+    @apply overflow-x-auto;
+  }
+  .lb-table {
+    @apply w-full border-separate;
+    border-spacing: 0 5px;
+  }
+  .lb-table thead th {
+    @apply text-[0.63rem] font-semibold text-[#EAD7CE] uppercase tracking-[0.1em] py-1 px-3 text-left whitespace-nowrap;
+  }
+  .lb-row {
+    @apply bg-map-card cursor-pointer transition-all duration-[180ms];
+  }
+  .lb-row:hover {
+    @apply bg-[#4A1623] translate-x-0.5;
+  }
+  .lb-row:nth-child(even) {
+    @apply bg-map-surface;
+  }
+  .lb-row td {
+    @apply py-2.5 px-3 whitespace-nowrap;
+  }
+  .lb-row td:first-child {
+    @apply rounded-l-[10px];
+  }
+  .lb-row td:last-child {
+    @apply rounded-r-[10px];
+  }
+  .rbadge {
+    @apply w-[30px] h-[30px] rounded-[7px] flex items-center justify-center font-display font-black text-[0.85rem];
+  }
+  .r1 {
+    @apply text-map-bg;
+    background: linear-gradient(135deg, #D4A800, #F5C518);
+  }
+  .r2 {
+    @apply text-map-cream;
+    background: linear-gradient(135deg, #8C162A, #4A5FC0);
+  }
+  .r3 {
+    @apply text-white;
+    background: linear-gradient(135deg, #C05020, #B82538);
+  }
+  .rn {
+    @apply bg-white/5 text-[#EAD7CE];
+  }
+  .tscore {
+    @apply font-display font-black text-[1.4rem];
+  }
+  .sc-hi {
+    @apply text-[#E8B800];
+  }
+  .sc-md {
+    @apply text-map-crimson;
+  }
+  .sc-lo {
+    @apply text-[#EAD7CE];
+  }
+  .sbar-t {
+    @apply h-1 bg-white/7 rounded-full overflow-hidden w-20;
+  }
+  .sbar-f {
+    @apply h-full rounded-full transition-[width] duration-1000 ease-[cubic-bezier(0.4,0,0.2,1)];
+  }
+  .bg-gold {
+    background: linear-gradient(90deg, #C8860A, #F5C518);
+  }
+  .bg-orange {
+    background: linear-gradient(90deg, #8C162A, #B82538);
+  }
+  .bg-slate {
+    @apply bg-map-maroon;
+  }
+
+  /* ── Dashboard stat cards ── */
+  .stat-num {
+    @apply font-display font-black text-[1.8rem] leading-[1.1];
+  }
+  .stat-lbl {
+    @apply text-[0.6rem] font-semibold text-[#EAD7CE] uppercase tracking-[0.1em] mb-0.5;
+  }
+
+}

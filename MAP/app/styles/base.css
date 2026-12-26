@@ -1,0 +1,99 @@
+@theme {
+  --color-map-bg: #1B070B;
+  --color-map-surface: #2A0B12;
+  --color-map-card: #38101A;
+  --color-map-maroon-dark: #5C1120;
+  --color-map-maroon: #8C162A;
+  --color-map-crimson: #B82538;
+  --color-map-gold: #F5C518;
+  --color-map-cream: #FAF0E6;
+
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Barlow Condensed", "Oswald", sans-serif;
+  --font-bebas: "Bebas Neue", sans-serif;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    @apply font-sans bg-map-bg text-map-cream min-h-screen overflow-x-hidden;
+  }
+}
+
+@layer components {
+  /* ── Layout (Icon Rail Hybrid) ── */
+  #app {
+    @apply hidden min-h-screen w-full max-w-[100vw] overflow-x-hidden;
+  }
+  #app.unlocked {
+    @apply flex;
+  }
+  #sidebar-backdrop {
+    @apply hidden fixed inset-0 z-[75] bg-black/75 backdrop-blur-xs;
+  }
+  #sidebar-backdrop.open {
+    @apply block md:hidden;
+  }
+  #sidebar {
+    @apply w-[68px] h-screen sticky top-0 left-0 z-[80] shrink-0 bg-[#1e080b] border-r border-[#451018] flex flex-col transition-[width,transform] duration-200 select-none;
+  }
+  #sidebar.rail-expanded {
+    @apply w-[220px];
+  }
+  #content {
+    @apply flex-1 min-w-0 w-full max-w-full flex flex-col min-h-screen;
+  }
+  #topbar {
+    @apply min-h-[60px] bg-[#1b070a]/95 backdrop-blur-md flex items-center justify-between flex-wrap gap-2.5 py-2 px-5 sticky top-0 z-[55] min-w-0 max-w-full relative;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  #topbar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(234, 179, 8, 0.72) 0%, rgba(245, 158, 11, 0.28) 42%, rgba(255, 255, 255, 0.06) 80%, transparent 100%);
+  }
+
+  /* Admin preview-role banner (read-only) */
+  #preview-banner {
+    @apply flex-[0_0_100%] -order-1 flex items-center justify-between gap-2 flex-wrap py-1.5 px-2.5 border border-map-gold/42 rounded-lg shadow-[0_2px_10px_rgba(0,0,0,0.25)];
+    background: linear-gradient(90deg, rgba(245, 197, 24, 0.14), rgba(184, 37, 56, 0.22));
+  }
+  #preview-banner .pv-info {
+    @apply flex items-center gap-2 flex-wrap min-w-0;
+  }
+  #preview-banner .pv-eye {
+    @apply text-[0.9rem] leading-none;
+  }
+  #preview-banner .pv-title {
+    @apply font-display font-extrabold text-[0.72rem] tracking-[1.6px] text-map-gold uppercase whitespace-nowrap;
+  }
+  #preview-banner .pv-meta {
+    @apply font-display text-[0.74rem] font-semibold tracking-[0.4px] text-map-cream min-w-0 overflow-hidden text-ellipsis;
+  }
+  #preview-banner .pv-readonly {
+    @apply text-[0.6rem] font-extrabold tracking-[0.8px] uppercase text-[#FCA5A5] bg-red-500/18 border border-red-500/40 rounded-full py-0.5 px-2 whitespace-nowrap;
+  }
+  #preview-banner .pv-exit {
+    @apply font-sans text-[0.68rem] font-bold text-map-bg bg-map-gold border-none rounded-md py-[5px] px-3 cursor-pointer whitespace-nowrap;
+  }
+  #preview-banner .pv-exit:hover {
+    @apply bg-[#FFD84D];
+  }
+  .view {
+    @apply hidden pt-[18px] px-5 pb-7 min-w-0 max-w-full;
+    overflow-x: clip;
+  }
+  .view.active {
+    @apply block;
+  }
+
+}
